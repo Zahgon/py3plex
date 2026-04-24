@@ -156,35 +156,4 @@ def streaming_degree_centrality(
         >>> for t_start, t_end, centrality in streaming_degree_centrality(tnet, window_size=50):
         ...     print(f"Window [{t_start}, {t_end}]: {len(centrality)} nodes")
     """
-    if window_size is None:
-        raise ValueError("window_size is required for streaming degree centrality")
-    
-    for t_start, t_end, window_net in temporal_network.window_iter(
-        window_size=window_size,
-        step=step,
-        return_type="snapshot",
-    ):
-        # Get the snapshot graph
-        base_net = window_net if hasattr(window_net, 'core_network') else window_net
-        graph = base_net.core_network if hasattr(base_net, 'core_network') else base_net
-        
-        # Compute degree centrality
-        if graph.number_of_nodes() == 0:
-            yield (t_start, t_end, {})
-            continue
-        
-        # Get degrees
-        if graph.is_directed():
-            degrees = {node: graph.out_degree(node) + graph.in_degree(node) 
-                      for node in graph.nodes()}
-        else:
-            degrees = dict(graph.degree())
-        
-        # Normalize if requested
-        if normalize and degrees:
-            n = graph.number_of_nodes()
-            max_degree = 2 * (n - 1) if not graph.is_directed() else (n - 1)
-            if max_degree > 0:
-                degrees = {node: deg / max_degree for node, deg in degrees.items()}
-        
-        yield (t_start, t_end, degrees)
+    pass

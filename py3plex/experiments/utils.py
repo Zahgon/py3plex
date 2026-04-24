@@ -12,14 +12,7 @@ from typing import Any
 
 def _canonical_default(obj: Any) -> Any:
     """JSON serialisation hook for non-standard types."""
-    if isinstance(obj, (set, frozenset)):
-        return sorted(obj)
-    if isinstance(obj, tuple):
-        return list(obj)
-    # floats are stringified with repr to avoid platform-dependent precision
-    if isinstance(obj, float):
-        return repr(obj)
-    raise TypeError(f"Object of type {type(obj)} is not JSON serialisable")
+    pass
 
 
 def canonical_json(data: Any) -> str:

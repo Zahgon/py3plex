@@ -83,7 +83,7 @@ class PipelineStep(ABC):
         Returns:
             Dictionary of parameter names and values
         """
-        return {k: v for k, v in self.__dict__.items() if not k.startswith('_')}
+        pass
     
     def set_params(self, **params) -> 'PipelineStep':
         """
@@ -174,16 +174,7 @@ class Pipeline:
         Returns:
             Dictionary of parameters
         """
-        if not deep:
-            return {'steps': self.steps}
-        
-        params = {}
-        for name, step in self.steps:
-            step_params = step.get_params()
-            for param_name, param_value in step_params.items():
-                params[f"{name}__{param_name}"] = param_value
-        
-        return params
+        pass
 
 
 # ============================================================================

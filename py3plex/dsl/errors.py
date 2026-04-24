@@ -83,24 +83,11 @@ class DslError(Exception):
         Returns:
             Diagnostic object if available, None otherwise
         """
-        return self.diagnostic
+        pass
         
     def format_message(self) -> str:
         """Format the error message with context."""
-        # If we have a diagnostic, use its formatting
-        if self.diagnostic:
-            return self.diagnostic.format(use_color=True)
-        
-        msg = str(self)
-        
-        if self.query and self.line is not None and self.column is not None:
-            lines = self.query.split('\n')
-            if 0 <= self.line - 1 < len(lines):
-                context_line = lines[self.line - 1]
-                pointer = ' ' * (self.column - 1) + '^'
-                msg = f"{msg}\n\nAt line {self.line}, column {self.column}:\n{context_line}\n{pointer}"
-        
-        return msg
+        pass
 
 
 class DslSyntaxError(DslError):

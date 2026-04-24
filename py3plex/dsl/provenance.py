@@ -489,8 +489,7 @@ class ProvenanceBuilder:
             seed: Base seed if any
             **kwargs: Additional randomness config (n_samples, method, etc.)
         """
-        self.randomness_info = {"seed": seed}
-        self.randomness_info.update(kwargs)
+        pass
     
     def set_backend_info(self, **kwargs: Any) -> None:
         """Set backend information.
@@ -498,7 +497,7 @@ class ProvenanceBuilder:
         Args:
             **kwargs: Backend info (algo_backend, fast_path, etc.)
         """
-        self.backend_info.update(kwargs)
+        pass
     
     def record_stage(self, stage: str, duration_ms: float) -> None:
         """Record timing for a stage.
@@ -515,7 +514,7 @@ class ProvenanceBuilder:
         Args:
             warning: Warning message
         """
-        self.warnings.append(warning)
+        pass
     
     def build(self) -> Dict[str, Any]:
         """Build the final provenance record.

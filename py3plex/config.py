@@ -270,10 +270,4 @@ def reset_to_defaults() -> None:
         >>> print(config.DEFAULT_NODE_SIZE)
         10
     """
-    # This would need to store original values, but for simplicity,
-    # users can just reload the module
-    import importlib
-    import sys
-
-    if "py3plex.config" in sys.modules:
-        importlib.reload(sys.modules["py3plex.config"])
+    pass

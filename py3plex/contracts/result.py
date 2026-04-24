@@ -233,7 +233,7 @@ class ContractResult:
         Returns:
             DataFrame with columns: p, metric, value, sample_id
         """
-        return self.evidence.to_pandas()
+        pass
     
     def __repr__(self) -> str:
         """String representation."""

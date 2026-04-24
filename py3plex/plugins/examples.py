@@ -23,27 +23,27 @@ class ExampleDegreeCentrality(CentralityPlugin):
 
     @property
     def name(self) -> str:
-        return "example_degree"
+        pass
 
     @property
     def description(self) -> str:
-        return "Example plugin computing degree centrality"
+        pass
 
     @property
     def author(self) -> str:
-        return "Py3plex Development Team"
+        pass
 
     @property
     def supports_weighted(self) -> bool:
-        return True
+        pass
 
     @property
     def supports_directed(self) -> bool:
-        return True
+        pass
 
     @property
     def supports_multilayer(self) -> bool:
-        return True
+        pass
 
     def compute(self, network, normalized=False, **kwargs):
         """
@@ -94,15 +94,15 @@ class ExampleSimpleCommunity(CommunityPlugin):
 
     @property
     def name(self) -> str:
-        return "example_simple"
+        pass
 
     @property
     def description(self) -> str:
-        return "Example plugin for simple community detection"
+        pass
 
     @property
     def author(self) -> str:
-        return "Py3plex Development Team"
+        pass
 
     def detect(self, network, num_communities=None, **kwargs):
         """
@@ -118,40 +118,7 @@ class ExampleSimpleCommunity(CommunityPlugin):
         Returns:
             Dictionary mapping node IDs to community IDs
         """
-        if num_communities is None:
-            num_communities = self.DEFAULT_NUM_COMMUNITIES
-
-        communities = {}
-
-        try:
-            # Use the NetworkX graph directly
-            G = network.core_network
-            if G is None:
-                return {}
-        except AttributeError:
-            raise ValueError("Network must be a py3plex multi_layer_network object")
-
-        if G.number_of_nodes() == 0:
-            return {}
-
-        import networkx as nx
-
-        # Use connected components as a simple, deterministic community detector.
-        if G.is_directed():
-            components = list(nx.weakly_connected_components(G))
-        else:
-            components = list(nx.connected_components(G))
-
-        # Deterministic community IDs by sorting components by their stringified contents.
-        def _component_key(component):
-            return sorted(str(node) for node in component)
-
-        for community_idx, component in enumerate(sorted(components, key=_component_key)):
-            assigned_id = community_idx % num_communities if num_communities else community_idx
-            for node in component:
-                communities[node] = assigned_id
-
-        return communities
+        pass
 
 
 @PluginRegistry.register("metric", "example_density")
@@ -164,19 +131,19 @@ class ExampleNetworkDensity(MetricPlugin):
 
     @property
     def name(self) -> str:
-        return "example_density"
+        pass
 
     @property
     def description(self) -> str:
-        return "Example plugin computing network density"
+        pass
 
     @property
     def author(self) -> str:
-        return "Py3plex Development Team"
+        pass
 
     @property
     def metric_type(self) -> str:
-        return "global"
+        pass
 
     def compute(self, network, **kwargs):
         """
@@ -220,15 +187,15 @@ class ExampleCircularLayout(LayoutPlugin):
 
     @property
     def name(self) -> str:
-        return "example_circular"
+        pass
 
     @property
     def description(self) -> str:
-        return "Example plugin arranging nodes in a circular layout"
+        pass
 
     @property
     def author(self) -> str:
-        return "Py3plex Development Team"
+        pass
 
     def compute_layout(self, network, dimensions=2, **kwargs):
         """

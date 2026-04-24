@@ -298,9 +298,7 @@ class AlgorithmRegistry:
             func: Algorithm function
             requirements: AlgoRequirements specification
         """
-        self._function_registry[func] = requirements
-        # Also attach as attribute
-        func.requirements = requirements
+        pass
     
     def get(self, name: str) -> AlgoRequirements:
         """Get requirements for an algorithm by name.
@@ -322,7 +320,7 @@ class AlgorithmRegistry:
         Returns:
             AlgoRequirements or None if not found
         """
-        return self._function_registry.get(func)
+        pass
     
     def list_algorithms(self, compatible_with=None) -> List[str]:
         """List registered algorithms.

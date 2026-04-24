@@ -209,11 +209,4 @@ def create_replay_bundle(
     Raises:
         BundleError: If result is not replayable
     """
-    # Check if result is replayable
-    if not hasattr(result, 'is_replayable') or not result.is_replayable:
-        raise BundleError(
-            "Result does not have replayable provenance. "
-            "Use .provenance(mode='replayable') when creating the query."
-        )
-    
-    export_bundle(result, path, compress=compress, include_results=True)
+    pass

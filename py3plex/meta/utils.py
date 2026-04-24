@@ -177,20 +177,7 @@ def validate_group_consistency(
     Raises:
         MetaAnalysisError: If groups are inconsistent across networks
     """
-    if not dfs:
-        return
-
-    # Get unique groups from first dataframe
-    first_groups = set(tuple(row) for row in dfs[0][group_by].values)
-
-    # Check all other dataframes
-    for i, df in enumerate(dfs[1:], start=1):
-        groups = set(tuple(row) for row in df[group_by].values)
-        if groups != first_groups:
-            raise MetaAnalysisError(
-                f"Group mismatch: Network {i} has different groups than network 0",
-                hint="Ensure all networks have the same groups when using group_by",
-            )
+    pass
 
 
 def prepare_effect_table(

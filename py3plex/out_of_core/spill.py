@@ -198,11 +198,7 @@ class SpillManager:
 
     def cleanup(self) -> None:
         """Remove all spill files and the temp directory."""
-        import shutil
-        try:
-            shutil.rmtree(self._tmpdir, ignore_errors=True)
-        except Exception:
-            pass
+        pass
 
     def __enter__(self) -> "SpillManager":
         return self
@@ -259,19 +255,11 @@ class SpillContext:
         Returns:
             Absolute path string.
         """
-        idx = len(self._files)
-        path = os.path.join(self._tmpdir, f"ctx_{idx:05d}{suffix}")
-        self._files.append(path)
-        return path
+        pass
 
     def cleanup(self) -> None:
         """Remove all registered spill files and the temp directory."""
-        import shutil
-        try:
-            shutil.rmtree(self._tmpdir, ignore_errors=True)
-        except Exception:
-            pass
-        self._files.clear()
+        pass
 
     def __enter__(self) -> "SpillContext":
         return self

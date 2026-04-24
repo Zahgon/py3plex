@@ -22,11 +22,7 @@ def _is_json_serializable(obj: Any) -> bool:
     Returns:
         True if the object can be serialized to JSON
     """
-    try:
-        json.dumps(obj)
-        return True
-    except (TypeError, ValueError):
-        return False
+    pass
 
 
 @dataclass
@@ -53,12 +49,7 @@ class Node:
         Raises:
             SchemaValidationError: If validation fails
         """
-        # Validate that all attributes are JSON-serializable
-        for key, value in self.attributes.items():
-            if not _is_json_serializable(value):
-                raise SchemaValidationError(
-                    f"Node attribute '{key}' with value {value} is not JSON-serializable"
-                )
+        pass
 
     def to_dict(self) -> Dict[str, Any]:
         """
@@ -107,12 +98,7 @@ class Layer:
         Raises:
             SchemaValidationError: If validation fails
         """
-        # Validate that all attributes are JSON-serializable
-        for key, value in self.attributes.items():
-            if not _is_json_serializable(value):
-                raise SchemaValidationError(
-                    f"Layer attribute '{key}' with value {value} is not JSON-serializable"
-                )
+        pass
 
     def to_dict(self) -> Dict[str, Any]:
         """
@@ -169,12 +155,7 @@ class Edge:
         Raises:
             SchemaValidationError: If validation fails
         """
-        # Validate that all attributes are JSON-serializable
-        for attr_key, value in self.attributes.items():
-            if not _is_json_serializable(value):
-                raise SchemaValidationError(
-                    f"Edge attribute '{attr_key}' with value {value} is not JSON-serializable"
-                )
+        pass
 
     def to_dict(self) -> Dict[str, Any]:
         """
@@ -253,45 +234,7 @@ class MultiLayerGraph:
             SchemaValidationError: If validation fails
             ReferentialIntegrityError: If referential integrity is violated
         """
-        # Validate graph attributes are JSON-serializable
-        for key, value in self.attributes.items():
-            if not _is_json_serializable(value):
-                raise SchemaValidationError(
-                    f"Graph attribute '{key}' with value {value} is not JSON-serializable"
-                )
-
-        # Check referential integrity: all edge nodes must exist in nodes
-        for edge in self.edges:
-            if edge.src not in self.nodes:
-                raise ReferentialIntegrityError(
-                    f"Edge references non-existent source node: {edge.src}"
-                )
-            if edge.dst not in self.nodes:
-                raise ReferentialIntegrityError(
-                    f"Edge references non-existent destination node: {edge.dst}"
-                )
-
-        # Check referential integrity: all edge layers must exist in layers
-        for edge in self.edges:
-            if edge.src_layer not in self.layers:
-                raise ReferentialIntegrityError(
-                    f"Edge references non-existent source layer: {edge.src_layer}"
-                )
-            if edge.dst_layer not in self.layers:
-                raise ReferentialIntegrityError(
-                    f"Edge references non-existent destination layer: {edge.dst_layer}"
-                )
-
-        # Check uniqueness of edges: (src, dst, src_layer, dst_layer, key) must be unique
-        edge_tuples: Set[Tuple[Hashable, Hashable, Hashable, Hashable, int]] = set()
-        for edge in self.edges:
-            edge_tuple = edge.edge_tuple()
-            if edge_tuple in edge_tuples:
-                raise SchemaValidationError(
-                    f"Duplicate edge found: {edge_tuple}. "
-                    f"Edges must be unique by (src, dst, src_layer, dst_layer, key)."
-                )
-            edge_tuples.add(edge_tuple)
+        pass
 
     def add_node(self, node: Node):
         """

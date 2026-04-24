@@ -94,7 +94,7 @@ def evaluate_link_prediction(
     y_score: Sequence[float],
 ) -> float:
     """Evaluate link prediction with ROC-AUC."""
-    return float(roc_auc_score(y_true, y_score))
+    pass
 
 
 def evaluate_node_classification(
@@ -104,13 +104,7 @@ def evaluate_node_classification(
     random_state: int = 42,
 ) -> float:
     """Evaluate node classification with macro-F1."""
-    report = evaluate_node_classification_report(
-        X,
-        y,
-        test_size=test_size,
-        random_state=random_state,
-    )
-    return float(report["macro_f1"])
+    pass
 
 
 def evaluate_node_classification_report(
@@ -143,7 +137,4 @@ def evaluate_clustering(
     y_pred: Sequence[int],
 ) -> dict:
     """Evaluate clustering with NMI and ARI."""
-    return {
-        "NMI": float(normalized_mutual_info_score(y_true, y_pred)),
-        "ARI": float(adjusted_rand_score(y_true, y_pred)),
-    }
+    pass

@@ -822,22 +822,7 @@ def load_edge_activity_raw(activity_file: str, layer_mappings: dict) -> pd.DataF
     Returns:
         DataFrame with edge activity data
     """
-
-    time_series_tuples = []
-    with open(activity_file, "r+") as acf:
-        for line in acf:
-            n1, n2, timestamp, layer_name = line.strip().split(" ")
-
-            time_series_tuples.append(
-                {
-                    "node_first": n1,
-                    "node_second": n2,
-                    "layer_name": layer_mappings[layer_name],
-                    "timestamp": timestamp,
-                }
-            )
-    outframe = pd.DataFrame(time_series_tuples)
-    return outframe
+    pass
 
 
 def load_edge_activity_file(
@@ -846,40 +831,14 @@ def load_edge_activity_file(
 
     # Example edge looks like this: 11 11 1375695069 RE
 
-    if layer_mapping is not None:
-        lmap = {}
-        with open(layer_mapping) as lm:
-            for line in lm:
-                code, name = line.strip().split()
-                lmap[name] = code
-
-    outframe = pd.DataFrame()
-    data = []
-    with open(fname) as fn:
-        for line in fn:
-            node1, node2, timestamp, layer = line.strip().split()
-            if layer_mapping is not None:
-                layer = lmap[layer]
-            data.append(
-                {
-                    "node_first": node1,
-                    "node_second": node2,
-                    "layer": layer,
-                    "timestamp": timestamp,
-                }
-            )
-    outframe = outframe.from_dict(data)
-    return outframe
+    pass
 
 
 def load_temporal_edge_information(
     input_network: str, input_type: str, layer_mapping: Optional[str] = None
 ) -> Optional[pd.DataFrame]:
 
-    if input_type == "edge_activity":
-        return load_edge_activity_file(input_network, layer_mapping=layer_mapping)
-    else:
-        return None
+    pass
 
 
 def save_gpickle(input_network: Any, output_file: str) -> None:

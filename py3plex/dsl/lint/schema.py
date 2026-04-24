@@ -92,13 +92,11 @@ class NetworkSchemaProvider:
     
     def list_node_types(self, layer: Optional[str] = None) -> List[str]:
         """Get list of node types."""
-        # For now, return empty list - could be extended to analyze node attributes
-        return []
+        pass
     
     def list_edge_types(self, layer: Optional[str] = None) -> List[str]:
         """Get list of edge types."""
-        # For now, return empty list - could be extended to analyze edge attributes
-        return []
+        pass
     
     def get_attribute_type(self, entity_ref: EntityRef, attr: str) -> Optional[AttrType]:
         """Get attribute type by sampling nodes/edges."""

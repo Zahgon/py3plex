@@ -40,7 +40,7 @@ class NullModelResult:
     @property
     def num_samples(self) -> int:
         """Get number of samples generated."""
-        return len(self.samples)
+        pass
     
     def __len__(self) -> int:
         """Return number of samples."""

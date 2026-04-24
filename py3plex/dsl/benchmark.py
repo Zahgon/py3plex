@@ -56,8 +56,7 @@ class CommunityBenchmarkBuilder:
         Returns:
             Self for chaining
         """
-        self._node.datasets = dataset
-        return self
+        pass
 
     def on_networks(self, networks: Dict[str, Any]) -> "CommunityBenchmarkBuilder":
         """Set multiple named networks to benchmark on.
@@ -68,8 +67,7 @@ class CommunityBenchmarkBuilder:
         Returns:
             Self for chaining
         """
-        self._node.datasets = networks
-        return self
+        pass
 
     def layers(self, layer_expr: Union[str, "LayerExprBuilder", LayerExpr]) -> "CommunityBenchmarkBuilder":
         """Set the layer expression to evaluate on.
@@ -80,22 +78,7 @@ class CommunityBenchmarkBuilder:
         Returns:
             Self for chaining
         """
-        if isinstance(layer_expr, str):
-            if layer_expr == "all":
-                self._node.layer_expr = None
-            else:
-                # Simple layer name
-                from py3plex.dsl.ast import LayerExpr, LayerTerm
-                self._node.layer_expr = LayerExpr(terms=[LayerTerm(layer_expr)])
-        elif hasattr(layer_expr, "_to_ast"):
-            # LayerExprBuilder
-            self._node.layer_expr = layer_expr._to_ast()
-        elif isinstance(layer_expr, LayerExpr):
-            self._node.layer_expr = layer_expr
-        else:
-            self._node.layer_expr = None
-
-        return self
+        pass
 
     def algorithms(self, *algo_specs: Union[str, Tuple[str, dict]]) -> "CommunityBenchmarkBuilder":
         """Specify algorithms to benchmark.
@@ -112,23 +95,7 @@ class CommunityBenchmarkBuilder:
         Returns:
             Self for chaining
         """
-        self._node.algorithm_specs = []
-
-        for spec in algo_specs:
-            if isinstance(spec, str):
-                # Simple string
-                self._node.algorithm_specs.append(
-                    BenchmarkAlgorithmSpec(algorithm=spec, params={})
-                )
-            elif isinstance(spec, tuple) and len(spec) == 2:
-                algo_name, params = spec
-                self._node.algorithm_specs.append(
-                    BenchmarkAlgorithmSpec(algorithm=algo_name, params=params)
-                )
-            else:
-                raise ValueError(f"Invalid algorithm spec: {spec}")
-
-        return self
+        pass
 
     def metrics(self, *metric_names: str) -> "CommunityBenchmarkBuilder":
         """Specify metrics to compute.
@@ -151,8 +118,7 @@ class CommunityBenchmarkBuilder:
         Returns:
             Self for chaining
         """
-        self._node.protocol = protocol
-        return self
+        pass
 
     def repeat(self, k: int, seed: Optional[int] = None) -> "CommunityBenchmarkBuilder":
         """Set number of repeats and seed.
@@ -214,10 +180,7 @@ class CommunityBenchmarkBuilder:
         Returns:
             Self for chaining
         """
-        self._node.protocol.budget_limit_ms = runtime_ms
-        self._node.protocol.budget_limit_evals = evals
-        self._node.protocol.budget_per = per
-        return self
+        pass
 
     def n_jobs(self, n: int) -> "CommunityBenchmarkBuilder":
         """Set number of parallel jobs.
@@ -228,8 +191,7 @@ class CommunityBenchmarkBuilder:
         Returns:
             Self for chaining
         """
-        self._node.protocol.n_jobs = n
-        return self
+        pass
 
     def select(
         self,
@@ -246,15 +208,7 @@ class CommunityBenchmarkBuilder:
         Returns:
             Self for chaining
         """
-        if isinstance(mode, str):
-            self._node.selection_mode = mode
-        elif isinstance(mode, tuple) and len(mode) == 2:
-            self._node.selection_mode = mode[0]
-            self._node.selection_weights = mode[1]
-        else:
-            raise ValueError(f"Invalid selection mode: {mode}")
-
-        return self
+        pass
 
     def return_trace(self, enabled: bool = True) -> "CommunityBenchmarkBuilder":
         """Enable/disable trace return for AutoCommunity.
@@ -265,8 +219,7 @@ class CommunityBenchmarkBuilder:
         Returns:
             Self for chaining
         """
-        self._node.return_trace = enabled
-        return self
+        pass
 
     def to_ast(self) -> BenchmarkNode:
         """Convert to AST node.
@@ -352,12 +305,7 @@ class BenchmarkProxy:
             >>> protocol = B.protocol(repeat=5, seed=42, budget_ms=10_000)
             >>> B.community().on(net).using(protocol).execute()
         """
-        return BenchmarkProtocol(
-            repeat=repeat,
-            seed=seed,
-            budget_limit_ms=budget_ms,
-            **kwargs
-        )
+        pass
 
 
 # Singleton instance

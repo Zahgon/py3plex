@@ -29,35 +29,7 @@ class ExplainResult:
     
     def to_text(self) -> str:
         """Render as formatted text."""
-        lines = ["=" * 60, "Graph Program Explanation", "=" * 60, ""]
-        
-        lines.append("Pipeline Steps:")
-        for i, (step, typ, cost) in enumerate(zip(
-            self.pipeline_steps,
-            self.type_flow,
-            self.cost_estimates
-        ), 1):
-            lines.append(f"  {i}. {step}")
-            lines.append(f"     Type: {typ}")
-            lines.append(f"     Cost: {cost}")
-            lines.append("")
-        
-        if self.optimizations:
-            lines.append("Optimizations Applied:")
-            for opt in self.optimizations:
-                lines.append(f"  - {opt}")
-            lines.append("")
-        
-        if self.total_cost:
-            lines.append(f"Total Estimated Cost: {total_cost}")
-            lines.append("")
-        
-        if self.cache_status:
-            lines.append(f"Cache Status: {self.cache_status}")
-            lines.append("")
-        
-        lines.append("=" * 60)
-        return "\n".join(lines)
+        pass
 
 
 def explain_program(

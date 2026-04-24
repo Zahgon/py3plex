@@ -57,11 +57,7 @@ class NetworkCapture:
         Returns:
             Hex string of SHA256 hash (first 16 chars)
         """
-        # Create canonical JSON representation
-        canonical = json.dumps(self.to_dict(), sort_keys=True, default=str)
-        hasher = hashlib.sha256()
-        hasher.update(canonical.encode('utf-8'))
-        return hasher.hexdigest()[:16]
+        pass
 
 
 def capture_network(network: Any, include_attributes: bool = True) -> NetworkCapture:
@@ -236,14 +232,7 @@ def estimate_capture_size(capture: NetworkCapture) -> int:
     Returns:
         Estimated size in bytes
     """
-    try:
-        json_str = json.dumps(capture.to_dict(), default=str)
-        return len(json_str.encode('utf-8'))
-    except Exception:
-        # Fallback: rough estimate
-        node_bytes = len(capture.nodes) * 100  # ~100 bytes per node
-        edge_bytes = len(capture.edges) * 150  # ~150 bytes per edge
-        return node_bytes + edge_bytes
+    pass
 
 
 def compress_snapshot(snapshot_dict: Dict[str, Any]) -> bytes:

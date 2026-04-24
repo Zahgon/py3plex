@@ -86,7 +86,7 @@ class ParetoSet:
     
     def to_list(self) -> List[Tuple[float, ...]]:
         """Return deterministically ordered list of vectors."""
-        return sorted(self.vectors)
+        pass
     
     def __repr__(self) -> str:
         return f"ParetoSet({len(self.vectors)} vectors)"
@@ -116,7 +116,7 @@ def pareto_semiring_spec(dim: int = 2, max_size: int = 100, epsilon: float = 1e-
     
     def eq(a: ParetoSet, b: ParetoSet) -> bool:
         """Equality of Pareto sets."""
-        return sorted(a.vectors) == sorted(b.vectors)
+        pass
     
     # Create zero and one
     zero = ParetoSet(max_size=max_size, epsilon=epsilon)  # Empty set

@@ -234,75 +234,7 @@ def _expand_uncertainty_value_OLD_BACKUP(
     Returns:
         Dictionary with expanded columns
     """
-    result = {}
-
-    # Always include the point estimate
-    if isinstance(value, dict) and "mean" in value:
-        result[attr_name] = value["mean"]
-
-        # Add std if available
-        if "std" in value:
-            result[f"{attr_name}_std"] = value["std"]
-        else:
-            result[f"{attr_name}_std"] = None
-
-        # Add CI bounds if quantiles are available
-        quantiles = value.get("quantiles", {})
-        if quantiles:
-            # Calculate quantile keys for the CI level
-            lower_q = (1 - ci_level) / 2
-            upper_q = 1 - (1 - ci_level) / 2
-
-            # Find closest available quantiles
-            ci_low = quantiles.get(lower_q)
-            ci_high = quantiles.get(upper_q)
-
-            # If exact quantiles not found, try to find closest
-            if ci_low is None or ci_high is None:
-                sorted_qs = sorted(quantiles.keys())
-                if sorted_qs:
-                    # Find closest lower quantile (within tolerance)
-                    lower_candidates = [
-                        q for q in sorted_qs if q <= lower_q + _QUANTILE_TOLERANCE
-                    ]
-                    if lower_candidates:
-                        ci_low = quantiles[lower_candidates[-1]]
-
-                    # Find closest upper quantile (within tolerance)
-                    upper_candidates = [
-                        q for q in sorted_qs if q >= upper_q - _QUANTILE_TOLERANCE
-                    ]
-                    if upper_candidates:
-                        ci_high = quantiles[upper_candidates[0]]
-
-            # Convert CI level to percentage for column names (e.g., 0.95 -> ci95)
-            ci_pct = int(ci_level * 100)
-
-            result[f"{attr_name}_ci{ci_pct}_low"] = ci_low
-            result[f"{attr_name}_ci{ci_pct}_high"] = ci_high
-
-            # Calculate width if both bounds available
-            if ci_low is not None and ci_high is not None:
-                result[f"{attr_name}_ci{ci_pct}_width"] = ci_high - ci_low
-            else:
-                result[f"{attr_name}_ci{ci_pct}_width"] = None
-        else:
-            # No quantiles - set CI columns to None
-            ci_pct = int(ci_level * 100)
-            result[f"{attr_name}_ci{ci_pct}_low"] = None
-            result[f"{attr_name}_ci{ci_pct}_high"] = None
-            result[f"{attr_name}_ci{ci_pct}_width"] = None
-    else:
-        # Deterministic value - just use as-is
-        result[attr_name] = value
-        # Set uncertainty columns to None or 0
-        ci_pct = int(ci_level * 100)
-        result[f"{attr_name}_std"] = 0.0 if value is not None else None
-        result[f"{attr_name}_ci{ci_pct}_low"] = value
-        result[f"{attr_name}_ci{ci_pct}_high"] = value
-        result[f"{attr_name}_ci{ci_pct}_width"] = 0.0 if value is not None else None
-
-    return result
+    pass
 
 
 class QueryResult:
@@ -364,29 +296,7 @@ class QueryResult:
         Returns:
             True if result can be replayed deterministically
         """
-        prov = self.provenance
-        if not prov:
-            return False
-
-        # Check for replayable mode
-        mode = prov.get("mode")
-        if mode != "replayable":
-            return False
-
-        # Check for required fields
-        query_info = prov.get("query", {})
-        if not query_info.get("ast_serialized"):
-            return False
-
-        # Check for network capture
-        network_capture = prov.get("network_capture", {})
-        has_snapshot = (
-            network_capture.get("snapshot_data") is not None
-            or network_capture.get("snapshot_external_path") is not None
-            or network_capture.get("delta_ops") is not None
-        )
-
-        return has_snapshot
+        pass
 
     @property
     def sensitivity_curves(self) -> Optional[Dict[str, Any]]:
@@ -395,9 +305,7 @@ class QueryResult:
         Returns:
             Dictionary of stability curves keyed by metric name, or None
         """
-        if self.sensitivity_result is not None:
-            return self.sensitivity_result.curves
-        return None
+        pass
 
     @property
     def has_sensitivity(self) -> bool:
@@ -406,7 +314,7 @@ class QueryResult:
         Returns:
             True if sensitivity results are available
         """
-        return self.sensitivity_result is not None
+        pass
 
     def replay(
         self, backend: Optional[Any] = None, strict: bool = True
@@ -428,29 +336,7 @@ class QueryResult:
             ValueError: If result is not replayable
             ReplayError: If replay fails
         """
-        if not self.is_replayable:
-            raise ValueError(
-                "Result is not replayable. Provenance mode must be 'replayable' "
-                "with captured network snapshot and serialized AST."
-            )
-
-        # Import replay functionality
-        from py3plex.provenance.schema import ProvenanceSchema
-        from py3plex.provenance.replay import replay_query, ReplayError
-
-        try:
-            # Reconstruct provenance schema
-            prov_dict = self.provenance
-            prov_schema = ProvenanceSchema.from_dict(prov_dict)
-
-            # Replay query
-            result = replay_query(prov_schema, strict=strict)
-            return result
-
-        except Exception as e:
-            if isinstance(e, ReplayError):
-                raise
-            raise ReplayError(f"Failed to replay query: {e}")
+        pass
 
     def export_bundle(
         self,
@@ -524,25 +410,7 @@ class QueryResult:
 
     def _raise_builder_method_error(self, method_name: str) -> None:
         """Raise pedagogical error for builder-only method misuse on QueryResult."""
-        from .errors import DslExecutionError
-
-        raise DslExecutionError(
-            f"Cannot call .{method_name}() on QueryResult",
-            intent="Continue building your DSL query before execution",
-            why_failed=(
-                ".execute() returns a QueryResult, which is an immutable result object. "
-                "Builder methods like .where(), .compute(), and .order_by() must be called "
-                "on QueryBuilder before .execute()."
-            ),
-            examples=[
-                "Q.nodes().where(degree__gt=3).compute('degree').execute(net)",
-                "result = Q.nodes().execute(net); df = result.to_pandas()",
-            ],
-            pitfall=(
-                "A query has two phases: build (Q... chain) and result handling "
-                "(QueryResult export/inspection). Don't mix them in one chain."
-            ),
-        )
+        pass
 
     def __getattr__(self, name: str) -> Any:
         """Catch common QueryBuilder-method calls on QueryResult with clear guidance."""
@@ -582,23 +450,7 @@ class QueryResult:
         Returns:
             True if the column contains UQ dicts, False otherwise
         """
-        if column not in self.attributes:
-            return False
-        
-        values = self.attributes[column]
-        
-        # Check if it's a dict-style column
-        if isinstance(values, dict):
-            # Check first value
-            first_val = next(iter(values.values()), None)
-            return isinstance(first_val, dict) and ("mean" in first_val or "value" in first_val)
-        
-        # Check if it's a list-style column
-        if isinstance(values, list) and values:
-            first_val = values[0]
-            return isinstance(first_val, dict) and ("mean" in first_val or "value" in first_val)
-        
-        return False
+        pass
     
     @property
     def uq_columns(self) -> List[str]:
@@ -607,7 +459,7 @@ class QueryResult:
         Returns:
             List of column names containing UQ dicts
         """
-        return [col for col in self.attributes.keys() if self.has_uq(col)]
+        pass
 
     def to_pandas(
         self,
@@ -1163,9 +1015,7 @@ class QueryResult:
 
     def replica_nodes(self) -> List[Any]:
         """Return replica nodes (node, layer pairs) for node results."""
-        if self.target != "nodes":
-            raise ValueError("replica_nodes() is only available for node results.")
-        return list(self.items)
+        pass
 
     def physical_nodes(self) -> List[Any]:
         """Return unique physical nodes for node results."""
@@ -1204,7 +1054,7 @@ class QueryResult:
 
     def inspect_json(self) -> str:
         """Return stable JSON payload suitable for machine handoff."""
-        return json.dumps(self.summary_dict(), sort_keys=True, ensure_ascii=False)
+        pass
 
     def canonical_export_dict(self) -> Dict[str, Any]:
         """Return canonical, stable serialization for agent handoff."""
@@ -1256,15 +1106,7 @@ class QueryResult:
             exp = result.record_as_experiment(tags=["demo"])
             print(exp.id)
         """
-        from py3plex.experiments.runner import ExperimentRunner
-
-        runner = ExperimentRunner(store=store)
-        return runner.record_query_result(
-            self,
-            notes=notes,
-            tags=tags or [],
-            save_table=save_table,
-        )
+        pass
 
     def group_summary(self):
         """Return a summary DataFrame with one row per group.
@@ -1284,49 +1126,7 @@ class QueryResult:
             ImportError: If pandas is not available
             ValueError: If result does not have grouping metadata
         """
-        try:
-            import pandas as pd
-        except ImportError:
-            raise ImportError(
-                "pandas is required for group_summary(). Install with: pip install pandas"
-            )
-
-        # Check that grouping metadata exists
-        if "grouping" not in self.meta:
-            from .errors import GroupingError
-
-            raise GroupingError(
-                "group_summary() is only defined for grouped results.\n\n"
-                "[INTENT] You probably wanted to: summarize groups created by per_layer()/per_layer_pair()\n\n"
-                "[ERROR] Why this failed: this QueryResult has no grouping metadata, so there are no groups to summarize.\n\n"
-                "[CORRECT] Corrected examples:\n"
-                "  1. Q.nodes().per_layer().top_k(5, 'degree').end_grouping().execute(net).group_summary()\n"
-                "  2. Q.edges().per_layer_pair().top_k(3, 'weight').end_grouping().execute(net).group_summary()"
-            )
-
-        grouping_info = self.meta["grouping"]
-        groups = grouping_info.get("groups", [])
-
-        # Build rows from group metadata
-        rows = []
-        for group_meta in groups:
-            row = {}
-
-            # Add grouping key columns
-            key_dict = group_meta.get("key", {})
-            row.update(key_dict)
-
-            # Add n_items
-            row["n_items"] = group_meta.get("n_items", 0)
-
-            # Add any additional metadata (e.g., coverage metrics)
-            for k, v in group_meta.items():
-                if k not in ("key", "n_items"):
-                    row[k] = v
-
-            rows.append(row)
-
-        return pd.DataFrame(rows)
+        pass
     
     def counterexample(
         self,
@@ -1367,40 +1167,7 @@ class QueryResult:
             ...     seed=42
             ... )
         """
-        from py3plex.counterexamples import find_counterexample
-        from py3plex.counterexamples.types import Budget
-        
-        # Try to get network from meta
-        network = self.meta.get("_network")
-        if network is None:
-            raise ValueError(
-                "Network context not available in QueryResult. "
-                "Cannot generate counterexample from result alone."
-            )
-        
-        if params is None:
-            params = {}
-        
-        budget = Budget(
-            max_tests=budget_max_tests,
-            max_witness_size=budget_max_witness_size,
-        )
-        
-        # Extract layers from result if available
-        layers = None
-        if "layers" in self.meta:
-            layers = self.meta["layers"]
-        
-        return find_counterexample(
-            network=network,
-            claim_str=claim,
-            params=params,
-            layers=layers,
-            seed=seed,
-            find_minimal=find_minimal,
-            budget=budget,
-            initial_radius=initial_radius,
-        )
+        pass
 
     def __repr__(self) -> str:
         """Enhanced representation showing full query context."""
@@ -1754,24 +1521,7 @@ class QueryResult:
         >>> plan = result.explain_plan()
         >>> print(plan["applied_rules"])
         """
-        optimizer_meta = self.meta.get("optimizer", {})
-        provenance = self.meta.get("provenance", {})
-
-        # Physical plan dict (stored by executor when optimizer is enabled)
-        physical_plan = self.meta.get("physical_plan", None)
-
-        plan: dict = {
-            "logical_plan": self.meta.get("logical_plan_summary", "N/A"),
-            "physical_plan": physical_plan,
-            "estimated_cost": optimizer_meta.get("cost_after",
-                              optimizer_meta.get("cost_before", None)),
-            "actual_cost": optimizer_meta.get("actual_cost", None) if analyze else None,
-            "applied_rules": optimizer_meta.get("rules_applied", []),
-            "estimated_rows": optimizer_meta.get("estimated_rows", len(self.items)),
-            "actual_rows": len(self.items),
-            "plan_hash": optimizer_meta.get("plan_hash", None),
-        }
-        return plan
+        pass
 
     def __or__(self, other: "QueryResult") -> "QueryResult":
         """Union operator: r1 | r2

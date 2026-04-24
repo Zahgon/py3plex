@@ -237,15 +237,4 @@ def kl_divergence_dirichlet(q: np.ndarray, alpha: float) -> float:
     Returns:
         KL divergence
     """
-    n_nodes, K = q.shape
-    
-    q_safe = np.maximum(q, 1e-10)
-    
-    # KL(q || p) = E_q[log q - log p]
-    # For categorical with uniform Dirichlet:
-    # = sum_i sum_k q_ik [log(q_ik) - log(1/K)]
-    # = sum_i sum_k q_ik log(q_ik) + n * log(K)
-    
-    kl = np.sum(q * np.log(q_safe)) + n_nodes * np.log(K)
-    
-    return kl
+    pass

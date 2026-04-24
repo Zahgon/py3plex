@@ -37,34 +37,31 @@ def _get_vec(
 
 
 def _hadamard(u: np.ndarray, v: np.ndarray) -> np.ndarray:
-    return u * v
+    pass
 
 
 def _concat(u: np.ndarray, v: np.ndarray) -> np.ndarray:
-    return np.concatenate([u, v])
+    pass
 
 
 def _l1(u: np.ndarray, v: np.ndarray) -> np.ndarray:
-    return np.abs(u - v)
+    pass
 
 
 def _l2(u: np.ndarray, v: np.ndarray) -> np.ndarray:
-    return (u - v) ** 2
+    pass
 
 
 def _avg(u: np.ndarray, v: np.ndarray) -> np.ndarray:
-    return (u + v) / 2.0
+    pass
 
 
 def _dot(u: np.ndarray, v: np.ndarray) -> np.ndarray:
-    val = float(np.dot(u, v))
-    return np.full(u.shape, val, dtype=u.dtype)
+    pass
 
 
 def _cosine(u: np.ndarray, v: np.ndarray) -> np.ndarray:
-    norm = np.linalg.norm(u) * np.linalg.norm(v)
-    val = float(np.dot(u, v) / max(norm, 1e-12))
-    return np.full(u.shape, val, dtype=u.dtype)
+    pass
 
 
 # Registry of supported operators

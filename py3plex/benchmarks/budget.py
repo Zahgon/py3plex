@@ -78,9 +78,7 @@ class Budget:
         Returns:
             Remaining milliseconds, or None if no time limit
         """
-        if self.limit_ms is None:
-            return None
-        return max(0.0, self.limit_ms - self.used_ms)
+        pass
 
     def remaining_evals(self) -> Optional[int]:
         """Get remaining evaluation budget.
@@ -88,9 +86,7 @@ class Budget:
         Returns:
             Remaining evaluations, or None if no eval limit
         """
-        if self.limit_evals is None:
-            return None
-        return max(0, self.limit_evals - self.eval_count)
+        pass
 
     def to_dict(self) -> dict:
         """Convert budget to dictionary for serialization.

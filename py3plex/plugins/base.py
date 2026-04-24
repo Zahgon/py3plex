@@ -40,12 +40,12 @@ class BasePlugin(ABC):
     @property
     def author(self) -> str:
         """Return the plugin author."""
-        return "Unknown"
+        pass
 
     @property
     def description(self) -> str:
         """Return the plugin description."""
-        return "No description provided"
+        pass
 
     def validate(self) -> bool:
         """
@@ -97,17 +97,17 @@ class CentralityPlugin(BasePlugin):
     @property
     def supports_weighted(self) -> bool:
         """Whether this centrality supports weighted networks."""
-        return False
+        pass
 
     @property
     def supports_directed(self) -> bool:
         """Whether this centrality supports directed networks."""
-        return False
+        pass
 
     @property
     def supports_multilayer(self) -> bool:
         """Whether this centrality supports multilayer networks."""
-        return False
+        pass
 
 
 class CommunityPlugin(BasePlugin):
@@ -148,17 +148,17 @@ class CommunityPlugin(BasePlugin):
     @property
     def supports_weighted(self) -> bool:
         """Whether this algorithm supports weighted networks."""
-        return False
+        pass
 
     @property
     def supports_overlapping(self) -> bool:
         """Whether this algorithm can find overlapping communities."""
-        return False
+        pass
 
     @property
     def supports_hierarchical(self) -> bool:
         """Whether this algorithm produces hierarchical communities."""
-        return False
+        pass
 
 
 class LayoutPlugin(BasePlugin):
@@ -204,12 +204,12 @@ class LayoutPlugin(BasePlugin):
     @property
     def supports_3d(self) -> bool:
         """Whether this layout supports 3D positions."""
-        return False
+        pass
 
     @property
     def supports_weighted(self) -> bool:
         """Whether this layout considers edge weights."""
-        return False
+        pass
 
 
 class MetricPlugin(BasePlugin):
@@ -255,4 +255,4 @@ class MetricPlugin(BasePlugin):
         Global metrics return single values for the whole network.
         Local metrics return values per node/edge.
         """
-        return "global"
+        pass

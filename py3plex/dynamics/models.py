@@ -133,10 +133,7 @@ class RandomWalkDynamics(DynamicsProcess):
         Returns:
             Dictionary mapping node -> visit count
         """
-        counts = {}
-        for position in trajectory:
-            counts[position] = counts.get(position, 0) + 1
-        return counts
+        pass
 
 
 class MultiRandomWalkDynamics(DynamicsProcess):
@@ -263,31 +260,7 @@ class MultiRandomWalkDynamics(DynamicsProcess):
             - 'std': Standard deviation
             - 'absorbed_count': Number of absorbed walkers
         """
-        n_walkers = len(trajectory[0])
-        hitting_times = [None] * n_walkers
-        
-        # Track when each walker gets absorbed
-        for t, state in enumerate(trajectory):
-            for i, pos in enumerate(state):
-                if pos is None and hitting_times[i] is None:
-                    hitting_times[i] = t
-        
-        # Compute statistics
-        valid_times = [t for t in hitting_times if t is not None]
-        
-        if valid_times:
-            mean_time = np.mean(valid_times)
-            std_time = np.std(valid_times)
-        else:
-            mean_time = None
-            std_time = None
-        
-        return {
-            'hitting_times': hitting_times,
-            'mean': mean_time,
-            'std': std_time,
-            'absorbed_count': len(valid_times),
-        }
+        pass
 
 
 class SISDynamics(DynamicsProcess):
@@ -481,17 +454,7 @@ class SISDynamics(DynamicsProcess):
         Returns:
             Prevalence in [0, 1]
         """
-        if isinstance(state, dict):
-            total = len(state)
-            infected = sum(1 for v in state.values() if v == 'I')
-        elif isinstance(state, np.ndarray):
-            total = len(state)
-            infected = np.sum(state == 1)
-        else:  # torch
-            total = len(state)
-            infected = int((state == 1).sum())
-        
-        return infected / total if total > 0 else 0.0
+        pass
     
     def run_with_prevalence(self, steps: int, **kwargs) -> List[float]:
         """Run simulation and return prevalence time series.
@@ -503,8 +466,7 @@ class SISDynamics(DynamicsProcess):
         Returns:
             List of prevalence values at each time step
         """
-        trajectory = self.run(steps=steps, record=True, **kwargs)
-        return [self.prevalence(state) for state in trajectory]
+        pass
 
 
 class AdaptiveSISDynamics(SISDynamics):
@@ -601,20 +563,7 @@ class AdaptiveSISDynamics(SISDynamics):
         Returns:
             Dictionary with keys 'S-S', 'S-I', 'I-I'
         """
-        counts = {'S-S': 0, 'S-I': 0, 'I-I': 0}
-        
-        for u, v in self.graph.edges():
-            u_state = state[u]
-            v_state = state[v]
-            
-            if u_state == 'S' and v_state == 'S':
-                counts['S-S'] += 1
-            elif u_state == 'I' and v_state == 'I':
-                counts['I-I'] += 1
-            else:  # One S, one I
-                counts['S-I'] += 1
-        
-        return counts
+        pass
 
 
 class TemporalRandomWalk(TemporalDynamicsProcess):

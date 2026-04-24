@@ -343,43 +343,7 @@ def general_random_walk(G, start_node, iterations=1000, teleportation_prob=0):
     Returns:
         List of visited nodes (excluding start_node)
     """
-    import warnings
-
-    warnings.warn(
-        "general_random_walk is deprecated. Use basic_random_walk or node2vec_walk instead.",
-        DeprecationWarning,
-        stacklevel=2,
-    )
-
-    rng = np.random.default_rng()
-    x = 0
-    trace = []
-
-    while x < iterations:
-        neighbors = list(G.neighbors(start_node))
-        num_neighbors = len(neighbors)
-
-        if num_neighbors == 0:
-            break
-
-        # Check teleportation
-        if (
-            teleportation_prob > 0
-            and len(trace) > 0
-            and rng.random() < teleportation_prob
-        ):
-            idx = rng.choice(len(trace))
-            start_node = trace[idx]
-            continue
-
-        # Sample next neighbor uniformly
-        idx = rng.choice(len(neighbors))
-        new_pivot = neighbors[idx]
-        trace.append(new_pivot)
-        start_node = new_pivot
-        x += 1
-
-    return trace
+    pass
 
 
 def layer_specific_random_walk(

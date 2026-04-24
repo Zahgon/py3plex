@@ -212,30 +212,22 @@ from py3plex.agent import (
 
 def save_to_arrow(network, path, **kwargs):
     """Lazy top-level alias for :func:`py3plex.io.save_to_arrow`."""
-    from py3plex.io import save_to_arrow as _save_to_arrow
-
-    return _save_to_arrow(network, path, **kwargs)
+    pass
 
 
 def load_from_arrow(path, as_multinet=True, **kwargs):
     """Lazy top-level alias for :func:`py3plex.io.load_from_arrow`."""
-    from py3plex.io import load_from_arrow as _load_from_arrow
-
-    return _load_from_arrow(path, as_multinet=as_multinet, **kwargs)
+    pass
 
 
 def save_network_to_parquet(network, path, **kwargs):
     """Lazy top-level alias for :func:`py3plex.io.save_network_to_parquet`."""
-    from py3plex.io import save_network_to_parquet as _save_network_to_parquet
-
-    return _save_network_to_parquet(network, path, **kwargs)
+    pass
 
 
 def load_network_from_parquet(path, **kwargs):
     """Lazy top-level alias for :func:`py3plex.io.load_network_from_parquet`."""
-    from py3plex.io import load_network_from_parquet as _load_network_from_parquet
-
-    return _load_network_from_parquet(path, **kwargs)
+    pass
 
 __all__ = [
     # Version info

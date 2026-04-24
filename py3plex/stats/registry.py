@@ -138,7 +138,7 @@ class StatisticsRegistry:
         Returns:
             True if registered
         """
-        return name in self._statistics
+        pass
     
     def list_statistics(self) -> List[str]:
         """List all registered statistic names.

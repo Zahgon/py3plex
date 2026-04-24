@@ -45,19 +45,7 @@ def _parse_condition_kwargs(conditions: Dict[str, Any]) -> List[Dict[str, Any]]:
     Returns:
         List of condition spec dicts with keys ``field``, ``op``, ``value``.
     """
-    result = []
-    for key, value in conditions.items():
-        matched = False
-        for suffix, op in _SUFFIX_OPS.items():
-            if key.endswith(suffix):
-                field = key[: -len(suffix)]
-                result.append({"field": field, "op": op, "value": value})
-                matched = True
-                break
-        if not matched:
-            # No operator suffix – treat as equality
-            result.append({"field": key, "op": "eq", "value": value})
-    return result
+    pass
 
 
 class OutOfCoreNetwork:
@@ -138,14 +126,7 @@ class OutOfCoreNetwork:
         Returns:
             OutOfCoreNetwork instance.
         """
-        if not os.path.isfile(path):
-            raise OutOfCoreIOError(f"CSV file not found: {path!r}")
-        return cls(
-            edges_path=path,
-            edges_format="csv",
-            directed=directed,
-            workdir=workdir,
-        )
+        pass
 
     @classmethod
     def from_edges_parquet(
@@ -166,14 +147,7 @@ class OutOfCoreNetwork:
         Returns:
             OutOfCoreNetwork instance.
         """
-        if not os.path.exists(path):
-            raise OutOfCoreIOError(f"Parquet path not found: {path!r}")
-        return cls(
-            edges_path=path,
-            edges_format="parquet",
-            directed=directed,
-            workdir=workdir,
-        )
+        pass
 
     # ------------------------------------------------------------------
     # Info
@@ -267,47 +241,7 @@ class OutOfCoreNetwork:
             # Cross-layer coverage: edges in >= 2 layer pairs
             result = net.query_edges(coverage_k=2, limit=200)
         """
-        from .executor import OutOfCoreBackend
-
-        layer_names: Optional[List[str]] = None
-        if layer is not None:
-            layer_names = [layer] if isinstance(layer, str) else list(layer)
-        elif layers is not None:
-            layer_names = list(layers)
-
-        condition_dicts = _parse_condition_kwargs(conditions)
-
-        order_spec: Optional[Dict[str, Any]] = None
-        if order_by is not None:
-            if order_by.startswith("-"):
-                order_spec = {"key": order_by[1:], "asc": False}
-            else:
-                order_spec = {"key": order_by, "asc": order_asc}
-
-        groupby_spec: Optional[Dict[str, Any]] = None
-        if per_layer_pair:
-            groupby_spec = {
-                "key_fields": ["source_layer", "target_layer"],
-                "aggregations": {"edge_count": "count"},
-            }
-
-        coverage_spec: Optional[Dict[str, Any]] = None
-        if coverage_k is not None:
-            coverage_spec = {"mode": "at_least", "k": coverage_k}
-
-        plan: Dict[str, Any] = {
-            "target": "edges",
-            "layer_names": layer_names,
-            "conditions": condition_dicts,
-            "order_by": order_spec,
-            "limit_n": limit,
-            "groupby": groupby_spec,
-            "coverage": coverage_spec,
-            "directed": self.directed,
-        }
-
-        backend = OutOfCoreBackend(self)
-        return backend.execute(plan)
+        pass
 
     def query_nodes(
         self,
@@ -356,42 +290,7 @@ class OutOfCoreNetwork:
             # Per-layer node counts
             result = net.query_nodes(per_layer=True)
         """
-        from .executor import OutOfCoreBackend
-
-        layer_names: Optional[List[str]] = None
-        if layer is not None:
-            layer_names = [layer] if isinstance(layer, str) else list(layer)
-        elif layers is not None:
-            layer_names = list(layers)
-
-        condition_dicts = _parse_condition_kwargs(conditions)
-
-        order_spec: Optional[Dict[str, Any]] = None
-        if order_by is not None:
-            if order_by.startswith("-"):
-                order_spec = {"key": order_by[1:], "asc": False}
-            else:
-                order_spec = {"key": order_by, "asc": order_asc}
-
-        groupby_spec: Optional[Dict[str, Any]] = None
-        if per_layer:
-            groupby_spec = {
-                "key_fields": ["layer"],
-                "aggregations": {"node_count": "count"},
-            }
-
-        plan: Dict[str, Any] = {
-            "target": "nodes",
-            "layer_names": layer_names,
-            "conditions": condition_dicts,
-            "order_by": order_spec,
-            "limit_n": limit,
-            "groupby": groupby_spec,
-            "directed": self.directed,
-        }
-
-        backend = OutOfCoreBackend(self)
-        return backend.execute(plan)
+        pass
 
 
 # ---------------------------------------------------------------------------

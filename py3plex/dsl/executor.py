@@ -285,17 +285,7 @@ def _attach_diagnostics_to_result(
         result: QueryResult to modify
         diagnostics: List of Diagnostic objects
     """
-    if not diagnostics:
-        return
-    
-    # Convert diagnostics to dict format
-    diag_dicts = [d.to_dict() for d in diagnostics]
-    
-    # Add to meta
-    if 'diagnostics' not in result.meta:
-        result.meta['diagnostics'] = []
-    
-    result.meta['diagnostics'].extend(diag_dicts)
+    pass
 
 
 def _format_uq_info(compute_item: ComputeItem, for_edges: bool = False) -> str:
@@ -1638,23 +1628,7 @@ def _compute_measure_with_uncertainty(
     # Create metric function that works with uncertainty engines
     def metric_fn_wrapper(net):
         """Wrapper that computes the measure on the network."""
-        # Get the subgraph for the current network state
-        if hasattr(net, "core_network"):
-            g = net.core_network
-        else:
-            g = net
-        
-        # Only compute on nodes that exist in the graph
-        valid_items = [item for item in items if item in g]
-        if not valid_items:
-            return {}
-        
-        sub = g.subgraph(valid_items).copy()
-        result = measure_fn(sub, valid_items)
-        # Handle tuple return from approximate methods
-        if isinstance(result, tuple) and len(result) == 2:
-            return result[0]  # Return only values for UQ, ignore diagnostics
-        return result
+        pass
     
     # Step 2: Choose the appropriate uncertainty estimation method
     method = resolved_config.method.lower()
@@ -4532,14 +4506,7 @@ def _top_k_stream(
     if k >= len(items):
         # Build sort key with tie-breaking
         def sort_key(item):
-            value = key_fn(item)
-            tie_breaker = tie_breaker_fn(item) if tie_breaker_fn else item
-            # For descending, negate value; for ascending, use as-is
-            # Tie-breaker is always ascending (lower is better for stability)
-            if desc:
-                return (-value, tie_breaker)
-            else:
-                return (value, tie_breaker)
+            pass
         
         return sorted(items, key=sort_key)
     
@@ -4580,12 +4547,7 @@ def _top_k_stream(
     
     # Sort selected items by their actual values (best to worst)
     def final_sort_key(item):
-        value = key_fn(item)
-        tie_breaker = tie_breaker_fn(item) if tie_breaker_fn else item
-        if desc:
-            return (-value, tie_breaker)  # Descending: negate for sorting
-        else:
-            return (value, tie_breaker)  # Ascending: positive for sorting
+        pass
     
     return sorted(selected, key=final_sort_key)
 
@@ -4609,51 +4571,7 @@ def _apply_ordering(
         return items
 
     def sort_key(item):
-        values = []
-        for order_item in order_by:
-            key = order_item.key
-
-            # Parse key for selector syntax (metric__selector)
-            if "__" in key:
-                # Split on __ to separate metric name from selector
-                parts = key.split("__", 1)
-                metric_name = parts[0]
-                selector = parts[1]
-            else:
-                metric_name = key
-                selector = None
-
-            # Get value from computed attributes first
-            if metric_name in attributes:
-                # For edges, use hashable key
-                item_key = _get_item_key(item)
-                value = attributes[metric_name].get(item_key, 0)
-
-                # Resolve selector if present
-                if selector:
-                    value = _resolve_selector(value, selector)
-                else:
-                    # Handle uncertainty dict format: extract 'mean' value by default
-                    if isinstance(value, dict) and "mean" in value:
-                        value = value["mean"]
-            else:
-                # For edges, try to get from edge data (e.g., weight)
-                if (
-                    isinstance(item, tuple)
-                    and len(item) >= 3
-                    and isinstance(item[2], dict)
-                ):
-                    value = item[2].get(metric_name, 0)
-                else:
-                    value = 0
-
-            # Negate for descending
-            if order_item.desc and isinstance(value, (int, float)):
-                value = -value
-
-            values.append(value)
-
-        return tuple(values)
+        pass
 
     return sorted(items, key=sort_key)
 

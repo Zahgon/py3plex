@@ -301,16 +301,7 @@ class RewriteEngine:
         Returns:
             List of rule names that would apply
         """
-        if context is None:
-            context = RewriteContext()
-        
-        applicable_rules = []
-        for rule in self.rules:
-            match = rule.matches(program.canonical_ast)
-            if match and rule.is_applicable(match, context):
-                applicable_rules.append(rule.name)
-        
-        return applicable_rules
+        pass
 
 
 # ============================================================================
@@ -330,28 +321,11 @@ def rule_push_where_past_compute() -> RewriteRule:
     """
     
     def matcher(query: Query) -> Optional[Match]:
-        select = query.select
-        
-        # Pattern: has both compute and where
-        if not select.compute or not select.where:
-            return None
-        
-        # Check if where clause uses only intrinsic fields
-        intrinsic_fields = {'layer', 'source_type', 'target_type', 'type', 'id', 'source', 'target'}
-        where_fields = _extract_fields_from_condition(select.where)
-        
-        # Check if all where fields are intrinsic
-        if not where_fields.issubset(intrinsic_fields):
-            return None
-        
-        return Match(
-            node=select,
-            captures={'where': select.where, 'compute': select.compute}
-        )
+        pass
     
     def guard_check(match: Match, context: RewriteContext) -> bool:
         # Safe if where doesn't reference computed metrics
-        return True
+        pass
     
     def transform(query: Query, match: Match) -> Query:
         new_query = copy.deepcopy(query)
@@ -385,20 +359,11 @@ def rule_fuse_compute() -> RewriteRule:
     """
     
     def matcher(query: Query) -> Optional[Match]:
-        select = query.select
-        
-        # Pattern: has compute items
-        if not select.compute or len(select.compute) < 2:
-            return None
-        
-        return Match(
-            node=select,
-            captures={'compute_items': select.compute}
-        )
+        pass
     
     def guard_check(match: Match, context: RewriteContext) -> bool:
         # Always safe - just batching
-        return True
+        pass
     
     def transform(query: Query, match: Match) -> Query:
         # Already fused in DSL representation
@@ -432,23 +397,11 @@ def rule_fuse_where() -> RewriteRule:
     """
     
     def matcher(query: Query) -> Optional[Match]:
-        select = query.select
-        
-        # Pattern: has where with multiple atoms
-        if not select.where:
-            return None
-        
-        if len(select.where.atoms) < 2:
-            return None
-        
-        return Match(
-            node=select,
-            captures={'where': select.where}
-        )
+        pass
     
     def guard_check(match: Match, context: RewriteContext) -> bool:
         # Always safe - just normalizing
-        return True
+        pass
     
     def transform(query: Query, match: Match) -> Query:
         # Already fused in DSL representation
@@ -486,20 +439,11 @@ def rule_push_limit_early() -> RewriteRule:
     """
     
     def matcher(query: Query) -> Optional[Match]:
-        select = query.select
-        
-        # Pattern: has limit but no order_by
-        if not select.limit or select.order_by:
-            return None
-        
-        return Match(
-            node=select,
-            captures={'limit': select.limit}
-        )
+        pass
     
     def guard_check(match: Match, context: RewriteContext) -> bool:
         # Only safe when no ordering specified
-        return True
+        pass
     
     def transform(query: Query, match: Match) -> Query:
         new_query = copy.deepcopy(query)
@@ -531,47 +475,11 @@ def rule_push_projection() -> RewriteRule:
     """
     
     def matcher(query: Query) -> Optional[Match]:
-        select = query.select
-        
-        # Pattern: has both compute and select_cols
-        if not select.compute or not select.select_cols:
-            return None
-        
-        computed_names = {c.result_name for c in select.compute}
-        selected_cols = set(select.select_cols)
-        
-        # Find computed metrics not in selection
-        unused_metrics = computed_names - selected_cols
-        
-        if not unused_metrics:
-            return None
-        
-        return Match(
-            node=select,
-            captures={
-                'compute': select.compute,
-                'select_cols': select.select_cols,
-                'unused': unused_metrics,
-            }
-        )
+        pass
     
     def guard_check(match: Match, context: RewriteContext) -> bool:
         # Safe if no order_by or other operations use unused metrics
-        select = match.node
-        
-        # Check if unused metrics are referenced in order_by
-        if select.order_by:
-            order_fields = {o.key for o in select.order_by}
-            if order_fields & match.captures['unused']:
-                return False
-        
-        # Check if unused metrics are referenced in where
-        if select.where:
-            where_fields = _extract_fields_from_condition(select.where)
-            if where_fields & match.captures['unused']:
-                return False
-        
-        return True
+        pass
     
     def transform(query: Query, match: Match) -> Query:
         new_query = copy.deepcopy(query)
@@ -614,35 +522,11 @@ def rule_move_per_layer_early() -> RewriteRule:
     """
     
     def matcher(query: Query) -> Optional[Match]:
-        select = query.select
-        
-        # Pattern: has group_by with layer
-        if 'layer' not in select.group_by:
-            return None
-        
-        # Has compute items
-        if not select.compute:
-            return None
-        
-        return Match(
-            node=select,
-            captures={'group_by': select.group_by, 'compute': select.compute}
-        )
+        pass
     
     def guard_check(match: Match, context: RewriteContext) -> bool:
         # Check if all compute items are layer-local metrics
-        layer_local_metrics = {
-            'degree', 'in_degree', 'out_degree', 'clustering',
-            'local_clustering_coefficient', 'triangles'
-        }
-        
-        compute_items = match.captures['compute']
-        for item in compute_items:
-            if item.name not in layer_local_metrics:
-                # Not all metrics are layer-local
-                return False
-        
-        return True
+        pass
     
     def transform(query: Query, match: Match) -> Query:
         new_query = copy.deepcopy(query)
@@ -674,20 +558,10 @@ def rule_fuse_per_layer() -> RewriteRule:
     """
     
     def matcher(query: Query) -> Optional[Match]:
-        select = query.select
-        
-        # Pattern: group_by has 'layer' multiple times (shouldn't happen, but check)
-        # More realistically, check for redundant grouping
-        if select.group_by.count('layer') > 1:
-            return Match(
-                node=select,
-                captures={'group_by': select.group_by}
-            )
-        
-        return None
+        pass
     
     def guard_check(match: Match, context: RewriteContext) -> bool:
-        return True
+        pass
     
     def transform(query: Query, match: Match) -> Query:
         new_query = copy.deepcopy(query)
@@ -724,19 +598,10 @@ def rule_group_by_to_per_layer() -> RewriteRule:
     """
     
     def matcher(query: Query) -> Optional[Match]:
-        select = query.select
-        
-        # Pattern: group_by contains only 'layer'
-        if select.group_by == ['layer']:
-            return Match(
-                node=select,
-                captures={'group_by': select.group_by}
-            )
-        
-        return None
+        pass
     
     def guard_check(match: Match, context: RewriteContext) -> bool:
-        return True
+        pass
     
     def transform(query: Query, match: Match) -> Query:
         # Already in canonical form in our representation
@@ -774,30 +639,11 @@ def rule_move_deterministic_into_uq() -> RewriteRule:
     """
     
     def matcher(query: Query) -> Optional[Match]:
-        select = query.select
-        
-        # Pattern: has UQ config and has where with intrinsic fields
-        if not select.uq_config:
-            return None
-        
-        if not select.where:
-            return None
-        
-        # Check if where uses intrinsic fields
-        intrinsic_fields = {'layer', 'source_type', 'target_type', 'type', 'id', 'source', 'target'}
-        where_fields = _extract_fields_from_condition(select.where)
-        
-        if not where_fields.issubset(intrinsic_fields):
-            return None
-        
-        return Match(
-            node=select,
-            captures={'uq_config': select.uq_config, 'where': select.where}
-        )
+        pass
     
     def guard_check(match: Match, context: RewriteContext) -> bool:
         # Safe if where is deterministic and doesn't depend on UQ
-        return True
+        pass
     
     def transform(query: Query, match: Match) -> Query:
         new_query = copy.deepcopy(query)
@@ -829,23 +675,11 @@ def rule_hoist_reporting_outside_uq() -> RewriteRule:
     """
     
     def matcher(query: Query) -> Optional[Match]:
-        select = query.select
-        
-        # Pattern: has UQ and export
-        if not select.uq_config:
-            return None
-        
-        if not select.file_export:
-            return None
-        
-        return Match(
-            node=select,
-            captures={'uq_config': select.uq_config, 'export': select.file_export}
-        )
+        pass
     
     def guard_check(match: Match, context: RewriteContext) -> bool:
         # Always safe - export is pure reporting
-        return True
+        pass
     
     def transform(query: Query, match: Match) -> Query:
         new_query = copy.deepcopy(query)
@@ -877,33 +711,11 @@ def rule_cache_uq_subprogram() -> RewriteRule:
     """
     
     def matcher(query: Query) -> Optional[Match]:
-        select = query.select
-        
-        # Pattern: has UQ with compute
-        if not select.uq_config:
-            return None
-        
-        if not select.compute:
-            return None
-        
-        return Match(
-            node=select,
-            captures={'uq_config': select.uq_config, 'compute': select.compute}
-        )
+        pass
     
     def guard_check(match: Match, context: RewriteContext) -> bool:
         # Check if compute items are deterministic
-        deterministic_metrics = {
-            'degree', 'in_degree', 'out_degree', 'clustering',
-            'triangles', 'eigenvector_centrality'
-        }
-        
-        compute_items = match.captures['compute']
-        for item in compute_items:
-            if item.name not in deterministic_metrics:
-                return False
-        
-        return True
+        pass
     
     def transform(query: Query, match: Match) -> Query:
         new_query = copy.deepcopy(query)
@@ -940,27 +752,11 @@ def rule_fuse_community_annotation() -> RewriteRule:
     """
     
     def matcher(query: Query) -> Optional[Match]:
-        select = query.select
-        
-        # Pattern: target is communities with auto_community_config
-        if select.target != Target.COMMUNITIES:
-            return None
-        
-        if not select.auto_community_config or not select.auto_community_config.enabled:
-            return None
-        
-        # Check if kind is nodes_join
-        if select.auto_community_config.kind != 'nodes_join':
-            return None
-        
-        return Match(
-            node=select,
-            captures={'config': select.auto_community_config}
-        )
+        pass
     
     def guard_check(match: Match, context: RewriteContext) -> bool:
         # Safe when only used for annotation
-        return True
+        pass
     
     def transform(query: Query, match: Match) -> Query:
         new_query = copy.deepcopy(query)
@@ -992,32 +788,11 @@ def rule_community_to_partition_slice() -> RewriteRule:
     """
     
     def matcher(query: Query) -> Optional[Match]:
-        select = query.select
-        
-        # Pattern: communities with where clause on community_id
-        if select.target != Target.COMMUNITIES:
-            return None
-        
-        if not select.where:
-            return None
-        
-        # Check if where filters on community_id
-        for atom in select.where.atoms:
-            if atom.is_comparison and atom.comparison:
-                if atom.comparison.left == 'community_id' and atom.comparison.op == '=':
-                    return Match(
-                        node=select,
-                        captures={
-                            'where': select.where,
-                            'community_id': atom.comparison.right
-                        }
-                    )
-        
-        return None
+        pass
     
     def guard_check(match: Match, context: RewriteContext) -> bool:
         # Safe when filtering on single community
-        return True
+        pass
     
     def transform(query: Query, match: Match) -> Query:
         new_query = copy.deepcopy(query)
@@ -1050,23 +825,11 @@ def rule_batch_community_metrics() -> RewriteRule:
     """
     
     def matcher(query: Query) -> Optional[Match]:
-        select = query.select
-        
-        # Pattern: communities with multiple compute items
-        if select.target != Target.COMMUNITIES:
-            return None
-        
-        if not select.compute or len(select.compute) < 2:
-            return None
-        
-        return Match(
-            node=select,
-            captures={'compute': select.compute}
-        )
+        pass
     
     def guard_check(match: Match, context: RewriteContext) -> bool:
         # Always safe - just batching
-        return True
+        pass
     
     def transform(query: Query, match: Match) -> Query:
         new_query = copy.deepcopy(query)
@@ -1103,41 +866,11 @@ def rule_detect_common_subexpression() -> RewriteRule:
     """
     
     def matcher(query: Query) -> Optional[Match]:
-        select = query.select
-        
-        # Pattern: compute items used in multiple places
-        if not select.compute:
-            return None
-        
-        computed_names = {c.result_name for c in select.compute}
-        
-        # Check usage in where
-        where_fields = set()
-        if select.where:
-            where_fields = _extract_fields_from_condition(select.where)
-        
-        # Check usage in order_by
-        order_fields = set()
-        if select.order_by:
-            order_fields = {o.key for o in select.order_by}
-        
-        # Find fields used in multiple places
-        used_in_where = computed_names & where_fields
-        used_in_order = computed_names & order_fields
-        
-        common_fields = used_in_where & used_in_order
-        
-        if not common_fields:
-            return None
-        
-        return Match(
-            node=select,
-            captures={'common_fields': common_fields}
-        )
+        pass
     
     def guard_check(match: Match, context: RewriteContext) -> bool:
         # Always beneficial to cache
-        return True
+        pass
     
     def transform(query: Query, match: Match) -> Query:
         new_query = copy.deepcopy(query)
@@ -1169,41 +902,11 @@ def rule_cache_expensive_metrics() -> RewriteRule:
     """
     
     def matcher(query: Query) -> Optional[Match]:
-        select = query.select
-        
-        # Pattern: has expensive compute items
-        expensive_metrics = {
-            'betweenness_centrality',
-            'closeness_centrality',
-            'eigenvector_centrality',
-            'pagerank',
-            'katz_centrality',
-        }
-        
-        if not select.compute:
-            return None
-        
-        expensive_items = [
-            c for c in select.compute
-            if c.name in expensive_metrics
-        ]
-        
-        if not expensive_items:
-            return None
-        
-        return Match(
-            node=select,
-            captures={'expensive_items': expensive_items}
-        )
+        pass
     
     def guard_check(match: Match, context: RewriteContext) -> bool:
         # Check if not already cached
-        if context.available_metrics:
-            expensive_names = {c.result_name for c in match.captures['expensive_items']}
-            if expensive_names.issubset(context.available_metrics):
-                # Already computed/cached
-                return False
-        return True
+        pass
     
     def transform(query: Query, match: Match) -> Query:
         new_query = copy.deepcopy(query)
@@ -1242,31 +945,11 @@ def rule_eliminate_redundant_order_by() -> RewriteRule:
     """
     
     def matcher(query: Query) -> Optional[Match]:
-        select = query.select
-        
-        # Pattern: has order_by but also has group_by (which may destroy order)
-        if not select.order_by:
-            return None
-        
-        # Check if group_by would destroy the ordering
-        if select.group_by:
-            return Match(
-                node=select,
-                captures={'order_by': select.order_by, 'group_by': select.group_by}
-            )
-        
-        return None
+        pass
     
     def guard_check(match: Match, context: RewriteContext) -> bool:
         # Only eliminate if group_by is not on the same field as order_by
-        order_keys = {o.key for o in match.captures['order_by']}
-        group_keys = set(match.captures['group_by'])
-        
-        # If ordering by grouped field, keep it
-        if order_keys.issubset(group_keys):
-            return False
-        
-        return True
+        pass
     
     def transform(query: Query, match: Match) -> Query:
         new_query = copy.deepcopy(query)
@@ -1299,30 +982,11 @@ def rule_optimize_top_k() -> RewriteRule:
     """
     
     def matcher(query: Query) -> Optional[Match]:
-        select = query.select
-        
-        # Pattern: has both order_by and limit
-        if not select.order_by or not select.limit:
-            return None
-        
-        return Match(
-            node=select,
-            captures={'order_by': select.order_by, 'limit': select.limit}
-        )
+        pass
     
     def guard_check(match: Match, context: RewriteContext) -> bool:
         # Beneficial when k is small relative to n
-        limit = match.captures['limit']
-        
-        if context.network_stats and 'node_count' in context.network_stats:
-            n = context.network_stats['node_count']
-            # Use top-k if k < n/10
-            if limit < n / 10:
-                return True
-            return False
-        
-        # If no stats, assume beneficial for k < 100
-        return limit < 100
+        pass
     
     def transform(query: Query, match: Match) -> Query:
         new_query = copy.deepcopy(query)

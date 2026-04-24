@@ -62,9 +62,7 @@ def _safe_divide(numerator: float, denominator: float, default: float = 0.0) -> 
     Returns:
         Result of division or default value
     """
-    if abs(denominator) < 1e-10:
-        return default
-    return numerator / denominator
+    pass
 
 
 def fixed_effect_meta(

@@ -132,49 +132,7 @@ def load_result_table(
         ArtifactError: If the file cannot be read.
         SchemaMismatch: If the stored schema hash differs from the loaded data.
     """
-    try:
-        import pandas as pd
-    except ImportError as exc:
-        raise ArtifactError(
-            "pandas is required to load result tables. Install with: pip install pandas"
-        ) from exc
-
-    artifact_dir = Path(artifact_dir)
-    fmt = artifact_meta.get("format", "csv")
-    rel_path = artifact_meta.get("path", "")
-    full_path = artifact_dir / rel_path
-
-    if not full_path.exists():
-        raise ArtifactError(f"Artifact file not found: {full_path}")
-
-    try:
-        if fmt == "parquet":
-            if not _has_pyarrow():
-                raise ArtifactError(
-                    "pyarrow is required to read Parquet artifacts. "
-                    "Install with: pip install pyarrow"
-                )
-            import pyarrow.parquet as pq
-
-            table = pq.read_table(str(full_path))
-            df = table.to_pandas()
-        else:  # csv fallback
-            df = pd.read_csv(str(full_path))
-    except ArtifactError:
-        raise
-    except Exception as exc:
-        raise ArtifactError(f"Failed to read artifact {full_path}: {exc}") from exc
-
-    # Verify schema hash
-    stored_hash = artifact_meta.get("schema_hash", "")
-    actual_hash = _schema_hash(list(df.columns))
-    if stored_hash and stored_hash != actual_hash:
-        raise SchemaMismatch(
-            f"Schema mismatch for {rel_path}: "
-            f"stored={stored_hash!r}, actual={actual_hash!r}"
-        )
-
-    return df
+    pass
 
 
 # ---------------------------------------------------------------------------

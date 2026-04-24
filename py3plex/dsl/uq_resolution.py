@@ -153,10 +153,7 @@ class ResolvedUQConfig:
         
         Returns a copy of this config with enabled=False to prevent nested UQ loops.
         """
-        import copy
-        disabled = copy.deepcopy(self)
-        disabled.enabled = False
-        return disabled
+        pass
     
     def validate(self) -> None:
         """Validate the resolved configuration.
@@ -638,86 +635,4 @@ def resolve_query_level_uq(
     Returns:
         ResolvedUQConfig if UQ is enabled at query level, None otherwise
     """
-    if query_uq_config is None or query_uq_config.method is None:
-        return None
-    
-    provenance = {}
-    
-    # Start with library defaults
-    resolved = LIBRARY_UQ_DEFAULTS.copy()
-    for key in resolved:
-        provenance[key] = "library_default"
-    
-    # Apply global defaults
-    global_defaults = get_global_uq_defaults()
-    for key, value in global_defaults.items():
-        if value is not None:
-            resolved[key] = value
-            provenance[key] = "global_default"
-    
-    # Apply query-level config
-    if query_uq_config.method is not None:
-        resolved["method"] = query_uq_config.method
-        provenance["method"] = "query_level"
-    if query_uq_config.n_samples is not None:
-        resolved["n_samples"] = query_uq_config.n_samples
-        provenance["n_samples"] = "query_level"
-    if query_uq_config.ci is not None:
-        resolved["ci"] = query_uq_config.ci
-        provenance["ci"] = "query_level"
-    if query_uq_config.seed is not None:
-        resolved["seed"] = query_uq_config.seed
-        provenance["seed"] = "query_level"
-    
-    # New fields for propagate mode
-    if query_uq_config.mode is not None:
-        resolved["mode"] = query_uq_config.mode
-        provenance["mode"] = "query_level"
-    if query_uq_config.keep_samples is not None:
-        resolved["keep_samples"] = query_uq_config.keep_samples
-        provenance["keep_samples"] = "query_level"
-    if query_uq_config.reduce is not None:
-        resolved["reduce"] = query_uq_config.reduce
-        provenance["reduce"] = "query_level"
-    
-    # Merge kwargs
-    query_kwargs = query_uq_config.kwargs or {}
-    for key, value in query_kwargs.items():
-        resolved[key] = value
-        provenance[key] = "query_level"
-    
-    # Extract kwargs from resolved
-    standard_keys = {"method", "n_samples", "ci", "seed", "mode", "keep_samples", "reduce"}
-    kwargs = {k: v for k, v in resolved.items() if k not in standard_keys}
-    
-    # Determine default keep_samples based on mode and reduce
-    mode = resolved.get("mode", "summarize_only")
-    reduce = resolved.get("reduce", "empirical")
-    keep_samples = resolved.get("keep_samples")
-    
-    if keep_samples is None:
-        # Default: keep samples in propagate mode unless using gaussian reduction
-        if mode == "propagate":
-            keep_samples = (reduce != "gaussian")
-        else:
-            keep_samples = False
-    
-    # Create resolved config
-    config = ResolvedUQConfig(
-        method=resolved["method"],
-        n_samples=resolved["n_samples"],
-        ci=resolved["ci"],
-        seed=resolved.get("seed"),
-        mode=mode,
-        keep_samples=keep_samples,
-        reduce=reduce,
-        kwargs=kwargs,
-        provenance=provenance,
-        context="query",
-        enabled=True,
-    )
-    
-    # Validate before returning
-    config.validate()
-    
-    return config
+    pass

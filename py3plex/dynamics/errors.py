@@ -63,12 +63,7 @@ class DynamicsError(Exception):
 
     def format_message(self) -> str:
         """Format the error message with context."""
-        msg = str(self)
-
-        if self.dsl:
-            msg = f"{msg}\n\nDSL:\n{self.dsl}"
-
-        return msg
+        pass
 
 
 class UnknownProcessError(DynamicsError):

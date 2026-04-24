@@ -115,11 +115,11 @@ class BooleanSemiring:
     
     def better(self, a: bool, b: bool) -> bool:
         """True is better than False."""
-        return a and not b
+        pass
     
     @property
     def props(self) -> Dict[str, Any]:
-        return self._props
+        pass
 
 
 @dataclass
@@ -167,11 +167,11 @@ class MinPlusSemiring:
     
     def better(self, a: float, b: float) -> bool:
         """Smaller is better."""
-        return a < b
+        pass
     
     @property
     def props(self) -> Dict[str, Any]:
-        return self._props
+        pass
 
 
 @dataclass
@@ -220,11 +220,11 @@ class MaxPlusSemiring:
     
     def better(self, a: float, b: float) -> bool:
         """Larger is better."""
-        return a > b
+        pass
     
     @property
     def props(self) -> Dict[str, Any]:
-        return self._props
+        pass
 
 
 @dataclass
@@ -269,8 +269,8 @@ class MaxTimesSemiring:
     
     def better(self, a: float, b: float) -> bool:
         """Larger is better."""
-        return a > b
+        pass
     
     @property
     def props(self) -> Dict[str, Any]:
-        return self._props
+        pass

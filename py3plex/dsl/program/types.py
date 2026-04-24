@@ -264,7 +264,7 @@ class TableType(Type):
     
     def get_column_type(self, name: str) -> Optional[Type]:
         """Get type of a column."""
-        return self.columns.get(name)
+        pass
 
 
 @dataclass(frozen=True)
@@ -398,50 +398,11 @@ class OperatorSignature:
         Returns:
             (is_valid, error_message)
         """
-        if len(actual_types) != len(self.input_types):
-            return False, f"Expected {len(self.input_types)} inputs, got {len(actual_types)}"
-        
-        for i, (expected, actual) in enumerate(zip(self.input_types, actual_types)):
-            # Check type compatibility
-            if not self._types_compatible(expected, actual):
-                return False, f"Input {i}: expected {expected}, got {actual}"
-        
-        return True, None
+        pass
     
     def _types_compatible(self, expected: Type, actual: Type) -> bool:
         """Check if actual type is compatible with expected type."""
-        # Exact match
-        if expected == actual:
-            return True
-        
-        # Handle Distribution types
-        if isinstance(expected, DistributionType) and isinstance(actual, DistributionType):
-            return self._types_compatible(expected.inner, actual.inner)
-        
-        # Numeric types are compatible with Scalar
-        if isinstance(expected, ScalarType) and isinstance(actual, (NumericType, StringType)):
-            return True
-        
-        # NodeSetType with/without layers
-        if isinstance(expected, NodeSetType) and isinstance(actual, NodeSetType):
-            # If expected has no layer constraint, accept any
-            if expected.layers is None:
-                return True
-            # If actual has no layers specified, we can't verify
-            if actual.layers is None:
-                return True
-            # Check layer compatibility
-            return expected.layers.issubset(actual.layers) or actual.layers.issubset(expected.layers)
-        
-        # EdgeSetType with/without layers
-        if isinstance(expected, EdgeSetType) and isinstance(actual, EdgeSetType):
-            if expected.layers is None:
-                return True
-            if actual.layers is None:
-                return True
-            return expected.layers.issubset(actual.layers) or actual.layers.issubset(expected.layers)
-        
-        return False
+        pass
 
 
 # Define operator signatures for common DSL operations
@@ -959,7 +920,7 @@ class TypeSystem:
     
     def infer(self, ast_node: Union[Query, SelectStmt]) -> Type:
         """Infer type of an AST node."""
-        return infer_type(ast_node)
+        pass
     
     def check(self, ast_node: Union[Query, SelectStmt]) -> bool:
         """Type check an AST node."""
@@ -971,7 +932,7 @@ class TypeSystem:
     
     def get_operator_signature(self, name: str) -> Optional[OperatorSignature]:
         """Get operator signature by name."""
-        return self.signatures.get(name)
+        pass
     
     def unify(self, t1: Type, t2: Type) -> Optional[Type]:
         """Unify two types (find common type).
@@ -992,78 +953,7 @@ class TypeSystem:
             >>> ts.unify(NumericType(), StringType())
             None
         """
-        # Exact match
-        if t1 == t2:
-            return t1
-        
-        # Distribution unification
-        if isinstance(t1, DistributionType) and isinstance(t2, DistributionType):
-            inner = self.unify(t1.inner, t2.inner)
-            return DistributionType(inner) if inner else None
-        
-        # Distribution vs non-distribution: prefer distribution
-        if isinstance(t1, DistributionType) and not isinstance(t2, DistributionType):
-            inner = self.unify(t1.inner, t2)
-            return DistributionType(inner) if inner else None
-        
-        if isinstance(t2, DistributionType) and not isinstance(t1, DistributionType):
-            inner = self.unify(t1, t2.inner)
-            return DistributionType(inner) if inner else None
-        
-        # Numeric and Scalar unify to ScalarType (least upper bound)
-        # NOTE: In type theory, LUB is the most general type that encompasses both.
-        # ScalarType is more general than NumericType, so it's the correct LUB.
-        # Example: unify(NumericType, StringType) would fail, but
-        #          unify(NumericType, ScalarType) succeeds with ScalarType.
-        if isinstance(t1, NumericType) and isinstance(t2, ScalarType):
-            return NumericType()
-        if isinstance(t1, ScalarType) and isinstance(t2, NumericType):
-            return NumericType()
-        if isinstance(t1, (NumericType, ScalarType)) and isinstance(t2, (NumericType, ScalarType)):
-            return ScalarType()
-        
-        # NodeSetType unification
-        if isinstance(t1, NodeSetType) and isinstance(t2, NodeSetType):
-            # Unify layers (intersection if both specified)
-            layers = None
-            if t1.layers and t2.layers:
-                layers = t1.layers & t2.layers
-            elif t1.layers:
-                layers = t1.layers
-            elif t2.layers:
-                layers = t2.layers
-            
-            # Unify has_metrics (both must have metrics)
-            has_metrics = t1.has_metrics and t2.has_metrics
-            
-            return NodeSetType(layers=layers, has_metrics=has_metrics)
-        
-        # EdgeSetType unification
-        if isinstance(t1, EdgeSetType) and isinstance(t2, EdgeSetType):
-            layers = None
-            if t1.layers and t2.layers:
-                layers = t1.layers & t2.layers
-            elif t1.layers:
-                layers = t1.layers
-            elif t2.layers:
-                layers = t2.layers
-            
-            has_metrics = t1.has_metrics and t2.has_metrics
-            
-            return EdgeSetType(layers=layers, has_metrics=has_metrics)
-        
-        # TableType unification
-        if isinstance(t1, TableType) and isinstance(t2, TableType):
-            # Unify columns (intersection)
-            common_columns = {}
-            for col in set(t1.columns.keys()) & set(t2.columns.keys()):
-                col_type = self.unify(t1.columns[col], t2.columns[col])
-                if col_type:
-                    common_columns[col] = col_type
-            return TableType(columns=common_columns)
-        
-        # Cannot unify
-        return None
+        pass
 
 
 # ============================================================================

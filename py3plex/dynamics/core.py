@@ -75,8 +75,7 @@ class DynamicsProcess(ABC):
         Args:
             seed: New random seed
         """
-        self.seed = seed
-        self.rng = np.random.default_rng(seed)
+        pass
     
     @abstractmethod
     def initialize_state(self, seed: Optional[int] = None) -> Any:
@@ -225,8 +224,7 @@ class ContinuousTimeProcess(ABC):
         Args:
             seed: New random seed
         """
-        self.seed = seed
-        self.rng = np.random.default_rng(seed)
+        pass
     
     @abstractmethod
     def initialize_state(self, seed: Optional[int] = None) -> Any:
@@ -560,39 +558,7 @@ class DynamicsResult:
         Raises:
             ValueError: If measure_name is unknown
         """
-        if measure_name == "trajectory":
-            return self.trajectory
-        
-        # Check if dynamics object has a compute_measure method
-        if self.dynamics and hasattr(self.dynamics, 'compute_measure'):
-            return self.dynamics.compute_measure(measure_name, self.trajectory)
-        
-        # Try built-in measures based on trajectory structure
-        if not self.trajectory:
-            raise ValueError("Empty trajectory, cannot compute measures")
-        
-        first_state = self.trajectory[0]
-        
-        # For compartmental models (dict of node -> state string)
-        if isinstance(first_state, dict):
-            if measure_name == "state_counts":
-                return self._compute_state_counts()
-            elif measure_name == "prevalence":
-                return self._compute_prevalence()
-            else:
-                raise ValueError(
-                    f"Unknown measure '{measure_name}'. "
-                    f"Available: 'prevalence', 'state_counts', 'trajectory'"
-                )
-        
-        # For other types, delegate to dynamics object if available
-        if self.dynamics:
-            raise ValueError(
-                f"Measure '{measure_name}' not supported for this dynamics type. "
-                f"Available: 'trajectory'"
-            )
-        
-        raise ValueError(f"Unknown measure '{measure_name}'")
+        pass
     
     def _compute_state_counts(self) -> Dict[str, np.ndarray]:
         """Compute counts of each state over time for compartmental models.
@@ -600,20 +566,7 @@ class DynamicsResult:
         Returns:
             Dictionary mapping state name -> array of counts
         """
-        # Determine all possible states
-        all_states = set()
-        for state in self.trajectory:
-            all_states.update(state.values())
-        
-        # Initialize count arrays
-        state_counts = {s: np.zeros(len(self.trajectory), dtype=int) for s in all_states}
-        
-        # Count states at each time step
-        for t, state in enumerate(self.trajectory):
-            for node_state in state.values():
-                state_counts[node_state][t] += 1
-        
-        return state_counts
+        pass
     
     def _compute_prevalence(self) -> np.ndarray:
         """Compute prevalence (fraction infected) over time for epidemic models.
@@ -623,14 +576,7 @@ class DynamicsResult:
         Returns:
             Array of prevalence values over time
         """
-        prevalence = np.zeros(len(self.trajectory))
-        
-        for t, state in enumerate(self.trajectory):
-            total = len(state)
-            infected = sum(1 for v in state.values() if v == 'I')
-            prevalence[t] = infected / total if total > 0 else 0.0
-        
-        return prevalence
+        pass
     
     def to_pandas(self):
         """Convert trajectory to pandas DataFrame.

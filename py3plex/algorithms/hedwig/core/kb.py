@@ -380,7 +380,7 @@ class ExperimentKB:
         """
         Returns all examples for this experiment.
         """
-        return self.examples
+        pass
 
     def n_examples(self):
         """

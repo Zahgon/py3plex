@@ -260,11 +260,7 @@ class CostModel:
 
     def total_tree_cost(self, root: LogicalOp) -> float:
         """Recursively sum cost estimates for all nodes in the plan tree."""
-        estimate = self.estimate(root)
-        total = estimate.total_cost
-        for child in root.children:
-            total += self.total_tree_cost(child)
-        return total
+        pass
 
 
 def _child_rows(op: LogicalOp, default: int) -> int:

@@ -53,12 +53,7 @@ def _encode_attribute(value: Any, track_type: bool = False) -> Any:
 
 def _json_default(obj):
     """JSON encoder for non-standard types."""
-    if isinstance(obj, (np.ndarray, np.generic)):
-        return obj.tolist()
-    elif isinstance(obj, set):
-        return list(obj)
-    else:
-        return str(obj)
+    pass
 
 
 def _encode_attributes(attrs: Dict[str, Any]) -> Dict[str, Any]:
@@ -333,67 +328,4 @@ def multinet_to_multilayergraph_with_metadata(net: multi_layer_network) -> tuple
     Raises:
         ConversionError: If conversion fails
     """
-    metadata = {
-        "py3plex_schema_version": "1.0",
-        "py3plex_version": getattr(py3plex, "__version__", "unknown"),
-        "network_type": net.network_type,
-        "directed": net.directed,
-        "attribute_type_manifest": {},
-        "json_encoded_columns": [],
-    }
-
-    if hasattr(net, "coupling_weight"):
-        metadata["coupling_weight"] = net.coupling_weight
-
-    json_encoded = set()
-
-    try:
-        graph = multinet_to_multilayergraph(net)
-
-        if net.core_network is None:
-            return graph, metadata
-
-        for node, layer in net.get_nodes():
-            if not net.core_network.has_node((node, layer)):
-                continue
-            raw_attrs = dict(net.core_network.nodes[(node, layer)])
-            for key, value in raw_attrs.items():
-                _, needs_json = _encode_attribute(value, track_type=True)
-                if needs_json:
-                    json_encoded.add(f"node_{key}")
-                manifest_key = f"node_{key}"
-                metadata["attribute_type_manifest"].setdefault(
-                    manifest_key, type(value).__name__
-                )
-
-        for (src, src_layer), (dst, dst_layer) in net.get_edges():
-            if not net.core_network.has_edge((src, src_layer), (dst, dst_layer)):
-                continue
-            edge_data_dict = net.core_network.get_edge_data(
-                (src, src_layer), (dst, dst_layer)
-            )
-            if isinstance(edge_data_dict, dict):
-                if 0 in edge_data_dict:
-                    raw_attrs = dict(edge_data_dict[0])
-                else:
-                    first_key = next(iter(edge_data_dict.keys()))
-                    raw_attrs = dict(edge_data_dict[first_key])
-            else:
-                raw_attrs = dict(edge_data_dict) if edge_data_dict else {}
-            raw_attrs.pop("_edge_id", None)
-            for key, value in raw_attrs.items():
-                _, needs_json = _encode_attribute(value, track_type=True)
-                if needs_json:
-                    json_encoded.add(f"edge_{key}")
-                manifest_key = f"edge_{key}"
-                metadata["attribute_type_manifest"].setdefault(
-                    manifest_key, type(value).__name__
-                )
-
-        metadata["json_encoded_columns"] = sorted(json_encoded)
-        return graph, metadata
-
-    except Exception as e:
-        raise ConversionError(
-            f"Failed to convert multi_layer_network to MultiLayerGraph with metadata: {e}"
-        )
+    pass

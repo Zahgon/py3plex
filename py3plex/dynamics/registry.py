@@ -123,9 +123,7 @@ class MeasureRegistry:
         Returns:
             Description string or None
         """
-        if process_name in self._descriptions and name in self._descriptions[process_name]:
-            return self._descriptions[process_name][name]
-        return self._global_descriptions.get(name)
+        pass
 
 
 # Global measure registry
@@ -145,9 +143,7 @@ def prevalence(state: np.ndarray, ctx: Dict[str, Any]) -> float:
     Returns:
         Fraction of infected nodes
     """
-    if len(state) == 0:
-        return 0.0
-    return float(np.sum(state == 1)) / len(state)
+    pass
 
 
 @measure_registry.register("SIS", "incidence", "Number of new infections this step")
@@ -164,13 +160,7 @@ def incidence(state: np.ndarray, ctx: Dict[str, Any]) -> int:
     Returns:
         Number of new infections
     """
-    prev_state = ctx.get("prev_state")
-    if prev_state is None:
-        return 0
-
-    # New infections: nodes that were S (0) and are now I (1)
-    new_infected = np.sum((prev_state == 0) & (state == 1))
-    return int(new_infected)
+    pass
 
 
 @measure_registry.register("SIS", "prevalence_by_layer", "Prevalence per layer")
@@ -187,17 +177,7 @@ def prevalence_by_layer(state: np.ndarray, ctx: Dict[str, Any]) -> Dict[str, flo
     Returns:
         Dictionary mapping layer name to prevalence
     """
-    layer_info = ctx.get("layer_info", {})
-    result = {}
-
-    for layer_name, indices in layer_info.items():
-        if len(indices) > 0:
-            layer_state = state[indices]
-            result[layer_name] = float(np.sum(layer_state == 1)) / len(layer_state)
-        else:
-            result[layer_name] = 0.0
-
-    return result
+    pass
 
 
 @measure_registry.register("SIR", "R_t", "Effective reproduction number estimate")
@@ -213,17 +193,7 @@ def r_effective(state: np.ndarray, ctx: Dict[str, Any]) -> float:
     Returns:
         Estimated R_t (or 0 if undefined)
     """
-    prev_state = ctx.get("prev_state")
-    if prev_state is None:
-        return 0.0
-
-    new_infected = np.sum((prev_state == 0) & (state == 1))
-    new_recovered = np.sum((prev_state == 1) & (state == 2))
-
-    if new_recovered == 0:
-        return 0.0
-
-    return float(new_infected) / float(new_recovered)
+    pass
 
 
 @measure_registry.register("RANDOM_WALK", "visit_frequency", "Visit frequency distribution")
@@ -239,10 +209,7 @@ def visit_frequency(state: np.ndarray, ctx: Dict[str, Any]) -> Dict[int, int]:
     Returns:
         Dictionary with current node index as key, count 1 as value
     """
-    current_pos = np.where(state == 1)[0]
-    if len(current_pos) == 0:
-        return {}
-    return {int(current_pos[0]): 1}
+    pass
 
 
 @measure_registry.register_global("state_counts", "Count of nodes in each state")
@@ -256,5 +223,4 @@ def state_counts(state: np.ndarray, ctx: Dict[str, Any]) -> Dict[int, int]:
     Returns:
         Dictionary mapping state value to count
     """
-    unique, counts = np.unique(state, return_counts=True)
-    return {int(s): int(c) for s, c in zip(unique, counts)}
+    pass

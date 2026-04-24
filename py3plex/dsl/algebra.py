@@ -108,23 +108,7 @@ def check_query_compatibility(q1: "QueryBuilder", q2: "QueryBuilder") -> None:
     Raises:
         IncompatibleQueryError: If queries have incompatible targets
     """
-    from .builder import QueryBuilder
-    from .ast import Target
-    
-    if not isinstance(q1, QueryBuilder) or not isinstance(q2, QueryBuilder):
-        raise IncompatibleQueryError(
-            f"Can only combine QueryBuilder instances, got {type(q1)} and {type(q2)}"
-        )
-    
-    target1 = q1._select.target
-    target2 = q2._select.target
-    
-    if target1 != target2:
-        raise IncompatibleQueryError(
-            f"Cannot combine queries with different targets: "
-            f"{target1.name} vs {target2.name}. "
-            f"Only nodes with nodes, edges with edges, etc."
-        )
+    pass
 
 
 def check_result_compatibility(r1: "QueryResult", r2: "QueryResult") -> None:
@@ -137,19 +121,7 @@ def check_result_compatibility(r1: "QueryResult", r2: "QueryResult") -> None:
     Raises:
         IncompatibleQueryError: If results have incompatible targets
     """
-    from .result import QueryResult
-    
-    if not isinstance(r1, QueryResult) or not isinstance(r2, QueryResult):
-        raise IncompatibleQueryError(
-            f"Can only combine QueryResult instances, got {type(r1)} and {type(r2)}"
-        )
-    
-    if r1.target != r2.target:
-        raise IncompatibleQueryError(
-            f"Cannot combine results with different targets: "
-            f"{r1.target} vs {r2.target}. "
-            f"Only nodes with nodes, edges with edges, etc."
-        )
+    pass
 
 
 def detect_identity_ambiguity(r1: "QueryResult", r2: "QueryResult") -> bool:
@@ -166,16 +138,7 @@ def detect_identity_ambiguity(r1: "QueryResult", r2: "QueryResult") -> bool:
     Returns:
         True if ambiguity exists
     """
-    # Check if results have multilayer data
-    # A result is multilayer if items contain tuples with layer information
-    def has_multilayer_items(result: "QueryResult") -> bool:
-        if not result.items:
-            return False
-        # Check if items are tuples (node_id, layer)
-        sample = result.items[0]
-        return isinstance(sample, tuple) and len(sample) >= 2
-    
-    return has_multilayer_items(r1) and has_multilayer_items(r2)
+    pass
 
 
 def extract_item_identity(item: Any, strategy: IdentityStrategy) -> Any:
@@ -188,20 +151,7 @@ def extract_item_identity(item: Any, strategy: IdentityStrategy) -> Any:
     Returns:
         Identity key for comparison
     """
-    if strategy == IdentityStrategy.BY_ID:
-        # For nodes: (node_id, layer) -> node_id
-        # For edges: (src, dst, src_layer, dst_layer) -> (src, dst)
-        if isinstance(item, tuple):
-            if len(item) == 2:
-                # Node: (node_id, layer)
-                return item[0]
-            elif len(item) >= 4:
-                # Edge: (src, dst, src_layer, dst_layer, ...)
-                return (item[0], item[1])
-        return item
-    else:
-        # BY_REPLICA: use full item as identity
-        return item
+    pass
 
 
 def detect_attribute_conflicts(
@@ -219,25 +169,7 @@ def detect_attribute_conflicts(
     Returns:
         Set of attribute names with conflicts
     """
-    conflicts = set()
-    
-    # Find attributes present in both
-    common_attrs = set(attrs1.keys()) & set(attrs2.keys())
-    
-    for attr in common_attrs:
-        values1 = attrs1[attr]
-        values2 = attrs2[attr]
-        
-        # Check if any shared item has different values
-        for item in shared_items:
-            val1 = values1.get(item) if isinstance(values1, dict) else None
-            val2 = values2.get(item) if isinstance(values2, dict) else None
-            
-            if val1 is not None and val2 is not None and val1 != val2:
-                conflicts.add(attr)
-                break
-    
-    return conflicts
+    pass
 
 
 def resolve_attribute_conflict(
@@ -260,56 +192,7 @@ def resolve_attribute_conflict(
     Raises:
         AttributeConflictError: If conflict cannot be resolved with ERROR strategy
     """
-    if strategy == ConflictResolution.ERROR:
-        raise AttributeConflictError(
-            f"Attribute conflict for '{attr_name}': {val1} vs {val2}. "
-            f"Use .resolve(conflicts=...) to specify resolution strategy."
-        )
-    elif strategy == ConflictResolution.PREFER_LEFT:
-        return val1
-    elif strategy == ConflictResolution.PREFER_RIGHT:
-        return val2
-    elif strategy == ConflictResolution.MEAN:
-        # For UQ values, average the means
-        if isinstance(val1, dict) and isinstance(val2, dict):
-            if "mean" in val1 and "mean" in val2:
-                # Combine UQ values (simplified - full implementation needs proper variance combination)
-                return {
-                    "mean": (val1["mean"] + val2["mean"]) / 2,
-                    "std": ((val1.get("std", 0)**2 + val2.get("std", 0)**2) ** 0.5) / 2,
-                }
-        # For numeric scalars
-        try:
-            return (float(val1) + float(val2)) / 2
-        except (TypeError, ValueError):
-            raise AttributeConflictError(
-                f"Cannot compute mean for non-numeric values: {val1}, {val2}"
-            )
-    elif strategy == ConflictResolution.MAX:
-        try:
-            # For UQ, compare means
-            v1 = val1["mean"] if isinstance(val1, dict) and "mean" in val1 else val1
-            v2 = val2["mean"] if isinstance(val2, dict) and "mean" in val2 else val2
-            return val1 if v1 >= v2 else val2
-        except (TypeError, KeyError):
-            raise AttributeConflictError(
-                f"Cannot compute max for values: {val1}, {val2}"
-            )
-    elif strategy == ConflictResolution.MIN:
-        try:
-            # For UQ, compare means
-            v1 = val1["mean"] if isinstance(val1, dict) and "mean" in val1 else val1
-            v2 = val2["mean"] if isinstance(val2, dict) and "mean" in val2 else val2
-            return val1 if v1 <= v2 else val2
-        except (TypeError, KeyError):
-            raise AttributeConflictError(
-                f"Cannot compute min for values: {val1}, {val2}"
-            )
-    elif strategy == ConflictResolution.KEEP_BOTH:
-        # Return dict with both values
-        return {"left": val1, "right": val2}
-    else:
-        raise ValueError(f"Unknown conflict resolution strategy: {strategy}")
+    pass
 
 
 def merge_uncertainty_info(
@@ -330,25 +213,4 @@ def merge_uncertainty_info(
     Returns:
         Merged UQ information
     """
-    if uq1 is None and uq2 is None:
-        return None
-    
-    if uq1 is None:
-        return uq2.copy()
-    if uq2 is None:
-        return uq1.copy()
-    
-    # Both have UQ - merge
-    merged = {
-        "combined": True,
-        "methods": list(set([uq1.get("method", "unknown"), uq2.get("method", "unknown")])),
-        "n_samples": [uq1.get("n_samples"), uq2.get("n_samples")],
-    }
-    
-    # Track seeds if both are present and identical
-    seed1 = uq1.get("seed")
-    seed2 = uq2.get("seed")
-    if seed1 is not None and seed2 is not None and seed1 == seed2:
-        merged["seed"] = seed1
-    
-    return merged
+    pass

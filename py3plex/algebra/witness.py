@@ -74,4 +74,4 @@ class KBestWitnesses:
     
     def best(self) -> Optional[PathWitness]:
         """Get best witness."""
-        return self.witnesses[0] if self.witnesses else None
+        pass

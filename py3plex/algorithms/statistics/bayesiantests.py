@@ -14,76 +14,12 @@ def correlated_ttest_MC(x, rope, runs=1, nsamples=50000):
     """
     See correlated_ttest module for explanations
     """
-    if x.ndim == 2:
-        x = x[:, 1] - x[:, 0]
-    diff = x
-    n = len(diff)
-    nfolds = n / runs
-    x = np.mean(diff)
-    # Nadeau's and Bengio's corrected variance
-    var = np.var(diff, ddof=1) * (1 / n + 1 / (nfolds - 1))
-    if var == 0:
-        return int(x < rope), int(-rope <= x <= rope), int(rope < x)
-
-    return x + np.sqrt(var) * np.random.standard_t(n - 1, nsamples)
+    pass
 
 
 # Correlated t-test
 def correlated_ttest(x, rope, runs=1, verbose=False, names=("C1", "C2")):
-    import scipy.stats as stats
-
-    """
-    Compute correlated t-test
-
-    The function uses the Bayesian interpretation of the p-value and returns
-    the probabilities the difference are below `-rope`, within `[-rope, rope]`
-    and above the `rope`. For details, see `A Bayesian approach for comparing
-    cross-validated algorithms on multiple data sets
-    <http://link.springer.com/article/10.1007%2Fs10994-015-5486-z>`_,
-    G. Corani and A. Benavoli, Mach Learning 2015.
-
-    |
-    The test assumes that the classifiers were evaluated using cross
-    validation. The number of folds is determined from the length of the vector
-    of differences, as `len(diff) / runs`. The variance includes a correction
-    for underestimation of variance due to overlapping training sets, as
-    described in `Inference for the Generalization Error
-    <http://link.springer.com/article/10.1023%2FA%3A1024068626366>`_,
-    C. Nadeau and Y. Bengio, Mach Learning 2003.)
-
-    |
-    Args:
-    x (array): a vector of differences or a 2d array with pairs of scores.
-    rope (float): the width of the rope
-    runs (int): number of repetitions of cross validation (default: 1)
-    return: probablities (tuple) that differences are below -rope, within rope or
-        above rope
-    """
-    if x.ndim == 2:
-        x = x[:, 1] - x[:, 0]
-    diff = x
-    n = len(diff)
-    nfolds = n / runs
-    x = np.mean(diff)
-    # Nadeau's and Bengio's corrected variance
-    var = np.var(diff, ddof=1) * (1 / n + 1 / (nfolds - 1))
-    if var == 0:
-        return int(x < rope), int(-rope <= x <= rope), int(rope < x)
-    pr = 1 - stats.t.cdf(rope, n - 1, x, np.sqrt(var))
-    pl = stats.t.cdf(-rope, n - 1, x, np.sqrt(var))
-    pe = 1 - pl - pr
-    if verbose:
-        logger.info(
-            "P(%s > %s) = %s, P(rope) = %s, P(%s > %s) = %s",
-            names[0],
-            names[1],
-            pl,
-            pe,
-            names[1],
-            names[0],
-            pr,
-        )
-    return pl, pe, pr
+    pass
 
 
 # SIGN TEST
@@ -101,22 +37,7 @@ def signtest_MC(x, rope, prior_strength=1, prior_place=ROPE, nsamples=50000):
         2-d array with rows corresponding to samples and columns to
         probabilities `[p_left, p_rope, p_right]`
     """
-    if prior_strength < 0:
-        raise ValueError("Prior strength must be nonegative")
-    if nsamples < 0:
-        raise ValueError("Number of samples must be a positive integer")
-    if rope < 0:
-        raise ValueError("Rope must be a positive number")
-
-    if x.ndim == 2:
-        x = x[:, 1] - x[:, 0]
-    nleft = sum(x < -rope)
-    nright = sum(x > rope)
-    nrope = len(x) - nleft - nright
-    alpha = np.array([nleft, nrope, nright], dtype=float)
-    alpha += 0.0001  # for numerical stability
-    alpha[prior_place] += prior_strength
-    return np.random.dirichlet(alpha, nsamples)
+    pass
 
 
 def signtest(
@@ -142,22 +63,7 @@ def signtest(
     Returns:
         p_left, p_rope, p_right
     """
-    samples = signtest_MC(x, rope, prior_strength, prior_place, nsamples)
-
-    winners = np.argmax(samples, axis=1)
-    pl, pe, pr = np.bincount(winners, minlength=3) / len(winners)
-    if verbose:
-        logger.info(
-            "P(%s > %s) = %s, P(rope) = %s, P(%s > %s) = %s",
-            names[0],
-            names[1],
-            pl,
-            pe,
-            names[1],
-            names[0],
-            pr,
-        )
-    return pl, pe, pr
+    pass
 
 
 # SIGNEDRANK
@@ -180,10 +86,7 @@ def heaviside(X):
         >>> heaviside(np.array([-1, 0, 1, 2]))
         array([0. , 0.5, 1. , 1. ])
     """
-    Y = np.zeros(X.shape)
-    Y[np.where(X > 0)] = 1
-    Y[np.where(X == 0)] = 0.5
-    return Y  # 1 * (x > 0)
+    pass
 
 
 def signrank_MC(x, rope, prior_strength=0.6, prior_place=ROPE, nsamples=50000):
@@ -200,33 +103,7 @@ def signrank_MC(x, rope, prior_strength=0.6, prior_place=ROPE, nsamples=50000):
         2-d array with rows corresponding to samples and columns to
         probabilities `[p_left, p_rope, p_right]`
     """
-    if x.ndim == 2:
-        zm = x[:, 1] - x[:, 0]
-    nm = len(zm)
-    if prior_place == ROPE:
-        z0 = [0]
-    if prior_place == LEFT:
-        z0 = [-float("inf")]
-    if prior_place == RIGHT:
-        z0 = [float("inf")]
-    z = np.concatenate((zm, z0))
-    n = len(z)
-    z = np.transpose(np.asmatrix(z))
-    X = np.matlib.repmat(z, 1, n)
-    Y = np.matlib.repmat(-np.transpose(z) + 2 * rope, n, 1)
-    Aright = heaviside(X - Y)
-    X = np.matlib.repmat(-z, 1, n)
-    Y = np.matlib.repmat(np.transpose(z) + 2 * rope, n, 1)
-    Aleft = heaviside(X - Y)
-    alpha = np.concatenate((np.ones(nm), [prior_strength]), axis=0)
-    samples = np.zeros((nsamples, 3), dtype=float)
-    for i in range(0, nsamples):
-        data = np.random.dirichlet(alpha, 1)
-        samples[i, 2] = numpy.inner(np.dot(data, Aright), data)
-        samples[i, 0] = numpy.inner(np.dot(data, Aleft), data)
-        samples[i, 1] = 1 - samples[i, 0] - samples[i, 2]
-
-    return samples
+    pass
 
 
 def signrank(
@@ -252,22 +129,7 @@ def signrank(
     Returns:
         p_left, p_rope, p_right
     """
-    samples = signrank_MC(x, rope, prior_strength, prior_place, nsamples)
-
-    winners = np.argmax(samples, axis=1)
-    pl, pe, pr = np.bincount(winners, minlength=3) / len(winners)
-    if verbose:
-        logger.info(
-            "P(%s > %s) = %s, P(rope) = %s, P(%s > %s) = %s",
-            names[0],
-            names[1],
-            pl,
-            pe,
-            names[1],
-            names[0],
-            pr,
-        )
-    return pl, pe, pr
+    pass
 
 
 def hierarchical(

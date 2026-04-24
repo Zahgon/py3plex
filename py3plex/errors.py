@@ -64,9 +64,7 @@ class Colors:
     @classmethod
     def colorize(cls, text: str, color: str) -> str:
         """Apply color to text if terminal supports it."""
-        if cls.supports_color():
-            return f"{color}{text}{cls.RESET}"
-        return text
+        pass
 
 
 # Error codes for py3plex
@@ -217,128 +215,7 @@ class ErrorMessage:
         Returns:
             Formatted error message string
         """
-        lines = []
-
-        # Header line: severity[code]: title
-        severity_colors = {
-            Severity.ERROR: Colors.RED,
-            Severity.WARNING: Colors.YELLOW,
-            Severity.INFO: Colors.BLUE,
-            Severity.HELP: Colors.CYAN,
-            Severity.NOTE: Colors.GREEN,
-        }
-
-        color = severity_colors.get(self.severity, Colors.WHITE)
-        severity_str = self.severity.value
-
-        if use_color and Colors.supports_color():
-            header = (
-                f"{Colors.BOLD}{color}{severity_str}"
-                f"{Colors.RESET}{Colors.BOLD}[{self.code}]{Colors.RESET}: "
-                f"{Colors.BOLD}{self.title}{Colors.RESET}"
-            )
-        else:
-            header = f"{severity_str}[{self.code}]: {self.title}"
-
-        lines.append(header)
-
-        # Location line if context is available
-        if self.context and self.context.file_path and self.context.span:
-            span = self.context.span
-            if use_color and Colors.supports_color():
-                location = (
-                    f"  {Colors.BLUE}-->{Colors.RESET} "
-                    f"{self.context.file_path}:{span.line}:{span.column}"
-                )
-            else:
-                location = f"  --> {self.context.file_path}:{span.line}:{span.column}"
-            lines.append(location)
-
-        # Separator
-        if use_color and Colors.supports_color():
-            lines.append(f"   {Colors.BLUE}|{Colors.RESET}")
-        else:
-            lines.append("   |")
-
-        # Source code context with highlighting
-        if self.context and self.context.lines and self.context.span:
-            span = self.context.span
-            start_line = max(1, span.line - len(self.context.lines) // 2)
-
-            for i, line_content in enumerate(self.context.lines):
-                current_line = start_line + i
-                line_num_str = str(current_line).rjust(3)
-
-                if use_color and Colors.supports_color():
-                    if current_line == span.line:
-                        # This is the error line
-                        lines.append(
-                            f"{Colors.BLUE}{line_num_str} |{Colors.RESET} {line_content}"
-                        )
-                        # Add underline
-                        underline = " " * (span.column - 1) + "^" * max(1, span.length)
-                        lines.append(
-                            f"   {Colors.BLUE}|{Colors.RESET} {color}{underline}{Colors.RESET}"
-                        )
-                    else:
-                        lines.append(
-                            f"{Colors.BLUE}{line_num_str} |{Colors.RESET} {line_content}"
-                        )
-                else:
-                    if current_line == span.line:
-                        lines.append(f"{line_num_str} | {line_content}")
-                        underline = " " * (span.column - 1) + "^" * max(1, span.length)
-                        lines.append(f"   | {underline}")
-                    else:
-                        lines.append(f"{line_num_str} | {line_content}")
-
-        # Message
-        if self.message:
-            if use_color and Colors.supports_color():
-                lines.append(f"   {Colors.BLUE}|{Colors.RESET}")
-                lines.append(
-                    f"   {Colors.BLUE}={Colors.RESET} {self.message}"
-                )
-            else:
-                lines.append("   |")
-                lines.append(f"   = {self.message}")
-
-        # "Did you mean?" suggestion
-        if self.did_you_mean:
-            if use_color and Colors.supports_color():
-                lines.append("")
-                lines.append(
-                    f"{Colors.CYAN}help{Colors.RESET}: did you mean `{self.did_you_mean}`?"
-                )
-            else:
-                lines.append("")
-                lines.append(f"help: did you mean `{self.did_you_mean}`?")
-
-        # Suggestions
-        for suggestion in self.suggestions:
-            if use_color and Colors.supports_color():
-                lines.append("")
-                lines.append(f"{Colors.CYAN}help{Colors.RESET}: {suggestion.message}")
-                if suggestion.replacement:
-                    lines.append(
-                        f"      {Colors.GREEN}{suggestion.replacement}{Colors.RESET}"
-                    )
-            else:
-                lines.append("")
-                lines.append(f"help: {suggestion.message}")
-                if suggestion.replacement:
-                    lines.append(f"      {suggestion.replacement}")
-
-        # Notes
-        for note in self.notes:
-            if use_color and Colors.supports_color():
-                lines.append("")
-                lines.append(f"{Colors.GREEN}note{Colors.RESET}: {note.message}")
-            else:
-                lines.append("")
-                lines.append(f"note: {note.message}")
-
-        return "\n".join(lines)
+        pass
 
     def __str__(self) -> str:
         """Return formatted error message."""

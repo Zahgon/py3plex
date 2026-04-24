@@ -260,7 +260,7 @@ class LayerSet:
             >>> # Later, reference the group
             >>> layers = LayerSet("bio") & LayerSet("*")
         """
-        _LAYER_GROUPS[name] = layer_set
+        pass
     
     @staticmethod
     def list_groups() -> Dict[str, "LayerSet"]:
@@ -269,7 +269,7 @@ class LayerSet:
         Returns:
             Dictionary mapping group names to LayerSet objects
         """
-        return dict(_LAYER_GROUPS)
+        pass
     
     @staticmethod
     def clear_groups() -> None:
@@ -277,7 +277,7 @@ class LayerSet:
         
         Useful for testing or resetting state.
         """
-        _LAYER_GROUPS.clear()
+        pass
     
     def _get_available_layers(self, network: Any) -> Set[str]:
         """Get all available layers from the network.

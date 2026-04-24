@@ -94,11 +94,7 @@ class SimulationBuilder:
         Returns:
             Self for chaining
         """
-        if hasattr(layer_expr, '_to_ast'):
-            self._stmt.layer_expr = layer_expr._to_ast()
-        else:
-            self._stmt.layer_expr = layer_expr
-        return self
+        pass
 
     def coupling(self, **options) -> "SimulationBuilder":
         """Set coupling options for multilayer dynamics.
@@ -112,8 +108,7 @@ class SimulationBuilder:
         Returns:
             Self for chaining
         """
-        self._stmt.coupling.update(options)
-        return self
+        pass
 
     def with_params(self, **params) -> "SimulationBuilder":
         """Override process parameters.
@@ -124,8 +119,7 @@ class SimulationBuilder:
         Returns:
             Self for chaining
         """
-        self._stmt.params.update(params)
-        return self
+        pass
 
     def initial(self, **inits) -> "SimulationBuilder":
         """Set initial conditions.
@@ -207,8 +201,7 @@ class SimulationBuilder:
         Returns:
             Self for chaining
         """
-        self._stmt.export_target = export_target
-        return self
+        pass
 
     def to_ast(self) -> SimulationStmt:
         """Export as AST SimulationStmt.
@@ -224,8 +217,7 @@ class SimulationBuilder:
         Returns:
             SIMULATE DSL string
         """
-        from .serializer import sim_ast_to_dsl
-        return sim_ast_to_dsl(self._stmt)
+        pass
 
     def run(self, network: Any, backend: str = "numpy") -> SimulationResult:
         """Execute the simulation.

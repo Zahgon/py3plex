@@ -202,10 +202,7 @@ def _parse_rule(
         default_fn = _parse_action(default_str, compartments, parameters)
         
         def transition(node, state, neighbor_counts, rng, params):
-            if condition_fn(neighbor_counts):
-                return action_fn(node, state, neighbor_counts, rng, params)
-            else:
-                return default_fn(node, state, neighbor_counts, rng, params)
+            pass
         
         return transition
     
@@ -310,12 +307,7 @@ def _parse_action(
         
         def transition(node, state, neighbor_counts, rng, params):
             # Evaluate probability expression
-            prob = _evaluate_expression(prob_expr, neighbor_counts, params)
-            
-            if rng.random() < prob:
-                return target
-            else:
-                return state[node]
+            pass
         
         return transition
     

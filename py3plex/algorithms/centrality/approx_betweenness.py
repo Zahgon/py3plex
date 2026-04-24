@@ -35,28 +35,7 @@ def _brandes_sssp_unweighted(
         - sigma: Dict mapping each node to number of shortest paths from source
         - dist: Dict mapping each node to distance from source (-1 if unreachable)
     """
-    S = []
-    P = {v: [] for v in G}
-    sigma = dict.fromkeys(G, 0.0)
-    sigma[source] = 1.0
-    dist = dict.fromkeys(G, -1)
-    dist[source] = 0
-    Q = deque([source])
-
-    while Q:
-        v = Q.popleft()
-        S.append(v)
-        for w in G.neighbors(v):
-            # First time we see w?
-            if dist[w] < 0:
-                dist[w] = dist[v] + 1
-                Q.append(w)
-            # Shortest path to w via v?
-            if dist[w] == dist[v] + 1:
-                sigma[w] += sigma[v]
-                P[w].append(v)
-    
-    return S, P, sigma, dist
+    pass
 
 
 def _brandes_sssp_weighted(

@@ -57,12 +57,7 @@ def _to_numpy_scalar(x: Any) -> float:
 
 
 def _js_divergence(p: np.ndarray, q: np.ndarray, eps: float = 1e-12) -> float:
-    p = p + eps
-    q = q + eps
-    p = p / p.sum()
-    q = q / q.sum()
-    m = 0.5 * (p + q)
-    return float(0.5 * np.sum(p * np.log(p / m)) + 0.5 * np.sum(q * np.log(q / m)))
+    pass
 
 
 @dataclass
@@ -109,12 +104,10 @@ class PredictionResult:
 
     @property
     def is_replayable(self) -> bool:
-        return self._replay_fn is not None
+        pass
 
     def replay(self) -> PredictionResult:
-        if not self._replay_fn:
-            raise PredictionTaskError("Prediction result is not replayable.")
-        return self._replay_fn()
+        pass
 
     def to_pandas(self):
         import pandas as pd
@@ -129,15 +122,7 @@ class PredictionResult:
         }
 
     def report(self) -> str:
-        lines = ["Link Prediction Report", "=" * 24]
-        for k, v in sorted(self.metrics.items()):
-            lines.append(f"{k}: {v:.6f}" if isinstance(v, (int, float)) else f"{k}: {v}")
-        split_meta = self.meta.get("split", {})
-        if split_meta:
-            lines.append(
-                f"train_pos={split_meta.get('train_pos')} test_pos={split_meta.get('test_pos')}"
-            )
-        return "\n".join(lines)
+        pass
 
     def __repr__(self) -> str:
         return (
@@ -301,29 +286,16 @@ def _sample_negative_edges(
 
 def _heuristic_score_factory(name: str, train_graph: nx.Graph) -> Callable[[EdgeKey], float]:
     def _cn(edge: EdgeKey) -> float:
-        u, v = edge
-        return float(len(set(train_graph.neighbors(u)).intersection(set(train_graph.neighbors(v)))))
+        pass
 
     def _jaccard(edge: EdgeKey) -> float:
-        u, v = edge
-        nu = set(train_graph.neighbors(u))
-        nv = set(train_graph.neighbors(v))
-        den = len(nu | nv)
-        if den == 0:
-            return 0.0
-        return float(len(nu & nv) / den)
+        pass
 
     def _aa(edge: EdgeKey) -> float:
-        u, v = edge
-        score = 0.0
-        for w in set(train_graph.neighbors(u)).intersection(set(train_graph.neighbors(v))):
-            deg = max(2, train_graph.degree(w))
-            score += 1.0 / np.log(deg)
-        return float(score)
+        pass
 
     def _pa(edge: EdgeKey) -> float:
-        u, v = edge
-        return float(train_graph.degree(u) * train_graph.degree(v))
+        pass
 
     mapping = {
         "common_neighbors": _cn,
@@ -636,7 +608,7 @@ def execute_predict_stmt(network: Any, stmt: PredictStmt) -> PredictionResult:
     }
 
     def _replay() -> PredictionResult:
-        return execute_predict_stmt(network, copy.deepcopy(stmt))
+        pass
 
     return PredictionResult(metrics=metrics, predictions=predictions, meta=meta, replay_fn=_replay)
 

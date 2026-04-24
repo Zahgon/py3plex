@@ -225,19 +225,4 @@ def _json_serializer(obj: Any) -> Any:
     """
     Custom JSON serializer for non-standard types.
     """
-    import numpy as np
-    
-    if isinstance(obj, np.integer):
-        return int(obj)
-    elif isinstance(obj, np.floating):
-        return float(obj)
-    elif isinstance(obj, np.ndarray):
-        return obj.tolist()
-    elif isinstance(obj, pd.Series):
-        return obj.tolist()
-    elif isinstance(obj, pd.DataFrame):
-        return obj.to_dict(orient="records")
-    elif hasattr(obj, "__dict__"):
-        return obj.__dict__
-    else:
-        return str(obj)
+    pass

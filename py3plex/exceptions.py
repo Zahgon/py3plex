@@ -72,22 +72,7 @@ class Py3plexException(Exception):
         Returns:
             Formatted error message string
         """
-        try:
-            from py3plex.errors import ErrorMessage, Note, Severity, Suggestion
-
-            error = ErrorMessage(
-                code=self.code,
-                severity=Severity.ERROR,
-                title=type(self).__name__.replace("Error", " error").lower().strip(),
-                message=str(self.args[0]) if self.args else "",
-                suggestions=[Suggestion(message=s) for s in self.suggestions],
-                notes=[Note(message=n) for n in self.notes],
-                did_you_mean=self.did_you_mean,
-            )
-            return error.format(use_color=use_color)
-        except ImportError:
-            # Fallback if errors module not available
-            return str(self)
+        pass
 
     def __str__(self) -> str:
         """Return formatted error message."""

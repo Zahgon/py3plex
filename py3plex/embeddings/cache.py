@@ -69,7 +69,7 @@ class _LRUCache:
 
     @property
     def misses(self) -> int:
-        return self._misses
+        pass
 
 
 _DEFAULT_CACHE = _LRUCache(maxsize=_MAX_ENTRIES)

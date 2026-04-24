@@ -25,14 +25,7 @@ def check_convergence(
     Returns:
         True if converged
     """
-    if len(elbo_history) < window + 1:
-        return False
-    
-    recent = elbo_history[-window-1:]
-    changes = [abs(recent[i+1] - recent[i]) / (abs(recent[i]) + 1e-10)
-               for i in range(len(recent) - 1)]
-    
-    return all(change < tol for change in changes)
+    pass
 
 
 def compute_posterior_summary(

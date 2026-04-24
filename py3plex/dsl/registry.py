@@ -93,12 +93,7 @@ class MeasureRegistry:
             ...     # implementation
             ...     pass
         """
-        def decorator(fn: Callable) -> Callable:
-            if measure_name not in self._approx_methods:
-                self._approx_methods[measure_name] = {}
-            self._approx_methods[measure_name][method_name] = fn
-            return fn
-        return decorator
+        pass
     
     def get(self, name: str, target: Optional[str] = None) -> Callable:
         """Get a measure function by name.
@@ -219,10 +214,7 @@ class MeasureRegistry:
         Returns:
             Description or None
         """
-        # Resolve alias
-        if name in self._aliases:
-            name = self._aliases[name]
-        return self._descriptions.get(name)
+        pass
 
 
 # Global measure registry
@@ -241,50 +233,28 @@ def _compute_degree(G: nx.Graph, nodes: Optional[List] = None) -> Dict[Any, int]
 @measure_registry.register("degree_centrality", description="Normalized degree centrality")
 def _compute_degree_centrality(G: nx.Graph, nodes: Optional[List] = None) -> Dict[Any, float]:
     """Compute degree centrality for nodes."""
-    centrality = nx.degree_centrality(G)
-    if nodes is not None:
-        return {node: centrality.get(node, 0) for node in nodes}
-    return centrality
+    pass
 
 
 @measure_registry.register("betweenness_centrality", aliases=["betweenness"],
                           description="Betweenness centrality (Brandes algorithm)")
 def _compute_betweenness(G: nx.Graph, nodes: Optional[List] = None) -> Dict[Any, float]:
     """Compute betweenness centrality for nodes."""
-    centrality = nx.betweenness_centrality(G)
-    if nodes is not None:
-        return {node: centrality.get(node, 0) for node in nodes}
-    return centrality
+    pass
 
 
 @measure_registry.register("closeness_centrality", aliases=["closeness"],
                           description="Closeness centrality")
 def _compute_closeness(G: nx.Graph, nodes: Optional[List] = None) -> Dict[Any, float]:
     """Compute closeness centrality for nodes."""
-    centrality = nx.closeness_centrality(G)
-    if nodes is not None:
-        return {node: centrality.get(node, 0) for node in nodes}
-    return centrality
+    pass
 
 
 @measure_registry.register("eigenvector_centrality", aliases=["eigenvector"],
                           description="Eigenvector centrality")
 def _compute_eigenvector(G: nx.Graph, nodes: Optional[List] = None) -> Dict[Any, float]:
     """Compute eigenvector centrality for nodes."""
-    try:
-        centrality = nx.eigenvector_centrality(G, max_iter=1000)
-    except nx.PowerIterationFailedConvergence:
-        # Fallback for non-convergence - log warning and return zeros
-        import warnings
-        warnings.warn(
-            "Eigenvector centrality failed to converge. "
-            "Returning zero values. Consider using a different centrality measure.",
-            RuntimeWarning
-        )
-        centrality = {node: 0.0 for node in G.nodes()}
-    if nodes is not None:
-        return {node: centrality.get(node, 0) for node in nodes}
-    return centrality
+    pass
 
 
 @measure_registry.register("pagerank", description="PageRank centrality")
@@ -305,12 +275,7 @@ def _compute_clustering(G: nx.Graph, nodes: Optional[List] = None) -> Dict[Any, 
     If G is a MultiGraph, we convert it to a simple Graph by removing
     parallel edges (keeping the edge with maximum weight if weights exist).
     """
-    # Convert to simple graph if needed
-    G = _convert_multigraph_to_simple(G)
-    
-    if nodes is not None:
-        return nx.clustering(G, nodes)
-    return nx.clustering(G)
+    pass
 
 
 @measure_registry.register("triangles", description="Number of triangles per node")
@@ -321,12 +286,7 @@ def _compute_triangles(G: nx.Graph, nodes: Optional[List] = None) -> Dict[Any, i
     If G is a MultiGraph, we convert it to a simple Graph by removing
     parallel edges (keeping the edge with maximum weight if weights exist).
     """
-    # Convert to simple graph if needed
-    G = _convert_multigraph_to_simple(G)
-    
-    if nodes is not None:
-        return {node: nx.triangles(G, node) for node in nodes if node in G}
-    return nx.triangles(G)
+    pass
 
 
 @measure_registry.register("communities", aliases=["community"],
@@ -373,30 +333,7 @@ def _compute_edge_betweenness(G: nx.Graph, edges: Optional[List] = None) -> Dict
     Note:
         Returns dict with (u, v) keys (without data dict) to ensure hashability.
     """
-    # Compute edge betweenness for the entire graph
-    centrality = nx.edge_betweenness_centrality(G)
-    
-    if edges is not None:
-        # Filter to requested edges
-        result = {}
-        for edge in edges:
-            # Edge format: ((node, layer), (node, layer), {data}?)
-            if isinstance(edge, tuple) and len(edge) >= 2:
-                u, v = edge[0], edge[1]
-                # Use (u, v) as key for hashability
-                edge_key = (u, v)
-                
-                # Try both directions for undirected graphs
-                if edge_key in centrality:
-                    result[edge_key] = centrality[edge_key]
-                elif (v, u) in centrality:
-                    result[edge_key] = centrality[(v, u)]
-                else:
-                    result[edge_key] = 0.0
-        return result
-    
-    # Return all edges
-    return centrality
+    pass
 
 
 # ============================================================================
@@ -418,18 +355,7 @@ def _multiplex_degree_operator(context: DSLExecutionContext) -> Dict[Any, int]:
     This is an example of how measures can be implemented as operators,
     receiving a DSLExecutionContext and computing results based on it.
     """
-    G = context.graph.core_network
-    nodes = context.current_nodes or []
-    
-    # Compute degree for nodes in the subgraph
-    result = {}
-    for node in nodes:
-        if node in G:
-            result[node] = G.degree(node)
-        else:
-            result[node] = 0
-    
-    return result
+    pass
 
 
 def _layer_count_operator(context: DSLExecutionContext) -> Dict[Any, int]:
@@ -438,25 +364,7 @@ def _layer_count_operator(context: DSLExecutionContext) -> Dict[Any, int]:
     This is a multilayer-specific operator that demonstrates accessing
     layer information from the context.
     """
-    # Count layers for each unique node ID
-    node_layers = {}
-    for node in context.current_nodes or []:
-        if isinstance(node, tuple) and len(node) >= 2:
-            node_id, layer = node[0], node[1]
-            if node_id not in node_layers:
-                node_layers[node_id] = set()
-            node_layers[node_id].add(layer)
-    
-    # Assign layer counts
-    result = {}
-    for node in context.current_nodes or []:
-        if isinstance(node, tuple) and len(node) >= 2:
-            node_id = node[0]
-            result[node] = len(node_layers.get(node_id, set()))
-        else:
-            result[node] = 0
-    
-    return result
+    pass
 
 
 # Register the operators
@@ -511,17 +419,7 @@ if _APPROX_AVAILABLE:
         Returns:
             Tuple of (values_dict, stderr_dict or None)
         """
-        betw, stderr = approximate_betweenness_sampling(
-            G, n_samples=n_samples, seed=seed, normalized=normalized,
-            weight=weight, diagnostics=diagnostics
-        )
-        
-        if nodes is not None:
-            betw = {node: betw.get(node, 0) for node in nodes}
-            if stderr:
-                stderr = {node: stderr.get(node, 0) for node in nodes}
-        
-        return betw, stderr
+        pass
     
     # Register approximate closeness (landmarks method)
     @measure_registry.register_approx("closeness_centrality", "landmarks")
@@ -542,16 +440,7 @@ if _APPROX_AVAILABLE:
         Returns:
             Tuple of (values_dict, stderr_dict or None)
         """
-        close, stderr = approximate_closeness_landmarks(
-            G, n_landmarks=n_landmarks, seed=seed, weight=weight, diagnostics=diagnostics
-        )
-        
-        if nodes is not None:
-            close = {node: close.get(node, 0) for node in nodes}
-            if stderr:
-                stderr = {node: stderr.get(node, 0) for node in nodes}
-        
-        return close, stderr
+        pass
     
     # Register approximate pagerank (power iteration with explicit stopping)
     @measure_registry.register_approx("pagerank", "power_iteration")
@@ -574,14 +463,6 @@ if _APPROX_AVAILABLE:
         Returns:
             Tuple of (values_dict, convergence_info_dict or None)
         """
-        pr, conv = approximate_pagerank_power_iteration(
-            G, alpha=alpha, tol=tol, max_iter=max_iter, personalization=personalization,
-            diagnostics=diagnostics
-        )
-        
-        if nodes is not None:
-            pr = {node: pr.get(node, 0) for node in nodes}
-        
-        return pr, conv
+        pass
 
 

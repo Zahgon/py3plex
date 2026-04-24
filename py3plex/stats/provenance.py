@@ -70,11 +70,4 @@ class Provenance:
         Returns:
             Provenance instance
         """
-        return cls(
-            algorithm=data["algorithm"],
-            uncertainty_method=data["uncertainty_method"],
-            parameters=data.get("params", {}),
-            seed=data.get("seed"),
-            timestamp=data.get("timestamp"),
-            library_version=data.get("library_version"),
-        )
+        pass

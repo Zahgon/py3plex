@@ -106,27 +106,7 @@ def rank_claims(
         Sorted and limited list of tuples
     """
     def sort_key(item):
-        antecedent, consequent, score = item
-        
-        # Simplicity score: threshold predicates are simpler than top_p
-        simplicity = 0
-        if antecedent.predicate_type == "threshold":
-            simplicity = 2
-        elif antecedent.predicate_type == "layer_count":
-            simplicity = 1
-        else:  # top_p
-            simplicity = 0
-        
-        # Build claim string for tie-breaking
-        claim_str = f"{antecedent.to_dsl_string()} -> {consequent.to_dsl_string()}"
-        
-        # Return sort key: (support desc, coverage desc, simplicity desc, claim_str asc)
-        return (
-            -score.support,  # Negative for descending
-            -score.coverage,
-            -simplicity,
-            claim_str,  # Lexicographic ascending
-        )
+        pass
     
     sorted_claims = sorted(scored_claims, key=sort_key)
     

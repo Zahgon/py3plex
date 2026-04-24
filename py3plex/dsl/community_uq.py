@@ -272,18 +272,7 @@ def _get_community_function(method: str):
         
         def leiden_wrapper(network, seed=None, gamma=1.0, omega=1.0, **kwargs):
             """Wrapper for leiden_multilayer."""
-            # Filter out n_iterations as leiden uses max_iter
-            if 'n_iterations' in kwargs:
-                kwargs['max_iter'] = kwargs.pop('n_iterations')
-            
-            result = leiden_multilayer(
-                network,
-                resolution=gamma,
-                interlayer_coupling=omega,
-                seed=seed,
-                **kwargs
-            )
-            return result.communities
+            pass
         
         return leiden_wrapper
     
@@ -294,15 +283,7 @@ def _get_community_function(method: str):
         
         def louvain_wrapper(network, seed=None, gamma=1.0, omega=1.0, **kwargs):
             """Wrapper for multilayer_louvain."""
-            # Louvain returns partition dict directly
-            partition = multilayer_louvain(
-                network,
-                resolution_parameter=gamma,
-                interlayer_weight=omega,
-                seed=seed,
-                **kwargs
-            )
-            return partition
+            pass
         
         return louvain_wrapper
     
@@ -313,18 +294,7 @@ def _get_community_function(method: str):
         
         def lp_supra_wrapper(network, seed=None, omega=1.0, **kwargs):
             """Wrapper for multilayer_label_propagation_supra."""
-            # Extract relevant parameters
-            max_iter = kwargs.get('max_iter', 100)
-            projection = kwargs.get('projection', 'none')
-            
-            result = multilayer_label_propagation_supra(
-                network,
-                omega=omega,
-                max_iter=max_iter,
-                random_state=seed,
-                projection=projection,
-            )
-            return result.get("partition_supra", {})
+            pass
         
         return lp_supra_wrapper
     
@@ -335,19 +305,7 @@ def _get_community_function(method: str):
         
         def lp_consensus_wrapper(network, seed=None, **kwargs):
             """Wrapper for multiplex_label_propagation_consensus."""
-            max_iter = kwargs.get('max_iter', 25)
-            inner_max_iter = kwargs.get('inner_max_iter', 50)
-            
-            result = multiplex_label_propagation_consensus(
-                network,
-                max_iter=max_iter,
-                inner_max_iter=inner_max_iter,
-                random_state=seed,
-            )
-            # Consensus algorithm returns node-level partition
-            # But DSL expects (node, layer) tuples
-            # Use labels_by_layer which has the correct format
-            return result.get("labels_by_layer", {})
+            pass
         
         return lp_consensus_wrapper
     
@@ -358,30 +316,7 @@ def _get_community_function(method: str):
         
         def spectral_supra_wrapper(network, seed=None, omega=1.0, k=None, **kwargs):
             """Wrapper for spectral_multilayer_supra."""
-            if k is None:
-                raise AlgorithmError(
-                    "k parameter required for spectral clustering",
-                    suggestions=["Provide k (number of communities)"]
-                )
-            
-            result = spectral_multilayer_supra(
-                network,
-                k=k,
-                omega=omega,
-                random_state=seed,
-                **kwargs
-            )
-            
-            # Convert node-level partition to (node, layer) format
-            partition_node_layer = {}
-            layer_data = network.get_layers()
-            all_layers = layer_data[0] if isinstance(layer_data, tuple) else layer_data
-            for node in result["partition_nodes"]:
-                comm_id = result["partition_nodes"][node]
-                for layer in all_layers:
-                    partition_node_layer[(node, layer)] = comm_id
-            
-            return partition_node_layer
+            pass
         
         return spectral_supra_wrapper
     
@@ -392,29 +327,7 @@ def _get_community_function(method: str):
         
         def spectral_multiplex_wrapper(network, seed=None, k=None, **kwargs):
             """Wrapper for spectral_multilayer_multiplex."""
-            if k is None:
-                raise AlgorithmError(
-                    "k parameter required for spectral clustering",
-                    suggestions=["Provide k (number of communities)"]
-                )
-            
-            result = spectral_multilayer_multiplex(
-                network,
-                k=k,
-                random_state=seed,
-                **kwargs
-            )
-            
-            # Convert node-level partition to (node, layer) format
-            partition_node_layer = {}
-            layer_data = network.get_layers()
-            all_layers = layer_data[0] if isinstance(layer_data, tuple) else layer_data
-            for node in result["partition_nodes"]:
-                comm_id = result["partition_nodes"][node]
-                for layer in all_layers:
-                    partition_node_layer[(node, layer)] = comm_id
-            
-            return partition_node_layer
+            pass
         
         return spectral_multiplex_wrapper
     

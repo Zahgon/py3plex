@@ -104,16 +104,7 @@ class BooleanExpression:
         Returns:
             BooleanExpression wrapping the comparison
         """
-        # Wrap value if needed
-        if isinstance(value, (int, float, str, ParamRef)):
-            wrapped_value = value
-        else:
-            wrapped_value = str(value)
-        
-        comparison = Comparison(left=field, op=op, right=wrapped_value)
-        atom = ConditionAtom(comparison=comparison)
-        condition = ConditionExpr(atoms=[atom], ops=[])
-        return cls(condition, negated=False)
+        pass
     
     def __and__(self, other: "BooleanExpression") -> "BooleanExpression":
         """AND operator: (F.degree > 5) & (F.layer == "social")"""

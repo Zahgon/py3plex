@@ -172,15 +172,15 @@ class ConditionAtom:
 
     @property
     def is_comparison(self) -> bool:
-        return self.comparison is not None
+        pass
 
     @property
     def is_function(self) -> bool:
-        return self.function is not None
+        pass
 
     @property
     def is_special(self) -> bool:
-        return self.special is not None
+        pass
 
 
 @dataclass
@@ -302,7 +302,7 @@ class ComputeItem:
     @property
     def result_name(self) -> str:
         """Get the name to use in results (alias or original name)."""
-        return self.alias if self.alias else self.name
+        pass
 
 
 @dataclass
@@ -592,7 +592,7 @@ class JoinNode:
 
     def requires_fields(self) -> set:
         """Get fields required by this join (join keys)."""
-        return set(self.on)
+        pass
 
     def provides_fields(self, left_fields: set, right_fields: set) -> set:
         """Get fields provided by this join.
@@ -604,31 +604,7 @@ class JoinNode:
         Returns:
             Set of field names after join
         """
-        if self.how in ("semi", "anti"):
-            # Semi/anti joins only return left columns
-            return left_fields
-
-        # Determine which fields need suffixing
-        collision_fields = left_fields & right_fields
-        result_fields = set()
-
-        # Add left fields
-        for field in left_fields:
-            if field in collision_fields and field not in self.on:
-                result_fields.add(f"{field}{self.suffixes[0]}")
-            else:
-                result_fields.add(field)
-
-        # Add right fields (except for join keys)
-        for field in right_fields:
-            if field in self.on:
-                continue  # Join keys not duplicated
-            if field in collision_fields:
-                result_fields.add(f"{field}{self.suffixes[1]}")
-            else:
-                result_fields.add(field)
-
-        return result_fields
+        pass
 
 
 @dataclass
@@ -796,12 +772,7 @@ class Query:
         """
 
         def _default(obj: Any) -> Any:  # JSON serialisation helper
-            if isinstance(obj, Enum):
-                return obj.value
-            if hasattr(obj, "__dataclass_fields__"):
-                import dataclasses
-                return dataclasses.asdict(obj)
-            return str(obj)
+            pass
 
         try:
             raw = json.dumps(

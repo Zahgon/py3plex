@@ -149,10 +149,7 @@ def _parse_predicate(
     if is_antecedent:
         # Antecedent: simple value check
         def antecedent_pred(node_data: Dict[str, Any]) -> bool:
-            if metric not in node_data:
-                return False
-            value = node_data[metric]
-            return _compare(value, op_str, param_value)
+            pass
 
         return antecedent_pred
     else:
@@ -162,14 +159,7 @@ def _parse_predicate(
             def consequent_rank_pred(
                 node_data: Dict[str, Any], metrics: Dict[str, Any]
             ) -> bool:
-                if metric not in node_data:
-                    return False
-                # Expect metrics to contain rank information
-                rank_key = f"{metric}_rank"
-                if rank_key not in node_data:
-                    return False
-                rank = node_data[rank_key]
-                return _compare(rank, op_str, param_value)
+                pass
 
             return consequent_rank_pred
         else:
@@ -177,10 +167,7 @@ def _parse_predicate(
             def consequent_value_pred(
                 node_data: Dict[str, Any], metrics: Dict[str, Any]
             ) -> bool:
-                if metric not in node_data:
-                    return False
-                value = node_data[metric]
-                return _compare(value, op_str, param_value)
+                pass
 
             return consequent_value_pred
 

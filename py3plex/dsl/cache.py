@@ -32,8 +32,7 @@ class CacheStatistics:
     @property
     def hit_rate(self) -> float:
         """Calculate cache hit rate."""
-        total = self.hits + self.misses
-        return self.hits / total if total > 0 else 0.0
+        pass
     
     def to_dict(self) -> Dict[str, Any]:
         """Convert to dictionary."""

@@ -36,7 +36,7 @@ class BottomUpLearner:
 
     def _pruned_subclasses(self):
         def min_sup(pred):
-            return self.kb.n_members(pred) >= self.min_sup
+            pass
 
         pruned_subclasses = {}
         for pred in self.kb.predicates:
@@ -47,7 +47,7 @@ class BottomUpLearner:
 
     def _pruned_superclasses(self):
         def min_sup(pred):
-            return self.kb.n_members(pred) >= self.min_sup
+            pass
 
         pruned_superclasses = {}
         for pred in self.kb.predicates:

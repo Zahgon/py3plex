@@ -157,17 +157,7 @@ class ExecutionContext:
         Example:
             >>> context = ExecutionContext.create(time_budget="5m", n_jobs=4)
         """
-        if time_budget is not None:
-            if isinstance(time_budget, str):
-                time_budget = parse_time_budget(time_budget)
-            else:
-                time_budget = float(time_budget)
-        
-        return cls(
-            time_budget=time_budget,
-            memory_budget=memory_budget,
-            **kwargs,
-        )
+        pass
 
 
 @dataclass

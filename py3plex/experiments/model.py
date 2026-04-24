@@ -119,38 +119,7 @@ class Experiment:
         Returns:
             24-character hex string (prefix of full SHA-256).
         """
-        payload = {
-            "py3plex_version": self.py3plex_version,
-            "engine": self.engine,
-            "query": {
-                "ast_hash": self.query.get("ast_hash", ""),
-                "normalized": self.query.get("normalized", {}),
-                "params": self.query.get("params", {}),
-            },
-            "randomness": {
-                "seed": self.randomness.get("seed"),
-                "n_samples": self.randomness.get("n_samples"),
-                "method": self.randomness.get("method"),
-                "uq": self.randomness.get("uq"),
-            },
-            "backend": {
-                "graph_backend": self.backend.get("graph_backend", ""),
-                "algo_backends": sorted(self.backend.get("algo_backends", [])),
-                "fast_path": self.backend.get("fast_path", False),
-            },
-            "network_fingerprint": {
-                "node_count": self.network_fingerprint.get("node_count", 0),
-                "edge_count": self.network_fingerprint.get("edge_count", 0),
-                "layer_count": self.network_fingerprint.get("layer_count", 0),
-                "layers": sorted(self.network_fingerprint.get("layers", [])),
-                "fingerprint_hash": self.network_fingerprint.get("fingerprint_hash", ""),
-            },
-            "env_hash": self.environment.get("env_hash", ""),
-        }
-        full = stable_hash(payload, length=64)
-        self.id_full = full
-        self.id = full[:24]
-        return self.id
+        pass
 
     # ------------------------------------------------------------------
     # Serialisation helpers
@@ -194,13 +163,7 @@ class Experiment:
         Returns:
             Normalized query dict.
         """
-        q = provenance.get("query", {})
-        return {
-            "target": q.get("target", ""),
-            "ast_hash": q.get("ast_hash", ""),
-            "ast_summary": q.get("ast_summary", ""),
-            "params": q.get("params", {}),
-        }
+        pass
 
     @classmethod
     def from_provenance(
@@ -225,80 +188,4 @@ class Experiment:
         Returns:
             Experiment with ``id`` already computed.
         """
-        from .env import get_environment_fingerprint
-
-        q = provenance.get("query", {})
-        net = provenance.get("network_fingerprint", {})
-        rnd = provenance.get("randomness", {})
-        back = provenance.get("backend", {})
-        perf = provenance.get("performance", {})
-        py3ver = provenance.get("py3plex_version", "")
-        engine = provenance.get("engine", "")
-
-        # Build network fingerprint hash (node_count + edge_count + sorted layers)
-        layers = sorted(net.get("layers", []))
-        fp_hash = stable_hash(
-            {
-                "node_count": net.get("node_count", 0),
-                "edge_count": net.get("edge_count", 0),
-                "layer_count": net.get("layer_count", 0),
-                "layers": layers,
-            },
-            length=16,
-        )
-
-        network_fingerprint = {
-            "node_count": net.get("node_count", 0),
-            "edge_count": net.get("edge_count", 0),
-            "layer_count": net.get("layer_count", 0),
-            "layers": layers,
-            "fingerprint_hash": net.get("fingerprint_hash", fp_hash),
-        }
-
-        query_dict = {
-            "original": q.get("original"),
-            "ast_hash": q.get("ast_hash", ""),
-            "ast_summary": q.get("ast_summary", ""),
-            "normalized": cls._normalize_query(provenance),
-            "params": q.get("params", {}),
-        }
-
-        randomness_dict = {
-            "seed": rnd.get("seed"),
-            "n_samples": rnd.get("n_samples"),
-            "method": rnd.get("method"),
-            "uq": rnd.get("uq"),
-        }
-
-        backend_dict = {
-            "graph_backend": back.get("graph_backend", "networkx"),
-            "algo_backends": back.get("algo_backends", []),
-            "fast_path": back.get("fast_path", False),
-        }
-
-        performance_dict = {
-            "stage_ms": perf.get("stage_ms", {}),
-            "total_ms": perf.get("total_ms", 0.0),
-        }
-
-        env = get_environment_fingerprint()
-
-        exp = cls(
-            created_utc=provenance.get(
-                "timestamp_utc",
-                datetime.now(timezone.utc).isoformat(),
-            ),
-            py3plex_version=py3ver,
-            engine=engine,
-            query=query_dict,
-            randomness=randomness_dict,
-            backend=backend_dict,
-            network_fingerprint=network_fingerprint,
-            environment=env,
-            performance=performance_dict,
-            artifacts=artifacts or {},
-            notes=notes,
-            tags=tags or [],
-        )
-        exp.compute_id()
-        return exp
+        pass

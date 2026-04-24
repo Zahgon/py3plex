@@ -67,17 +67,7 @@ def _quick_preset(strength: str, targets: Optional[any] = None) -> InterventionS
     
     Fast and conservative, good for initial exploration.
     """
-    proportions = {
-        "light": 0.02,    # 2% of edges
-        "medium": 0.05,   # 5% of edges
-        "heavy": 0.10,    # 10% of edges
-    }
-    
-    return RemoveEdgesSpec(
-        proportion=proportions[strength],
-        on=targets,
-        mode="random"
-    )
+    pass
 
 
 def _degree_safe_preset(strength: str, targets: Optional[any] = None) -> InterventionSpec:
@@ -86,32 +76,7 @@ def _degree_safe_preset(strength: str, targets: Optional[any] = None) -> Interve
     This is the DEFAULT preset. It preserves node degrees while
     testing sensitivity to edge rewiring. Good for most analyses.
     """
-    # For degree-preserving, we use number of swaps
-    # Rough heuristic: light = 10% of edges, medium = 25%, heavy = 50%
-    # The actual number will depend on network size
-    
-    # Note: We'll need to know the network size to compute n_swaps
-    # For now, we return a factory that will be resolved later
-    # This is a simplification - in practice, the engine should handle this
-    
-    swaps_multiplier = {
-        "light": 0.10,
-        "medium": 0.25,
-        "heavy": 0.50,
-    }
-    
-    # For now, use a heuristic default based on typical network sizes
-    # The engine should adjust this based on actual network size
-    n_swaps_default = {
-        "light": 50,
-        "medium": 200,
-        "heavy": 500,
-    }
-    
-    return RewireDegreePreservingSpec(
-        n_swaps=n_swaps_default[strength],
-        on=targets
-    )
+    pass
 
 
 def _layer_safe_preset(strength: str, targets: Optional[any] = None) -> InterventionSpec:
@@ -120,13 +85,7 @@ def _layer_safe_preset(strength: str, targets: Optional[any] = None) -> Interven
     Shuffles edges within each layer separately, preserving
     layer-specific statistics.
     """
-    # For layer-safe, we'll do weight shuffling per layer
-    # This is a simplification - could also do layer-specific rewiring
-    
-    return ShuffleWeightsSpec(
-        on=targets,
-        preserve_layer=True
-    )
+    pass
 
 
 def _weight_only_preset(strength: str, targets: Optional[any] = None) -> InterventionSpec:
@@ -134,10 +93,7 @@ def _weight_only_preset(strength: str, targets: Optional[any] = None) -> Interve
     
     Tests sensitivity to edge weights while keeping topology fixed.
     """
-    return ShuffleWeightsSpec(
-        on=targets,
-        preserve_layer=True  # Shuffle within layers
-    )
+    pass
 
 
 def _targeted_preset(strength: str, targets: Optional[any] = None) -> InterventionSpec:
@@ -146,24 +102,7 @@ def _targeted_preset(strength: str, targets: Optional[any] = None) -> Interventi
     Removes edges with highest weights (or random if targets specified).
     Requires targets to be specified.
     """
-    if targets is None:
-        # Default to removing high-weight edges
-        mode = "targeted"
-    else:
-        # If targets specified, remove random edges from targets
-        mode = "random"
-    
-    proportions = {
-        "light": 0.05,
-        "medium": 0.15,
-        "heavy": 0.30,
-    }
-    
-    return RemoveEdgesSpec(
-        proportion=proportions[strength],
-        on=targets,
-        mode=mode
-    )
+    pass
 
 
 # Registry mapping preset names to factory functions

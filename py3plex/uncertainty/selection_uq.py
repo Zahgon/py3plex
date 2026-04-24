@@ -370,12 +370,7 @@ class SelectionUQ:
         list of (item, present_prob)
             Sorted by present_prob descending
         """
-        sorted_items = sorted(
-            self.present_prob.items(),
-            key=lambda x: x[1],
-            reverse=True
-        )
-        return sorted_items[:n]
+        pass
     
     def get_uncertain(self, threshold: float = 0.2) -> List[Tuple[Any, float]]:
         """Get items with uncertain inclusion (low present_prob).
@@ -390,9 +385,4 @@ class SelectionUQ:
         list of (item, present_prob)
             Sorted by present_prob ascending
         """
-        uncertain = [
-            (item, prob) for item, prob in self.present_prob.items()
-            if prob < threshold
-        ]
-        uncertain.sort(key=lambda x: x[1])
-        return uncertain
+        pass

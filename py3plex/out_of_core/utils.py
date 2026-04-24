@@ -37,14 +37,7 @@ def chunk_iter(iterable: Iterable, size: int) -> Iterator[List]:
     Yields:
         Lists of up to *size* items.
     """
-    if size <= 0:
-        raise ValueError(f"size must be positive, got {size}")
-    it = iter(iterable)
-    while True:
-        batch = list(itertools.islice(it, size))
-        if not batch:
-            break
-        yield batch
+    pass
 
 
 def coerce_scalar(value: str, hint: type) -> Any:
@@ -57,12 +50,7 @@ def coerce_scalar(value: str, hint: type) -> Any:
     Returns:
         Coerced value or original string on failure.
     """
-    if hint is bool:
-        return value.lower() in ("1", "true", "yes", "on")
-    try:
-        return hint(value)
-    except (ValueError, TypeError):
-        return value
+    pass
 
 
 def sort_key_for_row(row: dict, key_fields: List[str]) -> Tuple:

@@ -68,62 +68,7 @@ def _run_louvain_single(args: Tuple) -> Tuple[np.ndarray, float, List[Any]]:
     tuple
         (partition_array, modularity_score, node_index)
     """
-    (
-        network,
-        gamma,
-        omega,
-        weight,
-        max_iter,
-        seed,
-        node_index,
-        resample_type,
-        resample_params,
-    ) = args
-    
-    # Resample network if requested
-    if resample_type == "perturbation":
-        edge_drop_p = resample_params.get('edge_drop_p', 0.05)
-        network = perturb_network_edges(network, edge_drop_p=edge_drop_p, seed=seed)
-    elif resample_type == "bootstrap":
-        network = bootstrap_network_edges(network, seed=seed)
-    elif resample_type == "seed":
-        # No resampling, just use different seed
-        pass
-    else:
-        raise AlgorithmError(
-            f"Unknown resampling type: {resample_type}",
-            suggestions=["Use 'seed', 'perturbation', or 'bootstrap'"]
-        )
-    
-    # Run Louvain - call louvain_multilayer directly then compute modularity
-    try:
-        partition_dict = louvain_multilayer(
-            network,
-            gamma=gamma,
-            omega=omega,
-            weight=weight,
-            max_iter=max_iter,
-            random_state=seed,
-        )
-        
-        # Calculate modularity
-        modularity = multilayer_modularity(
-            network=network,
-            communities=partition_dict,
-            gamma=gamma,
-            omega=omega,
-            weight=weight,
-        )
-        
-        # Convert to array with canonical node ordering
-        partition_array = partition_dict_to_array(partition_dict, node_index)
-        
-        return (partition_array, modularity, node_index)
-    
-    except Exception as e:
-        # If community detection fails on this sample, return empty partition
-        # with zero modularity (will get low weight)
-        return (np.zeros(len(node_index), dtype=np.int32), 0.0, node_index)
+    pass
 
 
 def multilayer_louvain_distribution(

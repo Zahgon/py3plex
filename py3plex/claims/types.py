@@ -262,12 +262,12 @@ class Claim:
     @property
     def support(self) -> float:
         """Support: P(consequent | antecedent)."""
-        return self.score.support
+        pass
     
     @property
     def coverage(self) -> float:
         """Coverage: P(antecedent)."""
-        return self.score.coverage
+        pass
     
     def counterexample(self, network: Any, **kwargs) -> Optional[Any]:
         """Find counterexample for this claim using counterexample engine.
@@ -282,33 +282,7 @@ class Claim:
         Returns:
             Counterexample object if found, None otherwise
         """
-        from py3plex.counterexamples import find_counterexample
-        from py3plex.counterexamples.types import Budget
-        
-        # Extract params from meta if available
-        params = self.meta.get("params", {})
-        layers = self.meta.get("layers")
-        seed = kwargs.get("seed", self.meta.get("provenance", {}).get("randomness", {}).get("seed", 42))
-        
-        budget = Budget(
-            max_tests=kwargs.get("max_tests", 200),
-            max_witness_size=kwargs.get("max_witness_size", 500),
-        )
-        
-        try:
-            return find_counterexample(
-                network=network,
-                claim_str=self.claim_string,
-                params=params,
-                layers=layers,
-                seed=seed,
-                find_minimal=kwargs.get("find_minimal", True),
-                budget=budget,
-                initial_radius=kwargs.get("initial_radius", 2),
-            )
-        except Exception:
-            # Counterexample not found or engine error
-            return None
+        pass
     
     def to_dict(self) -> Dict[str, Any]:
         """Convert claim to JSON-serializable dictionary.

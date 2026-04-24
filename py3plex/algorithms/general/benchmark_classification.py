@@ -34,21 +34,4 @@ def evaluate_oracle_F1(probs: np.ndarray, Y_real: np.ndarray) -> tuple[float, fl
         >>> Y_real = np.array([[1, 0, 0], [0, 1, 1]])
         >>> micro, macro = evaluate_oracle_F1(probs, Y_real)
     """
-    y_test: List[List[int]] = [[] for _ in range(Y_real.shape[0])]
-    cy = sp.csr_matrix(Y_real).tocoo()
-    for i, b in zip(cy.row, cy.col):
-        y_test[i].append(b)
-    top_k_list = [len(l) for l in y_test]
-    assert Y_real.shape[0] == len(top_k_list)
-    predictions = []
-    for i, k in enumerate(top_k_list):
-        probs_ = probs[i, :]
-        a = np.zeros(probs.shape[1])
-        labels_tmp = probs_.argsort()[-k:]
-        a[labels_tmp] = 1
-        predictions.append(a)
-    predictions = np.asarray(predictions)
-
-    micro = f1_score(Y_real, predictions, average="micro")
-    macro = f1_score(Y_real, predictions, average="macro")
-    return (micro, macro)
+    pass

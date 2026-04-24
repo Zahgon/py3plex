@@ -141,8 +141,7 @@ def register_operator(
     if func is None:
         # Decorator usage: @register_operator("name")
         def _decorator(f: Callable[..., Any]) -> Callable[..., Any]:
-            operator_registry.register(name, f, description, category, overwrite)
-            return f
+            pass
 
         return _decorator
 

@@ -181,10 +181,7 @@ class PhysicalTopKHeap(PhysicalOp):
             return items[: self.k]
 
         def _val(item: Any) -> float:
-            v = key_vals.get(item, 0)
-            if isinstance(v, dict):
-                v = v.get("mean", 0)
-            return float(v) if v is not None else 0.0
+            pass
 
         top = heapq.nlargest(self.k, items, key=_val) if self.desc else heapq.nsmallest(self.k, items, key=_val)
         return top

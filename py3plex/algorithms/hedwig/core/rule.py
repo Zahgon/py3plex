@@ -259,7 +259,7 @@ class Rule:
 
     @property
     def positives(self):
-        return self.distribution[self.target]
+        pass
 
     def precision(self):
         if self.coverage:
@@ -271,10 +271,7 @@ class Rule:
         """
         Rule as string with some statistics.
         """
-        if latex:
-            return self._latex_report()
-        else:
-            return self._plain_report(show_uris=show_uris)
+        pass
 
     def _plain_report(self, show_uris=False, human=lambda label, rule: label):
         """

@@ -1153,7 +1153,7 @@ class MultilayerCentrality:
         Returns:
             dict: {(node, layer): core_number}
         """
-        return self.multiplex_k_core()
+        pass
 
     # ==================== INFORMATION CENTRALITY ====================
 
@@ -2112,75 +2112,7 @@ class MultilayerCentrality:
             zero to the aggregation, which may penalize nodes that don't appear in
             all layers.
         """
-        # Ensure layer matrices are computed to get layer and node info
-        self._get_layer_matrices()
-
-        # Parse input format
-        if not layer_centralities:
-            return {}
-
-        # Check format: nested dict or flat dict with tuples
-        first_key = next(iter(layer_centralities.keys()))
-
-        if isinstance(first_key, tuple):
-            # Format: {(node, layer): centrality}
-            # Convert to nested dict
-            nested_centralities = defaultdict(dict)
-            for (node, layer), value in layer_centralities.items():
-                nested_centralities[layer][node] = value
-            layer_centralities = dict(nested_centralities)
-
-        # Get layers
-        layers = list(layer_centralities.keys())
-        if not layers:
-            return {}
-
-        # Get all nodes
-        all_nodes = set()
-        for layer_dict in layer_centralities.values():
-            all_nodes.update(layer_dict.keys())
-
-        # Set uniform weights if not provided
-        if weights is None:
-            weights = {layer: 1.0 / len(layers) for layer in layers}
-
-        results = {}
-
-        # Helper function to get layers where node exists
-        def get_node_layers(node):
-            if exclude_missing:
-                return [layer for layer in layers
-                       if node in layer_centralities[layer]]
-            else:
-                return layers
-
-        if p == float("inf"):
-            # L-infinity norm: maximum
-            for node in all_nodes:
-                max_val = 0.0
-                for layer in get_node_layers(node):
-                    val = layer_centralities[layer].get(node, 0)
-                    weighted_val = weights.get(layer, 0) * abs(val)
-                    max_val = max(max_val, weighted_val)
-                results[node] = max_val
-        else:
-            # Lp norm
-            for node in all_nodes:
-                node_layers = get_node_layers(node)
-                if not node_layers:
-                    results[node] = 0.0
-                    continue
-
-                lp_sum = 0.0
-                for layer in node_layers:
-                    val = layer_centralities[layer].get(node, 0)
-                    layer_weight = weights.get(layer, 0)
-                    weighted_val = layer_weight * abs(val)
-                    lp_sum += weighted_val**p
-
-                results[node] = lp_sum ** (1.0 / p)
-
-        return results
+        pass
 
     # ==================== AGGREGATION METHODS ====================
 
@@ -2198,34 +2130,7 @@ class MultilayerCentrality:
         Returns:
             dict: {node: aggregated_value}
         """
-        results = defaultdict(list)
-
-        # Group by node
-        for (node, layer), value in node_layer_centralities.items():
-            results[node].append((layer, value))
-
-        aggregated = {}
-
-        for node, layer_values in results.items():
-            values = [value for layer, value in layer_values]
-
-            if method == "sum":
-                aggregated[node] = sum(values)
-            elif method == "mean":
-                aggregated[node] = sum(values) / len(values)
-            elif method == "max":
-                aggregated[node] = max(values)
-            elif method == "weighted_sum":
-                if weights is None:
-                    raise ValueError("Weights must be provided for weighted_sum method")
-                weighted_sum = sum(
-                    weights.get(layer, 1) * value for layer, value in layer_values
-                )
-                aggregated[node] = weighted_sum
-            else:
-                raise ValueError(f"Unknown aggregation method: {method}")
-
-        return aggregated
+        pass
 
 
 def compute_all_centralities(network, include_path_based=False, include_advanced=False,

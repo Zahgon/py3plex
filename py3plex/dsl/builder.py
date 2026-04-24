@@ -399,26 +399,7 @@ class LayerProxy:
         Returns True if the text is a complex expression that needs parsing,
         False if it's a simple layer name.
         """
-        # Check for operators (but not at start for complement)
-        operators = ["|", "&", "+"]
-        for op in operators:
-            if op in text:
-                return True
-
-        # Check for difference operator (must not be part of identifier)
-        # E.g., "layer-name" is valid, but "layer - name" is an expression
-        if " - " in text or text.startswith("- ") or text.endswith(" -"):
-            return True
-
-        # Check for parentheses
-        if "(" in text or ")" in text:
-            return True
-
-        # Check for complement
-        if text.startswith("~"):
-            return True
-
-        return False
+        pass
 
     @staticmethod
     def define(name: str, layer_expr: Union[LayerExprBuilder, "LayerSet"]) -> None:
@@ -435,17 +416,7 @@ class LayerProxy:
             >>> # Later use the group
             >>> result = Q.nodes().from_layers(L["bio"]).execute(net)
         """
-        from .layers import LayerSet
-
-        # Convert LayerExprBuilder to LayerSet if needed
-        if isinstance(layer_expr, LayerExprBuilder):
-            # Build a LayerSet from the LayerExprBuilder
-            # This requires converting the AST format
-            layer_set = _convert_expr_builder_to_layer_set(layer_expr)
-        else:
-            layer_set = layer_expr
-
-        LayerSet.define_group(name, layer_set)
+        pass
 
     @staticmethod
     def list_groups() -> Dict[str, Any]:
@@ -454,16 +425,12 @@ class LayerProxy:
         Returns:
             Dictionary mapping group names to layer expressions
         """
-        from .layers import LayerSet
-
-        return LayerSet.list_groups()
+        pass
 
     @staticmethod
     def clear_groups() -> None:
         """Clear all defined layer groups."""
-        from .layers import LayerSet
-
-        LayerSet.clear_groups()
+        pass
 
 
 def _convert_expr_builder_to_layer_set(builder: LayerExprBuilder) -> "LayerSet":
@@ -475,26 +442,7 @@ def _convert_expr_builder_to_layer_set(builder: LayerExprBuilder) -> "LayerSet":
     Returns:
         Equivalent LayerSet
     """
-    from .layers import LayerSet
-
-    # Start with first term
-    if not builder.terms:
-        raise ValueError("Empty LayerExprBuilder")
-
-    result = LayerSet(builder.terms[0].name)
-
-    # Apply operations
-    for i, op in enumerate(builder.ops):
-        next_term = LayerSet(builder.terms[i + 1].name)
-
-        if op == "+":
-            result = result | next_term
-        elif op == "-":
-            result = result - next_term
-        elif op == "&":
-            result = result & next_term
-
-    return result
+    pass
 
 
 # Global layer proxy
@@ -514,22 +462,22 @@ class Param:
     @staticmethod
     def int(name: str) -> ParamRef:
         """Create an integer parameter reference."""
-        return ParamRef(name=name, type_hint="int")
+        pass
 
     @staticmethod
     def float(name: str) -> ParamRef:
         """Create a float parameter reference."""
-        return ParamRef(name=name, type_hint="float")
+        pass
 
     @staticmethod
     def str(name: str) -> ParamRef:
         """Create a string parameter reference."""
-        return ParamRef(name=name, type_hint="str")
+        pass
 
     @staticmethod
     def ref(name: str) -> ParamRef:
         """Create a parameter reference without type hint."""
-        return ParamRef(name=name)
+        pass
 
 
 class ExplainQuery:
@@ -1102,22 +1050,7 @@ class QueryBuilder:
 
     def explain_plan_json(self) -> Dict[str, Any]:
         """Return machine-readable plan/introspection information."""
-        return {
-            "machine": True,
-            "validation": self.validate(),
-            "query": {
-                "dsl": self.to_dsl(),
-                "target": self._select.target.value
-                if hasattr(self._select.target, "value")
-                else str(self._select.target),
-            },
-            "planner": {
-                "enabled": True,
-                "compute_policy": getattr(self, "_planner_config", {}).get("compute_policy", "explicit"),
-                "enable_cache": getattr(self, "_planner_config", {}).get("enable_cache", True),
-            },
-            "next_action": "Call .explain_plan().execute(network) to attach full planned stages in result.meta['plan'].",
-        }
+        pass
 
     def order_by(self, *keys: str, desc: bool = False) -> "QueryBuilder":
         """Add ORDER BY clause.
@@ -1177,11 +1110,7 @@ class QueryBuilder:
             >>> print(result.meta.get('query_name'))  # "robust_hubs"
             >>> print(result.meta.get('algebra_op'))   # Shows operand names
         """
-        if not hasattr(self._select, '_query_name'):
-            self._select._query_name = query_name
-        else:
-            self._select._query_name = query_name
-        return self
+        pass
 
     def resolve(
         self, 
@@ -1350,7 +1279,7 @@ class QueryBuilder:
 
         See uq() for full documentation.
         """
-        return self.uq(method=method, n_samples=n_samples, ci=ci, seed=seed, **kwargs)
+        pass
 
     def community(
         self,
@@ -1550,26 +1479,7 @@ class QueryBuilder:
             - Results can identify tipping points where conclusions collapse
             - Per-node/per-layer scope provides local influence attribution
         """
-        # Default grid if not provided
-        if grid is None:
-            grid = [0.0, 0.05, 0.1, 0.15, 0.2]
-
-        # Default metrics if not provided
-        if metrics is None:
-            metrics = ["kendall_tau"]
-
-        # Create sensitivity spec
-        self._select.sensitivity_spec = SensitivitySpec(
-            perturb=perturb,
-            grid=grid,
-            n_samples=n_samples,
-            seed=seed,
-            metrics=metrics,
-            scope=scope,
-            kwargs=kwargs,
-        )
-
-        return self
+        pass
 
     def contract(self, contract: "Robustness") -> "QueryBuilder":
         """Attach a robustness contract to the query (certification-grade).
@@ -1632,10 +1542,7 @@ class QueryBuilder:
             Only one contract per query is supported. Calling .contract() multiple
             times will replace the previous contract.
         """
-        from .ast import ContractSpec
-        
-        self._select.contract_spec = ContractSpec(contract=contract)
-        return self
+        pass
 
     def community_auto(
         self,
@@ -1687,20 +1594,7 @@ class QueryBuilder:
             - Filtering: All annotation fields support predicate filters
             - Computation: Can chain .compute() after community_auto()
         """
-        from .ast import AutoCommunityConfig
-        
-        # Create auto community config
-        config = AutoCommunityConfig(
-            enabled=True,
-            kind="nodes_join",
-            seed=seed,
-            fast=fast,
-            params=kwargs,
-        )
-        
-        self._select.auto_community_config = config
-        
-        return self
+        pass
     
     def explain(
         self,
@@ -1958,15 +1852,7 @@ class QueryBuilder:
         Example:
             >>> Q.edges().per_layer_pair().top_k(5, "edge_betweenness_centrality")
         """
-        # Check that we're working with edges
-        if self._select.target == Target.NODES:
-            from .errors import DslExecutionError
-
-            raise DslExecutionError(
-                "per_layer_pair() is defined only for edge queries. "
-                "For node queries use per_layer()."
-            )
-        return self.group_by("src_layer", "dst_layer")
+        pass
 
     def top_k(self, k: int, key: Optional[str] = None) -> "QueryBuilder":
         """Keep the top-k items per group, ordered by the given key.
@@ -2004,24 +1890,17 @@ class QueryBuilder:
 
     def top_k_global(self, k: int, key: str) -> "QueryBuilder":
         """Explicit global top-k helper for machine-facing clarity."""
-        self._select.limit_per_group = None
-        self._select.group_by = []
-        return self.order_by(f"-{key}").limit(int(k))
+        pass
 
     def top_k_per_layer(self, k: int, key: str) -> "QueryBuilder":
         """Explicit per-layer top-k helper for machine-facing clarity."""
-        return self.per_layer().top_k(int(k), key)
+        pass
 
     def top_k_across_layers(
         self, k: int, key: str, *, coverage_mode: str = "at_least", coverage_k: int = 2
     ) -> "QueryBuilder":
         """Explicit across-layer top-k helper with coverage semantics."""
-        return (
-            self.per_layer()
-            .top_k(int(k), key)
-            .end_grouping()
-            .coverage(mode=coverage_mode, k=coverage_k)
-        )
+        pass
 
     def end_grouping(self) -> "QueryBuilder":
         """Marker for the end of grouping configuration.
@@ -2060,10 +1939,7 @@ class QueryBuilder:
         Example:
             >>> Q.edges().per_layer_pair().summarise(count="n", mean_w="mean(weight)").end_grouping()
         """
-        if self._select.summarize_aggs is None:
-            self._select.summarize_aggs = {}
-        self._select.summarize_aggs.update(aggs)
-        return self
+        pass
 
     def coverage(
         self,
@@ -2111,49 +1987,7 @@ class QueryBuilder:
             >>> # Nodes in top-10 in at least 70% of layers (0.7 fraction)
             >>> Q.nodes().per_layer().top_k(10, "degree").coverage(mode="fraction", p=0.7)
         """
-        # Handle threshold as alias for k
-        if threshold is not None and k is None:
-            k = threshold
-        elif threshold is not None and k is not None:
-            raise ValueError("Cannot specify both k and threshold parameters")
-
-        allowed_modes = {"all", "any", "at_least", "exact", "fraction"}
-        if mode not in allowed_modes:
-            raise ValueError(
-                f"Unknown coverage mode: {mode}. "
-                f"Allowed modes: {', '.join(sorted(allowed_modes))}"
-            )
-
-        if mode in {"at_least", "exact"} and k is None:
-            raise ValueError(
-                f"coverage(mode='{mode}') requires k or threshold parameter"
-            )
-
-        if mode == "fraction" and p is None:
-            raise ValueError(f"coverage(mode='fraction') requires p parameter")
-
-        if p is not None and (p < 0 or p > 1):
-            raise ValueError(f"coverage fraction p must be in range [0, 1], got {p}")
-
-        # Validate that grouping is set up
-        if not self._select.group_by:
-            from .errors import GroupingError
-
-            raise GroupingError(
-                "coverage() requires an active grouping (e.g. per_layer(), group_by('layer')). "
-                "No grouping is currently active.\n"
-                "Example:\n"
-                '    Q.nodes().from_layers(L["*"])\n'
-                '        .per_layer().top_k(5, "degree").end_grouping()\n'
-                '        .coverage(mode="all")'
-            )
-
-        self._select.coverage_mode = mode
-        self._select.coverage_k = k
-        self._select.coverage_p = p
-        self._select.coverage_group = group
-        self._select.coverage_id_field = id_field
-        return self
+        pass
 
     def per_community(self) -> "QueryBuilder":
         """Group results by community (sugar for group_by("community")).
@@ -2169,7 +2003,7 @@ class QueryBuilder:
             >>> # Find top nodes per community
             >>> Q.nodes().per_community().top_k(5, "betweenness_centrality")
         """
-        return self.group_by("community")
+        pass
 
     def select(self, *columns: str) -> "QueryBuilder":
         """Keep only specified columns in the result.
@@ -2186,8 +2020,7 @@ class QueryBuilder:
         Example:
             >>> Q.nodes().compute("degree", "betweenness_centrality").select("id", "degree")
         """
-        self._select.select_cols = list(columns)
-        return self
+        pass
 
     def drop(self, *columns: str) -> "QueryBuilder":
         """Remove specified columns from the result.
@@ -2225,10 +2058,7 @@ class QueryBuilder:
             ...     deg="degree", bc="betweenness_centrality"
             ... )
         """
-        if self._select.rename_map is None:
-            self._select.rename_map = {}
-        self._select.rename_map.update(mapping)
-        return self
+        pass
 
     def summarize(self, **aggregations: str) -> "QueryBuilder":
         """Aggregate over the current grouping context.
@@ -2310,8 +2140,7 @@ class QueryBuilder:
             >>> # Unique communities per layer
             >>> Q.nodes().distinct("community", "layer")
         """
-        self._select.distinct_cols = list(columns) if columns else []
-        return self
+        pass
 
     def centrality(self, *metrics: str, **aliases: str) -> "QueryBuilder":
         """Compute centrality metrics (convenience wrapper for compute).
@@ -2372,10 +2201,7 @@ class QueryBuilder:
             >>> # Per-layer ranking
             >>> Q.nodes().compute("degree").per_layer().rank_by("degree", "dense")
         """
-        if self._select.rank_specs is None:
-            self._select.rank_specs = []
-        self._select.rank_specs.append((attr, method))
-        return self
+        pass
 
     def zscore(self, *attrs: str) -> "QueryBuilder":
         """Compute z-scores for specified attributes.
@@ -2399,10 +2225,7 @@ class QueryBuilder:
             >>> # Per-layer z-scores
             >>> Q.nodes().compute("degree").per_layer().zscore("degree")
         """
-        if self._select.zscore_attrs is None:
-            self._select.zscore_attrs = []
-        self._select.zscore_attrs.extend(attrs)
-        return self
+        pass
 
     
 # ═══════════════════════════════════════════════════════════════════════
@@ -2432,7 +2255,7 @@ class QueryBuilder:
             >>> Q.nodes().filter(degree__gt=5)
             >>> Q.nodes().filter(F.degree > 5, layer="social")
         """
-        return self.where(*args, **kwargs)
+        pass
     
     def filter_expr(self, expr: str) -> "QueryBuilder":
         """Filter results using a string expression.
@@ -2456,14 +2279,7 @@ class QueryBuilder:
             the expression on each result row. For better performance,
             use where() with keyword arguments when possible.
         """
-        if self._select.post_filters is None:
-            self._select.post_filters = []
-        
-        self._select.post_filters.append({
-            "type": "expression",
-            "expr": expr,
-        })
-        return self
+        pass
     
     def head(self, n: int = 5) -> "QueryBuilder":
         """Keep only the first n results (dplyr-style).
@@ -2497,14 +2313,7 @@ class QueryBuilder:
         Example:
             >>> Q.nodes().compute("degree").arrange("degree").tail(5)  # 5 lowest degree nodes
         """
-        if self._select.post_filters is None:
-            self._select.post_filters = []
-        
-        self._select.post_filters.append({
-            "type": "tail",
-            "n": n,
-        })
-        return self
+        pass
     
     def take(self, n: int = 5) -> "QueryBuilder":
         """Keep only the first n results (alias for head).
@@ -2520,7 +2329,7 @@ class QueryBuilder:
         Example:
             >>> Q.nodes().take(10)
         """
-        return self.head(n)
+        pass
     
     def sample(self, n: int = 5, seed: Optional[int] = None) -> "QueryBuilder":
         """Randomly sample n results.
@@ -2565,15 +2374,7 @@ class QueryBuilder:
             >>> Q.nodes().slice(5, 15)  # rows 5-14
             >>> Q.nodes().slice(10)     # rows 10 to end
         """
-        if self._select.post_filters is None:
-            self._select.post_filters = []
-        
-        self._select.post_filters.append({
-            "type": "slice",
-            "start": start,
-            "end": end,
-        })
-        return self
+        pass
     
     def first(self) -> "QueryBuilder":
         """Return only the first result.
@@ -2588,7 +2389,7 @@ class QueryBuilder:
             >>> result = Q.nodes().arrange("-degree").first().execute(net)
             >>> df = result.to_pandas()  # Will have at most 1 row
         """
-        return self.limit(1)
+        pass
     
     def last(self) -> "QueryBuilder":
         """Return only the last result.
@@ -2601,13 +2402,7 @@ class QueryBuilder:
         Example:
             >>> result = Q.nodes().arrange("degree").last().execute(net)
         """
-        if self._select.post_filters is None:
-            self._select.post_filters = []
-        
-        self._select.post_filters.append({
-            "type": "last",
-        })
-        return self
+        pass
     
     def collect(self) -> "QueryBuilder":
         """Explicitly collect results (no-op for builder).
@@ -2642,7 +2437,7 @@ class QueryBuilder:
             >>> result = Q.nodes().compute("degree").pluck("degree").execute(net)
             >>> df = result.to_pandas()  # Will have only 'degree' column (plus id/layer)
         """
-        return self.select(field)
+        pass
     
 
     def at(self, t: float) -> "QueryBuilder":
@@ -2713,10 +2508,7 @@ class QueryBuilder:
             >>> # Nodes active before 2024-01-01
             >>> Q.nodes().before(1704067200.0).execute(network)
         """
-        self._select.temporal_context = TemporalContext(
-            kind="during", t0=None, t1=float(t)
-        )
-        return self
+        pass
 
     def after(self, t: float) -> "QueryBuilder":
         """Add temporal constraint for edges/nodes after a specific time.
@@ -2737,10 +2529,7 @@ class QueryBuilder:
             >>> # Nodes active after 2024-01-01
             >>> Q.nodes().after(1704067200.0).execute(network)
         """
-        self._select.temporal_context = TemporalContext(
-            kind="during", t0=float(t), t1=None
-        )
-        return self
+        pass
 
     def window(
         self,
@@ -2785,14 +2574,7 @@ class QueryBuilder:
             Window queries require a TemporalMultiLayerNetwork instance.
             For regular multi_layer_network, an error will be raised.
         """
-        self._select.window_spec = WindowSpec(
-            window_size=window_size,
-            step=step,
-            start=start,
-            end=end,
-            aggregation=aggregation,
-        )
-        return self
+        pass
 
     def to(self, target: str) -> "QueryBuilder":
         """Set export target.
@@ -2803,17 +2585,7 @@ class QueryBuilder:
         Returns:
             Self for chaining
         """
-        target_map = {
-            "pandas": ExportTarget.PANDAS,
-            "networkx": ExportTarget.NETWORKX,
-            "arrow": ExportTarget.ARROW,
-        }
-        if target.lower() not in target_map:
-            raise ValueError(
-                f"Unknown export target: {target}. Options: {list(target_map.keys())}"
-            )
-        self._select.export = target_map[target.lower()]
-        return self
+        pass
 
     def export(
         self,
@@ -2846,22 +2618,7 @@ class QueryBuilder:
             ...      .export("results.csv", fmt="csv", columns=["node", "degree"])
             ... )
         """
-        # Validate format early
-        supported_formats = {"csv", "json", "tsv"}
-        fmt_lower = fmt.lower()
-        if fmt_lower not in supported_formats:
-            raise ValueError(
-                f"Unsupported export format: '{fmt}'. "
-                f"Supported formats: {', '.join(sorted(supported_formats))}"
-            )
-
-        self._select.file_export = ExportSpec(
-            path=path,
-            fmt=fmt_lower,
-            columns=columns,
-            options=options,
-        )
-        return self
+        pass
 
     def export_csv(
         self,
@@ -2883,8 +2640,7 @@ class QueryBuilder:
         Returns:
             Self for chaining
         """
-        options["delimiter"] = delimiter
-        return self.export(path, fmt="csv", columns=columns, **options)
+        pass
 
     def export_json(
         self,
@@ -2906,8 +2662,7 @@ class QueryBuilder:
         Returns:
             Self for chaining
         """
-        options["orient"] = orient
-        return self.export(path, fmt="json", columns=columns, **options)
+        pass
 
     def node_type(self, node_type: str) -> "QueryBuilder":
         """Filter nodes by node_type attribute.
@@ -2924,7 +2679,7 @@ class QueryBuilder:
         Example:
             >>> Q.nodes().node_type("gene").compute("degree")
         """
-        return self.where(node_type=node_type)
+        pass
 
     def has_community(self, predicate) -> "QueryBuilder":
         """Filter nodes based on a community-related predicate.
@@ -2949,17 +2704,7 @@ class QueryBuilder:
             ...     lambda n: network.get_node_attribute(n, "disease_enriched") is True
             ... )
         """
-        # Store the predicate for later execution
-        if self._select.post_filters is None:
-            self._select.post_filters = []
-
-        self._select.post_filters.append(
-            {
-                "type": "community_predicate",
-                "predicate": predicate,
-            }
-        )
-        return self
+        pass
 
     def aggregate(self, **aggregations) -> "QueryBuilder":
         """Aggregate columns with support for lambdas and builtin functions.
@@ -3004,11 +2749,7 @@ class QueryBuilder:
             ...     max_src_degree="max(src_degree)"
             ... )
         """
-        if self._select.aggregate_specs is None:
-            self._select.aggregate_specs = {}
-
-        self._select.aggregate_specs.update(aggregations)
-        return self
+        pass
 
     def mutate(self, **transformations) -> "QueryBuilder":
         """Add or transform columns using expressions or lambda functions.
@@ -3141,10 +2882,7 @@ class QueryBuilder:
             >>> result = Q.nodes().reproducible(True, seed=42).compute("degree").execute(net)
             >>> result.is_replayable  # True
         """
-        if enabled:
-            return self.provenance(mode="replayable", capture=capture, seed=seed)
-        else:
-            return self.provenance(mode="log", capture="fingerprint")
+        pass
 
     def robustness_check(
         self,
@@ -3186,24 +2924,7 @@ class QueryBuilder:
             >>> stable = report.stable_top_k(k=10, threshold=0.8)
             >>> fragile = report.fragile(n=5)
         """
-        from py3plex.counterfactual import get_preset
-        from py3plex.counterfactual.engine import CounterfactualEngine
-
-        # Get intervention spec from preset
-        spec = get_preset(shake, strength=strength, targets=targets)
-
-        # Create and run engine
-        engine = CounterfactualEngine(
-            network=network,
-            query=self,
-            spec=spec,
-            repeats=repeats,
-            seed=seed,
-            streaming=False,
-        )
-
-        result = engine.run()
-        return result.to_report()
+        pass
 
     def try_strengths(
         self, network: Any, repeats: int = 30, seed: Optional[int] = None, **params
@@ -3229,36 +2950,7 @@ class QueryBuilder:
             ...           .try_strengths(net))
             >>> print(summary)
         """
-        import pandas as pd
-
-        strengths = ["light", "medium", "heavy"]
-        results = []
-
-        for strength in strengths:
-            report = self.robustness_check(
-                network=network,
-                strength=strength,
-                shake="degree_safe",
-                repeats=repeats,
-                seed=seed,
-                **params,
-            )
-
-            # Extract key statistics
-            summary_df = report.to_pandas()
-
-            # Compute aggregate statistics
-            metric_cols = [c for c in summary_df.columns if c.endswith("_cv")]
-
-            strength_summary = {"strength": strength}
-            for col in metric_cols:
-                metric_name = col.replace("_cv", "")
-                strength_summary[f"{metric_name}_avg_cv"] = summary_df[col].mean()
-                strength_summary[f"{metric_name}_max_cv"] = summary_df[col].max()
-
-            results.append(strength_summary)
-
-        return pd.DataFrame(results)
+        pass
 
     def counterfactualize(
         self,
@@ -3297,18 +2989,7 @@ class QueryBuilder:
             >>> report = result.to_report()
             >>> report.show()
         """
-        from py3plex.counterfactual.engine import CounterfactualEngine
-
-        engine = CounterfactualEngine(
-            network=network,
-            query=self,
-            spec=spec,
-            repeats=repeats,
-            seed=seed,
-            streaming=False,
-        )
-
-        return engine.run()
+        pass
 
     def join(
         self,
@@ -3427,9 +3108,7 @@ class QueryBuilder:
             >>> optimized = program.optimize(budget="10s")
             >>> result = optimized.execute(network)
         """
-        from py3plex.dsl.program import GraphProgram
-        ast = Query(explain=False, select=self._select)
-        return GraphProgram.from_ast(ast)
+        pass
 
     def embed(
         self,
@@ -3578,152 +3257,7 @@ class QueryBuilder:
             This is purely informational. The query remains unchanged.
             Call .execute() when ready to run the query.
         """
-        # Collect current query state
-        has_layers = (self._select.layer_expr is not None or 
-                      (hasattr(self._select, 'layer_set') and self._select.layer_set is not None))
-        has_filters = self._select.where is not None
-        has_compute = bool(self._select.compute)
-        has_grouping = bool(self._select.group_by)
-        has_uq = self._select.uq_config is not None
-        has_ordering = bool(self._select.order_by)
-        has_limit = self._select.limit is not None
-        has_explain = self._select.explain_spec is not None
-        is_coverage_filtered = (hasattr(self._select, 'coverage_mode') and 
-                               self._select.coverage_mode is not None)
-        
-        print("\n" + "="*60)
-        print("[HINT] Query Builder Hints")
-        print("="*60)
-        
-        # Show current state
-        print("\n[STATE] Current query state:")
-        state_items = []
-        if has_layers:
-            state_items.append(" Layers selected")
-        if has_filters:
-            state_items.append(" Filters applied")
-        if has_compute:
-            metrics = [c.name for c in self._select.compute]
-            state_items.append(f" Computing: {', '.join(metrics)}")
-        if has_grouping:
-            group_keys = ', '.join(self._select.group_by)
-            state_items.append(f" Grouped by: {group_keys}")
-        if has_uq:
-            state_items.append(" Uncertainty enabled")
-        if has_ordering:
-            state_items.append(" Ordering specified")
-        if has_limit:
-            state_items.append(f" Limited to {self._select.limit} results")
-        if has_explain:
-            state_items.append(" Explanations enabled")
-        
-        if state_items:
-            for item in state_items:
-                print(f"  {item}")
-        else:
-            print("  (empty query - start building!)")
-        
-        # Suggest next steps based on state
-        print("\n[TIP] Suggested next steps:\n")
-        
-        suggestions = []
-        
-        # Layer selection suggestions
-        if not has_layers:
-            suggestions.append(
-                "  -> .from_layers(L[\"social\"])  # Filter to specific layers\n"
-                "    Example: L[\"social\"] + L[\"work\"] for multiple layers"
-            )
-        
-        # Filter suggestions
-        if not has_filters and not has_grouping:
-            suggestions.append(
-                "  -> .where(degree__gt=3)  # Filter nodes/edges by attributes\n"
-                "    Example: .where(layer=\"social\", degree__gt=5)"
-            )
-        
-        # Compute suggestions
-        if not has_compute:
-            suggestions.append(
-                "  -> .compute(\"degree\", \"betweenness_centrality\")  # Compute metrics\n"
-                "    Available: degree, betweenness_centrality, pagerank, clustering, ..."
-            )
-        
-        # Grouping suggestions
-        if not has_grouping and has_layers:
-            suggestions.append(
-                "  -> .per_layer()  # Group results by layer for per-layer analysis\n"
-                "    Then use: .top_k(), .aggregate(), .coverage()"
-            )
-        
-        if not has_grouping and self._select.target == Target.EDGES:
-            suggestions.append(
-                "  -> .per_layer_pair()  # Group edges by source-target layer pairs"
-            )
-        
-        # UQ suggestions
-        if has_compute and not has_uq:
-            suggestions.append(
-                "  -> .uq(method=\"bootstrap\", n_samples=100)  # Add uncertainty quantification\n"
-                "    Methods: bootstrap, perturbation, seed, stratified_perturbation"
-            )
-        
-        # Grouping-specific suggestions
-        if has_grouping and not is_coverage_filtered:
-            suggestions.append(
-                "  -> .aggregate(\"mean\", \"std\")  # Aggregate metrics within groups"
-            )
-            suggestions.append(
-                "  -> .coverage(mode=\"all\")  # Filter items present across groups\n"
-                "    Modes: all, any, at_least, exact, fraction"
-            )
-            suggestions.append(
-                "  -> .end_grouping()  # Return to ungrouped context"
-            )
-        
-        # Ordering suggestions
-        if has_compute and not has_ordering:
-            suggestions.append(
-                "  -> .order_by(\"-degree\")  # Sort results (use '-' for descending)\n"
-                "    Example: .order_by(\"-betweenness_centrality\", \"node_id\")"
-            )
-        
-        # Limiting suggestions
-        if has_ordering and not has_limit:
-            suggestions.append(
-                "  -> .limit(10)  # Keep only top N results\n"
-                "    Alias: .head(10) for dplyr-style syntax"
-            )
-        
-        if has_grouping:
-            suggestions.append(
-                "  -> .top_k(10, \"degree\")  # Get top-k items per group"
-            )
-        
-        # Explanation suggestions
-        if has_compute and not has_explain:
-            suggestions.append(
-                "  -> .explain()  # Add explanatory context (community, neighbors, layers)\n"
-                "    Options: neighbors_top=5, include_community=True"
-            )
-        
-        # Always suggest execute
-        suggestions.append(
-            "  -> .execute(network)  # Execute the query and get results"
-        )
-        
-        # Display suggestions
-        for i, suggestion in enumerate(suggestions, 1):
-            print(f"{i}. {suggestion}")
-            if i < len(suggestions):
-                print()
-        
-        print("\n" + "="*60)
-        print("[TIP] Tip: Chain methods together for complex queries!")
-        print("   Example: Q.nodes().where(...).compute(...).order_by(...).limit(...).execute(net)")
-        print("="*60 + "\n")
-        
-        return self
+        pass
 
     def execute(self, network: Any, progress: bool = True, explain_plan: bool = False, planner: Optional[Dict[str, Any]] = None, **params) -> QueryResult:
         """Execute the query.
@@ -3794,10 +3328,7 @@ class QueryBuilder:
             >>> result = Q.nodes().compute("degree").explain_plan().execute(net)
             >>> print(result.meta["plan"]["rewrite_summary"])
         """
-        # Store flag that will be passed to execute
-        if not hasattr(self, "_explain_plan_flag"):
-            self._explain_plan_flag = True
-        return self
+        pass
     
     def planner(self, compute_policy: str = "explicit", enable_cache: bool = True, **kwargs) -> "QueryBuilder":
         """Configure query planner behavior.
@@ -3819,14 +3350,7 @@ class QueryBuilder:
             >>> result = Q.nodes().compute("degree")\\
             ...     .planner(enable_cache=False).execute(net)
         """
-        if not hasattr(self, "_planner_config"):
-            self._planner_config = {}
-        
-        self._planner_config["compute_policy"] = compute_policy
-        self._planner_config["enable_cache"] = enable_cache
-        self._planner_config.update(kwargs)
-        
-        return self
+        pass
 
     def to_ast(self) -> Query:
         """Export as AST Query object.
@@ -3842,9 +3366,7 @@ class QueryBuilder:
         Returns:
             DSL query string
         """
-        from .serializer import ast_to_dsl
-
-        return ast_to_dsl(self.to_ast())
+        pass
 
     # ------------------------------------------------------------------
     # Query Algebra, Canonicalization, Equivalence
@@ -3874,12 +3396,7 @@ class QueryBuilder:
             q_canon = q.canonical()
             assert q_canon.canonical().canonical_ast_hash == q_canon.canonical_ast_hash
         """
-        from .ast import canonicalize_ast_scoped
-
-        canon_ast, _proof = canonicalize_ast_scoped(self.to_ast(), scope=scope)
-        new_builder = QueryBuilder(target=self._select.target)
-        new_builder._select = canon_ast.select
-        return new_builder
+        pass
 
     def equivalent_to(
         self,
@@ -3912,32 +3429,7 @@ class QueryBuilder:
             q2 = Q.nodes().limit(3)
             assert q1.equivalent_to(q2)
         """
-        from .ast import canonicalize_ast_scoped, _serialize_node
-
-        canon_a, proof_a = canonicalize_ast_scoped(self.to_ast(), scope=scope)
-        canon_b, proof_b = canonicalize_ast_scoped(other.to_ast(), scope=scope)
-        eq = canon_a == canon_b
-        if not explain:
-            return eq
-        diff: Optional[str] = None
-        if not eq:
-            # First-mismatch: compare serialized forms character by character
-            sa = _serialize_node(canon_a)
-            sb = _serialize_node(canon_b)
-            for i, (ca, cb) in enumerate(zip(sa, sb)):
-                if ca != cb:
-                    diff = f"char {i}: {sa[max(0,i-20):i+20]!r} vs {sb[max(0,i-20):i+20]!r}"
-                    break
-            if diff is None and len(sa) != len(sb):
-                diff = f"length mismatch: {len(sa)} vs {len(sb)}"
-        return (
-            eq,
-            {
-                "self_proof": proof_a,
-                "other_proof": proof_b,
-                "diff": diff,
-            },
-        )
+        pass
 
     @property
     def canonical_ast_hash(self) -> str:
@@ -3987,7 +3479,7 @@ class QueryBuilder:
                 if operator in valid_ops:
                     # Return a function that adds this as a where clause
                     def predicate_method(value):
-                        return self.where(**{name: value})
+                        pass
                     return predicate_method
         
         # Not a predicate pattern, raise AttributeError as usual
@@ -4010,11 +3502,7 @@ class QueryBuilder:
             >>> stable = Q.nodes().uq().name("stable_nodes")
             >>> combined = hubs & stable
         """
-        # Store name in metadata
-        if not hasattr(self._select, 'metadata'):
-            self._select.metadata = {}
-        self._select.metadata['name'] = query_name
-        return self
+        pass
     
     def resolve(self, 
                 identity: Optional[str] = None,
@@ -4475,9 +3963,7 @@ class CommunityQueryBuilder(QueryBuilder):
         Example:
             >>> Q.communities().from_partition("louvain")
         """
-        self._partition_name = name
-        self._select.partition_name = name
-        return self
+        pass
     
     def nodes(self) -> QueryBuilder:
         """Trigger community detection and return a node query builder.
@@ -4527,14 +4013,7 @@ class CommunityQueryBuilder(QueryBuilder):
             >>> # Get nodes in large communities
             >>> Q.communities().where(size__gt=10).members().compute("degree")
         """
-        # Create a new node query builder
-        node_builder = QueryBuilder(Target.NODES, autocompute=self._select.autocompute)
-
-        # Mark that this is derived from a community query
-        if not hasattr(node_builder._select, "_from_communities"):
-            node_builder._select._from_communities = self._select
-
-        return node_builder
+        pass
 
     def boundary_edges(self) -> QueryBuilder:
         """Return edges that cross community boundaries.
@@ -4548,15 +4027,7 @@ class CommunityQueryBuilder(QueryBuilder):
             >>> # Get inter-community edges for large communities
             >>> Q.communities().where(size__gt=10).boundary_edges()
         """
-        # Create a new edge query builder
-        edge_builder = QueryBuilder(Target.EDGES, autocompute=self._select.autocompute)
-
-        # Mark that this is derived from a community query (boundary edges)
-        if not hasattr(edge_builder._select, "_from_communities"):
-            edge_builder._select._from_communities = self._select
-            edge_builder._select._community_edge_type = "boundary"
-
-        return edge_builder
+        pass
     
     def auto_select(
         self,
@@ -4599,18 +4070,7 @@ class CommunityQueryBuilder(QueryBuilder):
             - Returns AutoCommunityResult instead of regular QueryResult
             - The winning partition is automatically assigned to the network
         """
-        # Mark that auto-selection is requested
-        if not hasattr(self._select, "auto_select_config"):
-            self._select.auto_select_config = {}
-        
-        self._select.auto_select_config = {
-            "enabled": True,
-            "fast": fast,
-            "max_candidates": max_candidates,
-            "seed": seed,
-        }
-        
-        return self
+        pass
     
     def auto(
         self,
@@ -4656,25 +4116,7 @@ class CommunityQueryBuilder(QueryBuilder):
             - UQ: Combine with .uq() to enable uncertainty quantification
             - Filtering: All assignment table columns support predicate filters
         """
-        from .ast import AutoCommunityConfig
-        
-        # Apply deferred mode if set via select() before auto()
-        if hasattr(self, '_deferred_mode'):
-            kwargs['mode'] = self._deferred_mode
-            delattr(self, '_deferred_mode')
-        
-        # Create auto community config
-        config = AutoCommunityConfig(
-            enabled=True,
-            kind="communities",
-            seed=seed,
-            fast=fast,
-            params=kwargs,
-        )
-        
-        self._select.auto_community_config = config
-        
-        return self
+        pass
     
     def execute(self, network: Any, progress: bool = True, **params):
         """Execute community query or auto-selection.
@@ -4799,18 +4241,7 @@ class Q:
             >>> # Auto-detection with community assignment
             >>> Q.communities(mode="pareto", fast=False, uq=True, seed=42).nodes()
         """
-        return CommunityQueryBuilder(
-            autocompute=autocompute,
-            partition_name=partition,
-            mode=mode,
-            fast=fast,
-            uq=uq,
-            uq_n_samples=uq_n_samples,
-            uq_method=uq_method,
-            seed=seed,
-            write_attrs=write_attrs,
-            **kwargs
-        )
+        pass
 
     @staticmethod
     def assert_subset(subset_query, superset_query, network=None, identity: str = "by_replica") -> bool:
@@ -4847,53 +4278,7 @@ class Q:
             >>> unfiltered = Q.nodes()
             >>> assert Q.assert_subset(filtered, unfiltered, network)
         """
-        from .algebra import check_query_compatibility, extract_item_identity, IdentityStrategy
-        from .result import QueryResult
-        
-        # Execute queries if needed
-        if not isinstance(subset_query, QueryResult):
-            if network is None:
-                raise ValueError("network parameter required when queries are not executed")
-            subset_result = subset_query.execute(network)
-        else:
-            subset_result = subset_query
-            
-        if not isinstance(superset_query, QueryResult):
-            if network is None:
-                raise ValueError("network parameter required when queries are not executed")
-            superset_result = superset_query.execute(network)
-        else:
-            superset_result = superset_query
-        
-        # Check compatibility
-        if subset_result.target != superset_result.target:
-            from .algebra import IncompatibleQueryError
-            raise IncompatibleQueryError(
-                f"Cannot compare queries with different targets: "
-                f"{subset_result.target} vs {superset_result.target}"
-            )
-        
-        # Get identity strategy
-        try:
-            strategy = IdentityStrategy(identity)
-        except ValueError:
-            raise ValueError(f"Invalid identity strategy: {identity}. Must be 'by_id' or 'by_replica'")
-        
-        # Extract identities
-        subset_ids = {extract_item_identity(item, strategy) for item in subset_result.items}
-        superset_ids = {extract_item_identity(item, strategy) for item in superset_result.items}
-        
-        # Check subset relationship
-        is_subset = subset_ids.issubset(superset_ids)
-        
-        if not is_subset:
-            missing = subset_ids - superset_ids
-            raise AssertionError(
-                f"Subset assertion failed: {len(missing)} items in subset_query are not in superset_query. "
-                f"First few missing items: {list(missing)[:5]}"
-            )
-        
-        return True
+        pass
 
     @staticmethod
     def assert_nonempty(query, network=None, message: Optional[str] = None) -> bool:
@@ -4928,23 +4313,7 @@ class Q:
             >>> filtered = Q.nodes().where(degree__gt=5, betweenness__gt=0.1)
             >>> assert Q.assert_nonempty(filtered, network)
         """
-        from .result import QueryResult
-        
-        # Execute query if needed
-        if not isinstance(query, QueryResult):
-            if network is None:
-                raise ValueError("network parameter required when query is not executed")
-            result = query.execute(network)
-        else:
-            result = query
-        
-        is_nonempty = len(result.items) > 0
-        
-        if not is_nonempty:
-            error_msg = message or "Query returned empty results"
-            raise AssertionError(f"Non-empty assertion failed: {error_msg}")
-        
-        return True
+        pass
 
     @staticmethod
     def assert_disjoint(query1, query2, network=None, identity: str = "by_replica") -> bool:
@@ -4973,52 +4342,7 @@ class Q:
             >>> Q.assert_disjoint(social, work, network, identity="by_replica")
             True
         """
-        from .algebra import check_query_compatibility, extract_item_identity, IdentityStrategy
-        from .result import QueryResult
-        
-        # Execute queries if needed
-        if not isinstance(query1, QueryResult):
-            if network is None:
-                raise ValueError("network parameter required when queries are not executed")
-            result1 = query1.execute(network)
-        else:
-            result1 = query1
-            
-        if not isinstance(query2, QueryResult):
-            if network is None:
-                raise ValueError("network parameter required when queries are not executed")
-            result2 = query2.execute(network)
-        else:
-            result2 = query2
-        
-        # Check compatibility
-        if result1.target != result2.target:
-            from .algebra import IncompatibleQueryError
-            raise IncompatibleQueryError(
-                f"Cannot compare queries with different targets: "
-                f"{result1.target} vs {result2.target}"
-            )
-        
-        # Get identity strategy
-        try:
-            strategy = IdentityStrategy(identity)
-        except ValueError:
-            raise ValueError(f"Invalid identity strategy: {identity}. Must be 'by_id' or 'by_replica'")
-        
-        # Extract identities
-        ids1 = {extract_item_identity(item, strategy) for item in result1.items}
-        ids2 = {extract_item_identity(item, strategy) for item in result2.items}
-        
-        # Check disjoint
-        overlap = ids1 & ids2
-        
-        if overlap:
-            raise AssertionError(
-                f"Disjoint assertion failed: {len(overlap)} items found in both queries. "
-                f"First few overlapping items: {list(overlap)[:5]}"
-            )
-        
-        return True
+        pass
 
     @staticmethod
     def dynamics(process_name: str, **params) -> "DynamicsBuilder":
@@ -5040,7 +4364,7 @@ class Q:
             ...      .execute(network)
             ... )
         """
-        return DynamicsBuilder(process_name, **params)
+        pass
 
     @staticmethod
     def trajectories(process_ref: str) -> "TrajectoriesBuilder":
@@ -5060,7 +4384,7 @@ class Q:
             ...      .execute(context)
             ... )
         """
-        return TrajectoriesBuilder(process_ref)
+        pass
     
     @staticmethod
     def counterexample() -> "CounterexampleBuilder":
@@ -5078,7 +4402,7 @@ class Q:
             ...      .execute(network)
             ... )
         """
-        return CounterexampleBuilder()
+        pass
     
     @staticmethod
     def learn_claims() -> "ClaimLearnerBuilder":
@@ -5118,9 +4442,7 @@ class Q:
             >>> matches = pq.execute(network)
             >>> df = matches.to_pandas()
         """
-        from .patterns.builder import PatternQueryBuilder
-
-        return PatternQueryBuilder()
+        pass
 
     @staticmethod
     def from_ast(query_ast: "Query") -> QueryBuilder:
@@ -5330,14 +4652,7 @@ class Q:
                 ...     bootstrap_unit="edges"
                 ... )
             """
-            for key, value in kwargs.items():
-                if key not in cls._defaults:
-                    raise ValueError(
-                        f"Unknown uncertainty parameter: {key}. "
-                        f"Valid parameters: {list(cls._defaults.keys())}"
-                    )
-                cls._defaults[key] = value
-            cls._sync_context()
+            pass
 
         @classmethod
         def reset(cls) -> None:
@@ -5464,29 +4779,7 @@ class D:
             >>> model = SIRModel(beta=0.3, gamma=0.1)
             >>> D.simulate(model).steps(200).execute(net)
         """
-        if isinstance(model_or_name, str):
-            # Model name provided
-            return DynamicsBuilder(model_or_name, **params)
-        else:
-            # Model instance provided - extract name and params
-            # For now, assume model has 'name' attribute and params as attributes
-            if hasattr(model_or_name, 'name'):
-                model_name = model_or_name.name
-            else:
-                # Fall back to class name
-                model_name = model_or_name.__class__.__name__.replace('Model', '').upper()
-            
-            # Extract params from model instance
-            model_params = {}
-            if hasattr(model_or_name, '__dict__'):
-                # Get all non-private attributes
-                model_params = {k: v for k, v in model_or_name.__dict__.items() 
-                               if not k.startswith('_')}
-            
-            # Merge with any provided params (provided params override)
-            model_params.update(params)
-            
-            return DynamicsBuilder(model_name, **model_params)
+        pass
 
 
 # ==============================================================================
@@ -5531,7 +4824,7 @@ class UQ:
         Example:
             >>> Q.nodes().uq(UQ.fast(seed=0)).compute("degree").execute(net)
         """
-        return UQConfig(method="perturbation", n_samples=25, ci=0.95, seed=seed)
+        pass
 
     @staticmethod
     def default(seed: Optional[int] = None) -> UQConfig:
@@ -5551,7 +4844,7 @@ class UQ:
         Example:
             >>> Q.nodes().uq(UQ.default()).compute("betweenness_centrality").execute(net)
         """
-        return UQConfig(method="perturbation", n_samples=50, ci=0.95, seed=seed)
+        pass
 
     @staticmethod
     def paper(seed: Optional[int] = None) -> UQConfig:
@@ -5571,7 +4864,7 @@ class UQ:
         Example:
             >>> Q.nodes().uq(UQ.paper(seed=123)).compute("closeness").execute(net)
         """
-        return UQConfig(method="bootstrap", n_samples=300, ci=0.95, seed=seed)
+        pass
 
 
 # ==============================================================================
@@ -5612,8 +4905,7 @@ class CompareBuilder:
         Returns:
             Self for chaining
         """
-        self._stmt.metric_name = metric
-        return self
+        pass
 
     def on_layers(self, layer_expr: LayerExprBuilder) -> "CompareBuilder":
         """Filter by layers using layer algebra.
@@ -5624,8 +4916,7 @@ class CompareBuilder:
         Returns:
             Self for chaining
         """
-        self._stmt.layer_expr = layer_expr._to_ast()
-        return self
+        pass
 
     def measure(self, *measures: str) -> "CompareBuilder":
         """Specify which measures to compute.
@@ -5648,8 +4939,7 @@ class CompareBuilder:
         Returns:
             Self for chaining
         """
-        self._stmt.export_target = target
-        return self
+        pass
 
     def execute(self, networks: Dict[str, Any]) -> "ComparisonResult":
         """Execute the comparison.
@@ -5682,7 +4972,7 @@ class C:
     @staticmethod
     def compare(network_a: str, network_b: str) -> CompareBuilder:
         """Create a comparison builder for two networks."""
-        return CompareBuilder(network_a, network_b)
+        pass
 
 
 class NullModelBuilder:
@@ -5716,8 +5006,7 @@ class NullModelBuilder:
         Returns:
             Self for chaining
         """
-        self._stmt.layer_expr = layer_expr._to_ast()
-        return self
+        pass
 
     def with_params(self, **params) -> "NullModelBuilder":
         """Set model parameters.
@@ -5728,8 +5017,7 @@ class NullModelBuilder:
         Returns:
             Self for chaining
         """
-        self._stmt.params.update(params)
-        return self
+        pass
 
     def samples(self, n: int) -> "NullModelBuilder":
         """Set number of samples to generate.
@@ -5740,8 +5028,7 @@ class NullModelBuilder:
         Returns:
             Self for chaining
         """
-        self._stmt.num_samples = n
-        return self
+        pass
 
     def seed(self, seed: int) -> "NullModelBuilder":
         """Set random seed.
@@ -5764,8 +5051,7 @@ class NullModelBuilder:
         Returns:
             Self for chaining
         """
-        self._stmt.export_target = target
-        return self
+        pass
 
     def execute(self, network: Any) -> "NullModelResult":
         """Execute null model generation.
@@ -5798,27 +5084,27 @@ class N:
     @staticmethod
     def model(model_type: str) -> NullModelBuilder:
         """Create a null model builder."""
-        return NullModelBuilder(model_type)
+        pass
 
     @staticmethod
     def configuration() -> NullModelBuilder:
         """Create a configuration model builder."""
-        return NullModelBuilder("configuration")
+        pass
 
     @staticmethod
     def erdos_renyi() -> NullModelBuilder:
         """Create an Erdős-Rényi model builder."""
-        return NullModelBuilder("erdos_renyi")
+        pass
 
     @staticmethod
     def layer_shuffle() -> NullModelBuilder:
         """Create a layer shuffle model builder."""
-        return NullModelBuilder("layer_shuffle")
+        pass
 
     @staticmethod
     def edge_swap() -> NullModelBuilder:
         """Create an edge swap model builder."""
-        return NullModelBuilder("edge_swap")
+        pass
 
 
 class PathBuilder:
@@ -5854,8 +5140,7 @@ class PathBuilder:
         Returns:
             Self for chaining
         """
-        self._stmt.layer_expr = layer_expr._to_ast()
-        return self
+        pass
 
     def crossing_layers(self, allow: bool = True) -> "PathBuilder":
         """Allow or disallow cross-layer paths.
@@ -5866,8 +5151,7 @@ class PathBuilder:
         Returns:
             Self for chaining
         """
-        self._stmt.cross_layer = allow
-        return self
+        pass
 
     def with_params(self, **params) -> "PathBuilder":
         """Set additional parameters.
@@ -5878,8 +5162,7 @@ class PathBuilder:
         Returns:
             Self for chaining
         """
-        self._stmt.params.update(params)
-        return self
+        pass
 
     def limit(self, n: int) -> "PathBuilder":
         """Limit number of results.
@@ -5902,8 +5185,7 @@ class PathBuilder:
         Returns:
             Self for chaining
         """
-        self._stmt.export_target = target
-        return self
+        pass
 
     def execute(self, network: Any) -> "PathResult":
         """Execute path query.
@@ -5938,7 +5220,7 @@ class P:
     @staticmethod
     def shortest(source: Any, target: Any) -> PathBuilder:
         """Create a shortest path query builder."""
-        return PathBuilder("shortest", source, target)
+        pass
 
     @staticmethod
     def all_paths(source: Any, target: Any) -> PathBuilder:
@@ -5953,7 +5235,7 @@ class P:
     @staticmethod
     def flow(source: Any, target: Any) -> PathBuilder:
         """Create a flow analysis query builder."""
-        return PathBuilder("flow", source, target)
+        pass
 
 
 # ==============================================================================
@@ -5998,8 +5280,7 @@ class DynamicsBuilder:
         Returns:
             Self for chaining
         """
-        self._stmt.layer_expr = layer_expr._to_ast()
-        return self
+        pass
 
     def seed(
         self, query_or_fraction: Union[float, "QueryBuilder"]
@@ -6042,11 +5323,7 @@ class DynamicsBuilder:
             This is optional metadata and doesn't affect execution, but helps
             with documentation and trajectory queries.
         """
-        # Store in params for now (could be separate field in future)
-        if "state_labels" not in self._stmt.params:
-            self._stmt.params["state_labels"] = {}
-        self._stmt.params["state_labels"].update(state_mapping)
-        return self
+        pass
 
     def parameters_per_layer(
         self, layer_params: Dict[str, Dict[str, Any]]
@@ -6065,8 +5342,7 @@ class DynamicsBuilder:
             ...     "travel": {"beta": 0.1}
             ... })
         """
-        self._stmt.layer_params = layer_params
-        return self
+        pass
 
     def run(
         self,
@@ -6125,8 +5401,7 @@ class DynamicsBuilder:
         Returns:
             Self for chaining
         """
-        self._stmt.seed = seed
-        return self
+        pass
 
     def seed_infections(
         self,
@@ -6149,22 +5424,7 @@ class DynamicsBuilder:
             >>> # Infect specific nodes
             >>> builder.seed_infections(nodes=[('Alice', 'social'), ('Bob', 'work')])
         """
-        if fraction is not None and nodes is not None:
-            raise ValueError("Provide either 'fraction' or 'nodes', not both")
-        
-        if fraction is not None:
-            self._stmt.seed_fraction = fraction
-        elif nodes is not None:
-            # Convert nodes list to a query-like structure
-            # For now, store directly in seed_nodes (will handle in executor)
-            if not hasattr(self._stmt, 'seed_nodes'):
-                self._stmt.seed_nodes = nodes
-            else:
-                self._stmt.seed_nodes = nodes
-        else:
-            raise ValueError("Must provide either 'fraction' or 'nodes'")
-        
-        return self
+        pass
 
     def starting_nodes(self, nodes: List[Tuple[Any, str]]) -> "DynamicsBuilder":
         """Set starting nodes for random walk dynamics.
@@ -6178,12 +5438,7 @@ class DynamicsBuilder:
         Example:
             >>> builder.starting_nodes([('Alice', 'social'), ('Bob', 'work')])
         """
-        # For random walk, starting nodes are similar to seed infections
-        if not hasattr(self._stmt, 'seed_nodes'):
-            self._stmt.seed_nodes = nodes
-        else:
-            self._stmt.seed_nodes = nodes
-        return self
+        pass
 
     def steps(self, n: int) -> "DynamicsBuilder":
         """Set number of simulation steps (convenience alias for .run(steps=n)).
@@ -6209,8 +5464,7 @@ class DynamicsBuilder:
         Returns:
             Self for chaining
         """
-        self._stmt.export_target = target
-        return self
+        pass
 
     def uq(
         self, 
@@ -6383,8 +5637,7 @@ class TrajectoriesBuilder:
         Returns:
             Self for chaining
         """
-        self._stmt.export_target = target
-        return self
+        pass
 
     def execute(self, context: Optional[Any] = None) -> Any:
         """Execute trajectory query.
@@ -6456,8 +5709,7 @@ class SemiringPathBuilder:
         Returns:
             Self for chaining
         """
-        self._stmt.source = source
-        return self
+        pass
 
     def to_node(self, target: Union[str, ParamRef]) -> "SemiringPathBuilder":
         """Set target node (optional).
@@ -6468,8 +5720,7 @@ class SemiringPathBuilder:
         Returns:
             Self for chaining
         """
-        self._stmt.target = target
-        return self
+        pass
 
     def semiring(
         self, name_or_spec: Union[str, Dict[str, str]]
@@ -6483,13 +5734,7 @@ class SemiringPathBuilder:
         Returns:
             Self for chaining
         """
-        from .ast import SemiringSpecNode
-
-        if isinstance(name_or_spec, str):
-            self._stmt.semiring_spec = SemiringSpecNode(name=name_or_spec)
-        elif isinstance(name_or_spec, dict):
-            self._stmt.semiring_spec = SemiringSpecNode(per_layer=name_or_spec)
-        return self
+        pass
 
     def lift(
         self,
@@ -6545,10 +5790,7 @@ class SemiringPathBuilder:
         Returns:
             Self for chaining
         """
-        from .ast import CrossingLayersSpec
-
-        self._stmt.crossing_layers = CrossingLayersSpec(mode=mode, penalty=penalty)
-        return self
+        pass
 
     def max_hops(self, n: int) -> "SemiringPathBuilder":
         """Set maximum path length.
@@ -6559,8 +5801,7 @@ class SemiringPathBuilder:
         Returns:
             Self for chaining
         """
-        self._stmt.max_hops = n
-        return self
+        pass
 
     def k_best(self, k: int) -> "SemiringPathBuilder":
         """Find k best paths.
@@ -6571,8 +5812,7 @@ class SemiringPathBuilder:
         Returns:
             Self for chaining
         """
-        self._stmt.k_best = k
-        return self
+        pass
 
     def witness(self, enabled: bool = True) -> "SemiringPathBuilder":
         """Enable/disable witness tracking for path reconstruction.
@@ -6583,8 +5823,7 @@ class SemiringPathBuilder:
         Returns:
             Self for chaining
         """
-        self._stmt.witness = enabled
-        return self
+        pass
 
     def backend(self, name: str) -> "SemiringPathBuilder":
         """Set backend selection.
@@ -6595,8 +5834,7 @@ class SemiringPathBuilder:
         Returns:
             Self for chaining
         """
-        self._stmt.backend = name
-        return self
+        pass
 
     def uq(
         self,
@@ -6690,10 +5928,7 @@ class SemiringClosureBuilder:
         Returns:
             Self for chaining
         """
-        from .ast import SemiringSpecNode
-
-        self._stmt.semiring_spec = SemiringSpecNode(name=name)
-        return self
+        pass
 
     def lift(
         self,
@@ -6756,8 +5991,7 @@ class SemiringClosureBuilder:
         Returns:
             Self for chaining
         """
-        self._stmt.backend = name
-        return self
+        pass
 
     def execute(self, network: Any, **params) -> "QueryResult":
         """Execute closure query.
@@ -6792,7 +6026,7 @@ class S:
     @staticmethod
     def paths() -> SemiringPathBuilder:
         """Create a semiring path query builder."""
-        return SemiringPathBuilder()
+        pass
 
     @staticmethod
     def closure() -> SemiringClosureBuilder:
@@ -6812,10 +6046,7 @@ class LinkPredictionBuilder:
         self._stmt = PredictStmt(task="links", spec=LinkPredictionSpec())
 
     def scope(self, layers: Optional[Any] = None, **kwargs) -> "LinkPredictionBuilder":
-        if layers is not None:
-            self._stmt.spec.layers_expr = layers
-        self._stmt.spec.scope.update(kwargs)
-        return self
+        pass
 
     def split(self, strategy: str = "random_holdout", **kwargs) -> "LinkPredictionBuilder":
         self._stmt.spec.split = SplitSpec(
@@ -6827,33 +6058,27 @@ class LinkPredictionBuilder:
         return self
 
     def random_holdout(self, test_frac: float = 0.2, seed: Optional[int] = None) -> "LinkPredictionBuilder":
-        return self.split("random_holdout", test_frac=test_frac, seed=seed)
+        pass
 
     def temporal_holdout(self, test_frac: float = 0.2) -> "LinkPredictionBuilder":
-        return self.split("temporal_holdout", test_frac=test_frac)
+        pass
 
     def by_layer_holdout(self, test_frac: float = 0.2, seed: Optional[int] = None) -> "LinkPredictionBuilder":
-        return self.split("by_layer_holdout", test_frac=test_frac, seed=seed)
+        pass
 
     def negative_sampling(
         self, strategy: str = "uniform", ratio: float = 1.0, seed: Optional[int] = None, **kwargs
     ) -> "LinkPredictionBuilder":
-        self._stmt.spec.negative_sampling = NegativeSamplingSpec(
-            strategy=strategy, ratio=float(ratio), seed=seed, params=kwargs
-        )
-        return self
+        pass
 
     def model(self, name: str, **kwargs) -> "LinkPredictionBuilder":
-        self._stmt.spec.model = ModelSpec(name=name, params=kwargs)
-        return self
+        pass
 
     def edge_features(self, kind: str = "hadamard", **kwargs) -> "LinkPredictionBuilder":
-        self._stmt.spec.edge_features = EdgeFeatureSpec(kind=kind, params=kwargs)
-        return self
+        pass
 
     def classifier(self, name: str = "logreg", **kwargs) -> "LinkPredictionBuilder":
-        self._stmt.spec.classifier = ModelSpec(name=name, params=kwargs)
-        return self
+        pass
 
     def evaluate(self, metrics: List[str]) -> "LinkPredictionBuilder":
         self._stmt.spec.eval = EvalSpec(metrics=list(metrics))
@@ -6901,7 +6126,7 @@ class _PredictNamespace:
 
     @staticmethod
     def links() -> LinkPredictionBuilder:
-        return LinkPredictionBuilder()
+        pass
 
 
 # ============================================================================
@@ -6921,32 +6146,25 @@ class LayerReductionBuilder:
         return self
 
     def target_k(self, k: int) -> "LayerReductionBuilder":
-        self._stmt.spec.target_k = int(k)
-        return self
+        pass
 
     def distance(self, name: str, **kwargs) -> "LayerReductionBuilder":
-        self._stmt.spec.distance = DistanceSpec(name=name, params=kwargs)
-        return self
+        pass
 
     def criterion(self, name: str) -> "LayerReductionBuilder":
-        self._stmt.spec.criterion = name
-        return self
+        pass
 
     def min_similarity(self, x: float) -> "LayerReductionBuilder":
-        self._stmt.spec.min_similarity = float(x)
-        return self
+        pass
 
     def preserve_interlayer(self, keep: bool = True) -> "LayerReductionBuilder":
-        self._stmt.spec.preserve_interlayer = bool(keep)
-        return self
+        pass
 
     def aggregate(self, mode: str) -> "LayerReductionBuilder":
-        self._stmt.spec.aggregate = mode
-        return self
+        pass
 
     def report(self, level: str = "full") -> "LayerReductionBuilder":
-        self._stmt.spec.report_level = level
-        return self
+        pass
 
     def seed(self, seed: int) -> "LayerReductionBuilder":
         self._stmt.spec.seed = int(seed)
@@ -6966,7 +6184,7 @@ class _ReduceNamespace:
 
     @staticmethod
     def layers(method: Optional[str] = None) -> LayerReductionBuilder:
-        return LayerReductionBuilder(method=method)
+        pass
 
 
 # Attach first-class task namespaces after class definitions.
@@ -7011,8 +6229,7 @@ class CounterexampleBuilder:
         Returns:
             Self for chaining
         """
-        self._claim_str = claim_str
-        return self
+        pass
     
     def params(self, **kwargs) -> "CounterexampleBuilder":
         """Set parameter bindings for the claim.
@@ -7023,8 +6240,7 @@ class CounterexampleBuilder:
         Returns:
             Self for chaining
         """
-        self._params.update(kwargs)
-        return self
+        pass
     
     def layers(self, layer_expr: Any) -> "CounterexampleBuilder":
         """Set layers to consider.
@@ -7035,16 +6251,7 @@ class CounterexampleBuilder:
         Returns:
             Self for chaining
         """
-        # Extract layer names from layer expression
-        if hasattr(layer_expr, 'to_ast'):
-            # LayerExprBuilder
-            ast = layer_expr.to_ast()
-            self._layers = self._extract_layer_names(ast)
-        elif isinstance(layer_expr, list):
-            self._layers = layer_expr
-        else:
-            self._layers = [str(layer_expr)]
-        return self
+        pass
     
     def seed(self, seed: int) -> "CounterexampleBuilder":
         """Set random seed for determinism.
@@ -7067,8 +6274,7 @@ class CounterexampleBuilder:
         Returns:
             Self for chaining
         """
-        self._find_minimal = minimal
-        return self
+        pass
     
     def budget(self, max_tests: int = 200, max_witness_size: int = 500) -> "CounterexampleBuilder":
         """Set resource budgets.
@@ -7080,9 +6286,7 @@ class CounterexampleBuilder:
         Returns:
             Self for chaining
         """
-        self._budget_max_tests = max_tests
-        self._budget_max_witness_size = max_witness_size
-        return self
+        pass
     
     def initial_radius(self, radius: int) -> "CounterexampleBuilder":
         """Set initial ego subgraph radius.
@@ -7093,8 +6297,7 @@ class CounterexampleBuilder:
         Returns:
             Self for chaining
         """
-        self._initial_radius = radius
-        return self
+        pass
     
     def execute(self, network: Any) -> Optional[Any]:
         """Execute counterexample search.
@@ -7182,8 +6385,7 @@ class ClaimLearnerBuilder:
         Returns:
             Self for chaining
         """
-        self._metrics = metrics
-        return self
+        pass
     
     def layers(self, layer_expr: Any) -> "ClaimLearnerBuilder":
         """Set layers to consider.
@@ -7194,16 +6396,7 @@ class ClaimLearnerBuilder:
         Returns:
             Self for chaining
         """
-        # Extract layer names from layer expression
-        if hasattr(layer_expr, '_to_ast'):
-            # LayerExprBuilder
-            ast = layer_expr._to_ast()
-            self._layers = self._extract_layer_names(ast)
-        elif isinstance(layer_expr, list):
-            self._layers = layer_expr
-        else:
-            self._layers = [str(layer_expr)]
-        return self
+        pass
     
     def min_support(self, support: float) -> "ClaimLearnerBuilder":
         """Set minimum support threshold.
@@ -7214,8 +6407,7 @@ class ClaimLearnerBuilder:
         Returns:
             Self for chaining
         """
-        self._min_support = support
-        return self
+        pass
     
     def min_coverage(self, coverage: float) -> "ClaimLearnerBuilder":
         """Set minimum coverage threshold.
@@ -7226,8 +6418,7 @@ class ClaimLearnerBuilder:
         Returns:
             Self for chaining
         """
-        self._min_coverage = coverage
-        return self
+        pass
     
     def max_antecedents(self, n: int) -> "ClaimLearnerBuilder":
         """Set maximum antecedent terms.
@@ -7240,8 +6431,7 @@ class ClaimLearnerBuilder:
         Returns:
             Self for chaining
         """
-        self._max_antecedents = n
-        return self
+        pass
     
     def max_claims(self, n: int) -> "ClaimLearnerBuilder":
         """Set maximum claims to return.
@@ -7252,8 +6442,7 @@ class ClaimLearnerBuilder:
         Returns:
             Self for chaining
         """
-        self._max_claims = n
-        return self
+        pass
     
     def seed(self, seed: int) -> "ClaimLearnerBuilder":
         """Set random seed for determinism.
@@ -7276,8 +6465,7 @@ class ClaimLearnerBuilder:
         Returns:
             Self for chaining
         """
-        self._cheap_metrics = metrics
-        return self
+        pass
     
     def target_metrics(self, metrics: List[str]) -> "ClaimLearnerBuilder":
         """Set which metrics to use for consequents.
@@ -7288,8 +6476,7 @@ class ClaimLearnerBuilder:
         Returns:
             Self for chaining
         """
-        self._target_metrics = metrics
-        return self
+        pass
     
     def autocompute(self, enabled: bool = True) -> "ClaimLearnerBuilder":
         """Set whether to autocompute missing metrics.
@@ -7303,8 +6490,7 @@ class ClaimLearnerBuilder:
         Returns:
             Self for chaining
         """
-        # Placeholder for future functionality
-        return self
+        pass
     
     def execute(self, network: Any) -> List[Any]:
         """Execute claim learning.

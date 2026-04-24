@@ -152,12 +152,12 @@ def load_graph(ontology_list, data, def_format="n3", cache=True):
         if def_format == "csv":
 
             def filter_fn(p):
-                return p.endswith(".csv") or p.endswith(".tsv")
+                pass
 
         else:
 
             def filter_fn(p):
-                return p.endswith(def_format)
+                pass
 
         return filter(filter_fn, paths)
 

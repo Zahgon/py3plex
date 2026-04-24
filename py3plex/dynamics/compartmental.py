@@ -136,9 +136,7 @@ class SISContinuousTime(ContinuousTimeProcess):
         Returns:
             Prevalence in [0, 1]
         """
-        total = len(state)
-        infected = sum(1 for v in state.values() if v == 'I')
-        return infected / total if total > 0 else 0.0
+        pass
 
 
 class CompartmentalDynamics(DynamicsProcess):
@@ -277,11 +275,7 @@ class CompartmentalDynamics(DynamicsProcess):
         Returns:
             Dictionary mapping compartment -> count
         """
-        counts = {comp: 0 for comp in self.compartments}
-        for compartment in state.values():
-            if compartment in counts:
-                counts[compartment] += 1
-        return counts
+        pass
 
 
 class SIRDynamics(CompartmentalDynamics):
@@ -314,20 +308,13 @@ class SIRDynamics(CompartmentalDynamics):
         
         # Define SIR transition rules
         def transition_S(node, state, neighbor_counts, rng, params):
-            k = neighbor_counts['I']
-            if k > 0:
-                p_infect = 1.0 - (1.0 - params['beta']) ** k
-                if rng.random() < p_infect:
-                    return 'I'
-            return 'S'
+            pass
         
         def transition_I(node, state, neighbor_counts, rng, params):
-            if rng.random() < params['gamma']:
-                return 'R'
-            return 'I'
+            pass
         
         def transition_R(node, state, neighbor_counts, rng, params):
-            return 'R'  # Absorbing state
+            pass
         
         kwargs['compartments'] = ['S', 'I', 'R']
         kwargs['transition_rules'] = {
@@ -377,25 +364,16 @@ class SEIRDynamics(CompartmentalDynamics):
         
         # Define SEIR transition rules
         def transition_S(node, state, neighbor_counts, rng, params):
-            k = neighbor_counts['I']
-            if k > 0:
-                p_infect = 1.0 - (1.0 - params['beta']) ** k
-                if rng.random() < p_infect:
-                    return 'E'
-            return 'S'
+            pass
         
         def transition_E(node, state, neighbor_counts, rng, params):
-            if rng.random() < params['sigma']:
-                return 'I'
-            return 'E'
+            pass
         
         def transition_I(node, state, neighbor_counts, rng, params):
-            if rng.random() < params['gamma']:
-                return 'R'
-            return 'I'
+            pass
         
         def transition_R(node, state, neighbor_counts, rng, params):
-            return 'R'  # Absorbing state
+            pass
         
         kwargs['compartments'] = ['S', 'E', 'I', 'R']
         kwargs['transition_rules'] = {

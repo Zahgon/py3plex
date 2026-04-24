@@ -300,7 +300,7 @@ class Fit:
         p : float
             Significance of R
         """
-        return self.distribution_compare(dist1, dist2, nested=nested, **kwargs)
+        pass
 
     def distribution_compare(self, dist1, dist2, nested=None, **kwargs):
         """
@@ -401,15 +401,7 @@ class Fit:
         probabilities : array
             The portion of the data that is greater than or equal to X.
         """
-        if original_data:
-            data = self.data_original
-            xmin = None
-            xmax = None
-        else:
-            data = self.data
-            xmin = self.xmin
-            xmax = self.xmax
-        return cdf(data, xmin=xmin, xmax=xmax, survival=survival, **kwargs)
+        pass
 
     def pdf(self, original_data=False, **kwargs):
         """
@@ -727,7 +719,7 @@ class Distribution:
         probabilities : array
             The portion of the data that is less than or equal to X.
         """
-        return self.cdf(data=data, survival=survival)
+        pass
 
     def cdf(self, data=None, survival=False):
         """
@@ -796,7 +788,7 @@ class Distribution:
 
     @property
     def _cdf_xmin(self):
-        return self._cdf_base_function(self.xmin)
+        pass
 
     def pdf(self, data=None):
         """
@@ -872,15 +864,11 @@ class Distribution:
 
     @property
     def _pdf_continuous_normalizer(self):
-        C = 1 - self._cdf_xmin
-        if self.xmax:
-            C -= 1 - self._cdf_base_function(self.xmax + 1)
-        C = 1.0 / C
-        return C
+        pass
 
     @property
     def _pdf_discrete_normalizer(self):
-        return False
+        pass
 
     def parameter_range(self, r, initial_parameters=None):
         """
@@ -1074,44 +1062,11 @@ class Distribution:
         r : array
             Random numbers drawn from the distribution
         """
-        from numpy import array
-        from numpy.random import rand
-        r = rand(n)
-        if not self.discrete:
-            x = self._generate_random_continuous(r)
-        else:
-            if (estimate_discrete and
-                    not hasattr(self, '_generate_random_discrete_estimate')):
-                raise AttributeError(
-                    "This distribution does not have an "
-                    "estimation of the discrete form for generating simulated "
-                    "data. Try the exact form with estimate_discrete=False.")
-            if estimate_discrete is None:
-                if not hasattr(self, '_generate_random_discrete_estimate'):
-                    estimate_discrete = False
-                elif hasattr(self, 'estimate_discrete'):
-                    estimate_discrete = self.estimate_discrete
-                elif hasattr('parent_Fit'):
-                    estimate_discrete = self.parent_Fit.estimate_discrete
-                else:
-                    estimate_discrete = False
-            if estimate_discrete:
-                x = self._generate_random_discrete_estimate(r)
-            else:
-                x = array([self._double_search_discrete(R) for R in r],
-                          dtype='float')
-        return x
+        pass
 
     def _double_search_discrete(self, r):
         # Find a range from x1 to x2 that our random probability fits between
-        x2 = int(self.xmin)
-        while self.ccdf(data=[x2]) >= (1 - r):
-            x1 = x2
-            x2 = 2 * x1
-        # Use binary search within that range to find the exact answer, up to
-        # the limit of being between two integers.
-        x = bisect_map(x1, x2, self.ccdf, 1 - r)
-        return x
+        pass
 
 
 class Power_Law(Distribution):
@@ -1126,14 +1081,13 @@ class Power_Law(Distribution):
 
     @property
     def name(self):
-        return "power_law"
+        pass
 
     @property
     def sigma(self):
         # Only is calculable after self.fit is started, when the number of data points is
         # established
-        from numpy import sqrt
-        return (self.alpha - 1) / sqrt(self.n)
+        pass
 
     def _in_standard_parameter_range(self):
         return self.alpha > 1
@@ -1182,23 +1136,17 @@ class Power_Law(Distribution):
 
     @property
     def _pdf_continuous_normalizer(self):
-        return (self.alpha - 1) * self.xmin**(self.alpha - 1)
+        pass
 
     @property
     def _pdf_discrete_normalizer(self):
-        C = 1.0 - self._cdf_xmin
-        if self.xmax:
-            C -= 1 - self._cdf_base_function(self.xmax + 1)
-        C = 1.0 / C
-        return C
+        pass
 
     def _generate_random_continuous(self, r):
-        return self.xmin * (1 - r)**(-1 / (self.alpha - 1))
+        pass
 
     def _generate_random_discrete_estimate(self, r):
-        x = (self.xmin - 0.5) * (1 - r)**(-1 / (self.alpha - 1)) + 0.5
-        from numpy import around
-        return around(x)
+        pass
 
 
 class Exponential(Distribution):
@@ -1209,7 +1157,7 @@ class Exponential(Distribution):
 
     @property
     def name(self):
-        return "exponential"
+        pass
 
     def _initial_parameters(self, data):
         from numpy import mean
@@ -1229,18 +1177,11 @@ class Exponential(Distribution):
 
     @property
     def _pdf_continuous_normalizer(self):
-        from numpy import exp
-        return self.Lambda * exp(self.Lambda * self.xmin)
+        pass
 
     @property
     def _pdf_discrete_normalizer(self):
-        from numpy import exp
-        C = (1 - exp(-self.Lambda)) * exp(self.Lambda * self.xmin)
-        if self.xmax:
-            Cxmax = (1 - exp(-self.Lambda)) * exp(self.Lambda * self.xmax)
-            C = 1.0 / C - 1.0 / Cxmax
-            C = 1.0 / C
-        return C
+        pass
 
     def pdf(self, data=None):
         if data is None and hasattr(self, 'parent_Fit'):
@@ -1275,8 +1216,7 @@ class Exponential(Distribution):
         return loglikelihoods
 
     def _generate_random_continuous(self, r):
-        from numpy import log
-        return self.xmin - (1 / self.Lambda) * log(1 - r)
+        pass
 
 
 class Stretched_Exponential(Distribution):
@@ -1290,7 +1230,7 @@ class Stretched_Exponential(Distribution):
 
     @property
     def name(self):
-        return "stretched_exponential"
+        pass
 
     def _initial_parameters(self, data):
         from numpy import mean
@@ -1311,13 +1251,11 @@ class Stretched_Exponential(Distribution):
 
     @property
     def _pdf_continuous_normalizer(self):
-        from numpy import exp
-        C = self.beta * self.Lambda * exp((self.Lambda * self.xmin)**self.beta)
-        return C
+        pass
 
     @property
     def _pdf_discrete_normalizer(self):
-        return False
+        pass
 
     def pdf(self, data=None):
         if data is None and hasattr(self, 'parent_Fit'):
@@ -1357,11 +1295,7 @@ class Stretched_Exponential(Distribution):
         return loglikelihoods
 
     def _generate_random_continuous(self, r):
-        from numpy import log
-        #        return ( (self.xmin**self.beta) -
-        #            (1/self.Lambda) * log(1-r) )**(1/self.beta)
-        return (1 / self.Lambda) * (
-            (self.Lambda * self.xmin)**self.beta - log(1 - r))**(1 / self.beta)
+        pass
 
 
 class Truncated_Power_Law(Distribution):
@@ -1375,7 +1309,7 @@ class Truncated_Power_Law(Distribution):
 
     @property
     def name(self):
-        return "truncated_power_law"
+        pass
 
     def _initial_parameters(self, data):
         from numpy import log, mean, sum
@@ -1402,27 +1336,11 @@ class Truncated_Power_Law(Distribution):
 
     @property
     def _pdf_continuous_normalizer(self):
-        from mpmath import gammainc
-        C = (self.Lambda**(1 - self.alpha) /
-             float(gammainc(1 - self.alpha, self.Lambda * self.xmin)))
-        return C
+        pass
 
     @property
     def _pdf_discrete_normalizer(self):
-        from mpmath import (
-            exp,  # faster /here/ than numpy.exp
-            lerchphi,
-        )
-        C = (float(
-            exp(self.xmin * self.Lambda) /
-            lerchphi(exp(-self.Lambda), self.alpha, self.xmin)))
-        if self.xmax:
-            Cxmax = (float(
-                exp(self.xmax * self.Lambda) /
-                lerchphi(exp(-self.Lambda), self.alpha, self.xmax)))
-            C = 1.0 / C - 1.0 / Cxmax
-            C = 1.0 / C
-        return C
+        pass
 
     def pdf(self, data=None):
         if data is None and hasattr(self, 'parent_Fit'):
@@ -1431,18 +1349,7 @@ class Truncated_Power_Law(Distribution):
         return likelihoods
 
     def _generate_random_continuous(self, r):
-        def helper(r):
-            from numpy import log
-            from numpy.random import rand
-            while 1:
-                x = self.xmin - (1 / self.Lambda) * log(1 - r)
-                p = (x / self.xmin)**-self.alpha
-                if rand() < p:
-                    return x
-                r = rand()
-
-        from numpy import array
-        return array(list(map(helper, r)))
+        pass
 
 
 class Lognormal(Distribution):
@@ -1457,7 +1364,7 @@ class Lognormal(Distribution):
 
     @property
     def name(self):
-        return "lognormal"
+        pass
 
     def pdf(self, data=None):
         """
@@ -1636,32 +1543,14 @@ class Lognormal(Distribution):
 
     @property
     def _pdf_continuous_normalizer(self):
-        from mpmath import erfc
-        from numpy import log, sqrt
-
-        #        from scipy.special import erfc
-        from scipy.constants import pi
-        C = (erfc((log(self.xmin) - self.mu) / (sqrt(2) * self.sigma)) /
-             sqrt(2 / (pi * self.sigma**2)))
-        return float(C)
+        pass
 
     @property
     def _pdf_discrete_normalizer(self):
-        return False
+        pass
 
     def _generate_random_continuous(self, r):
-        from mpmath import erf, erfinv
-        from numpy import exp, frompyfunc, log, sqrt
-        # This is a long, complicated function broken into parts.
-        # We use mpmath to maintain numerical accuracy as we run through
-        # erf and erfinv, until we get to more sane numbers. Thanks to
-        # Wolfram Alpha for producing the appropriate inverse of the CCDF
-        # for me, which is what we need to calculate these things.
-        erfinv = frompyfunc(erfinv, 1, 1)
-        Q = erf((log(self.xmin) - self.mu) / (sqrt(2) * self.sigma))
-        Q = Q * r - r + 1.0
-        Q = erfinv(Q).astype('float')
-        return exp(self.mu + sqrt(2) * self.sigma * Q)
+        pass
 
 
 #    def _generate_random_continuous(self, r1, r2=None):
@@ -1680,7 +1569,7 @@ class Lognormal(Distribution):
 class Lognormal_Positive(Lognormal):
     @property
     def name(self):
-        return "lognormal_positive"
+        pass
 
     def _in_standard_parameter_range(self):
         # The standard deviation and mean can't be negative
@@ -1722,10 +1611,7 @@ def nested_loglikelihood_ratio(loglikelihoods1, loglikelihoods2, **kwargs):
         critical value the sign of R is taken to be due to statistical
         fluctuations.
     """
-    return loglikelihood_ratio(loglikelihoods1,
-                               loglikelihoods2,
-                               nested=True,
-                               **kwargs)
+    pass
 
 
 def loglikelihood_ratio(loglikelihoods1,
@@ -1841,7 +1727,7 @@ def ccdf(data, survival=True, **kwargs):
     probabilities : array
         The portion of the data that is less than or equal to X.
     """
-    return cumulative_distribution_function(data, survival=survival, **kwargs)
+    pass
 
 
 def cumulative_distribution_function(data,
@@ -1966,10 +1852,7 @@ def pdf(data, xmin=None, xmax=None, linear_bins=False, **kwargs):
 
 def checkunique(data):
     """Quickly checks if a sorted array is all unique elements."""
-    for i in range(len(data) - 1):
-        if data[i] == data[i + 1]:
-            return False
-    return True
+    pass
 
 
 # def checksort(data):
@@ -2089,19 +1972,7 @@ def bisect_map(mn, mx, function, target):
     bisect_left in the bisect package. If even the first, leftmost value of seq
     does not satisfy this condition, -1 is returned.
     """
-    if function([mn]) < target or function([mx]) > target:
-        return -1
-    while 1:
-        if mx == mn + 1:
-            return mn
-        m = (mn + mx) / 2
-        value = function([m])[0]
-        if value > target:
-            mn = m
-        elif value < target:
-            mx = m
-        else:
-            return m
+    pass
 
 
 ######################
@@ -2601,25 +2472,13 @@ def find_xmin(data,
     if search_method == 'Likelihood':
 
         def alpha_MLE_function(xmin):
-            return distribution_fit(data,
-                                    'power_law',
-                                    xmin=xmin,
-                                    xmax=xmax,
-                                    discrete=discrete,
-                                    search_method='Likelihood',
-                                    estimate_discrete=estimate_discrete)
+            pass
 
         fits = asarray(list(map(alpha_MLE_function, xmins)))
     elif search_method == 'KS':
 
         def alpha_KS_function(xmin):
-            return distribution_fit(data,
-                                    'power_law',
-                                    xmin=xmin,
-                                    xmax=xmax,
-                                    discrete=discrete,
-                                    search_method='KS',
-                                    estimate_discrete=estimate_discrete)[0]
+            pass
 
         fits = asarray(list(map(alpha_KS_function, xmins)))
 
@@ -2628,11 +2487,7 @@ def find_xmin(data,
     loglikelihoods = fits[:, 1]
 
     def ks_function(index):
-        return power_law_ks_distance(data,
-                                     alphas[index],
-                                     xmins[index],
-                                     xmax=xmax,
-                                     discrete=discrete)
+        pass
 
     Ds = asarray(list(map(ks_function, arange(len(xmins)))))
 
@@ -2760,7 +2615,7 @@ def negative_binomial_likelihoods(data, r, p, xmin=0, xmax=False):
     from scipy.misc import comb
 
     def pmf(k):
-        return comb(k + r - 1, k) * (1 - p)**r * p**k
+        pass
 
     likelihoods = asarray(list(map(pmf, data))).flatten()
 

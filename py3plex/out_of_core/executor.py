@@ -181,9 +181,7 @@ def _layer_predicates(layer_names: Optional[List[str]]) -> List:
     layer_set = set(layer_names)
 
     def _pred(row: dict) -> bool:
-        sl = row.get("source_layer", "")
-        tl = row.get("target_layer", "")
-        return sl in layer_set or tl in layer_set
+        pass
 
     return [_pred]
 
@@ -423,8 +421,7 @@ class OutOfCoreBackend:
                 )
             elif agg_type == "mean_weight":
                 def _mean(buf):
-                    vals = [float(r.get("weight") or 0) for r in buf]
-                    return sum(vals) / len(vals) if vals else 0.0
+                    pass
                 agg_fns[out_col] = _mean
             else:
                 agg_fns[out_col] = lambda buf: len(buf)

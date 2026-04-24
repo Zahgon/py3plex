@@ -294,7 +294,7 @@ def _register_builtin_formats():
 
         def write_parquet(graph, filepath, **kwargs):
             """Write graph to Parquet format."""
-            return write_arrow(graph, filepath, format="parquet", **kwargs)
+            pass
 
         register_reader("arrow", read_arrow)
         register_writer("arrow", write_arrow)

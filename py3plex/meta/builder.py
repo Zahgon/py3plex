@@ -86,40 +86,7 @@ class MetaBuilder:
         Raises:
             MetaAnalysisError: If networks is empty
         """
-        if self._on_networks_called:
-            warnings.warn(
-                "MetaBuilder.on_networks() called multiple times. Previous networks overwritten.",
-                UserWarning,
-                stacklevel=2,
-            )
-
-        if isinstance(networks, dict):
-            if not networks:
-                raise MetaAnalysisError(
-                    "Empty networks dictionary provided",
-                    hint="Provide at least one network",
-                )
-            # Sort by key unless preserve_order is True
-            if not self._preserve_order:
-                self._networks = dict(sorted(networks.items()))
-            else:
-                self._networks = dict(networks)
-        elif isinstance(networks, list):
-            if not networks:
-                raise MetaAnalysisError(
-                    "Empty networks list provided",
-                    hint="Provide at least one network",
-                )
-            # Auto-name as net_0, net_1, ...
-            self._networks = {f"net_{i}": net for i, net in enumerate(networks)}
-        else:
-            raise MetaAnalysisError(
-                f"Invalid networks type: {type(networks)}",
-                hint="Provide dict or list of networks",
-            )
-
-        self._on_networks_called = True
-        return self
+        pass
 
     def with_network_meta(
         self, meta: Dict[str, Dict[str, Any]]
@@ -132,8 +99,7 @@ class MetaBuilder:
         Returns:
             Self for chaining
         """
-        self._network_meta = meta
-        return self
+        pass
 
     def run(
         self,
@@ -179,13 +145,7 @@ class MetaBuilder:
         Raises:
             MetaAnalysisError: If model_type is invalid
         """
-        if model_type not in ["fixed", "random"]:
-            raise MetaAnalysisError(
-                f"Invalid model type: {model_type}",
-                hint="Use 'fixed' or 'random'",
-            )
-        self._model_type = model_type
-        return self
+        pass
 
     def subgroup(self, by: str) -> "MetaBuilder":
         """Enable subgroup meta-analysis.
@@ -196,8 +156,7 @@ class MetaBuilder:
         Returns:
             Self for chaining
         """
-        self._subgroup_by = by
-        return self
+        pass
 
     def meta_regress(self, formula: str) -> "MetaBuilder":
         """Enable meta-regression (v1 constrained scope).
@@ -211,14 +170,7 @@ class MetaBuilder:
         Raises:
             NotImplementedError: If formula contains unsupported features
         """
-        # Check for unsupported features
-        if ":" in formula or "*" in formula:
-            raise NotImplementedError(
-                "Interaction terms not supported in meta-regression v1"
-            )
-
-        self._meta_regress_formula = formula
-        return self
+        pass
 
     def allow_unweighted(self, allow: bool = True) -> "MetaBuilder":
         """Allow unweighted pooling if SE not available.
@@ -229,8 +181,7 @@ class MetaBuilder:
         Returns:
             Self for chaining
         """
-        self._allow_unweighted = allow
-        return self
+        pass
 
     def preserve_order(self, preserve: bool = True) -> "MetaBuilder":
         """Preserve input order for networks dict (don't sort by key).
@@ -241,8 +192,7 @@ class MetaBuilder:
         Returns:
             Self for chaining
         """
-        self._preserve_order = preserve
-        return self
+        pass
 
     def seed(self, seed: int) -> "MetaBuilder":
         """Set seed for any stochastic operations (optional).
@@ -769,7 +719,7 @@ class MetaProxy:
         Returns:
             New MetaBuilder instance
         """
-        return MetaBuilder(name=name)
+        pass
 
 
 # Singleton instance for import

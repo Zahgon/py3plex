@@ -151,27 +151,7 @@ class Delta(Uncertainty):
         
         For Delta models, we use simple error propagation rules when both are Delta.
         """
-        if other is None:
-            # Unary operation
-            if op == "neg":
-                return Delta(self.sigma)
-            else:
-                return Delta(self.sigma)
-        
-        if isinstance(other, Delta):
-            # Both deterministic - use standard error propagation
-            if op == "+":
-                # σ_sum = sqrt(σ1² + σ2²)
-                return Delta(np.sqrt(self.sigma**2 + other.sigma**2))
-            elif op == "-":
-                return Delta(np.sqrt(self.sigma**2 + other.sigma**2))
-            elif op in ("*", "/", "**"):
-                # For multiplication/division, we'd need the actual values
-                # to compute relative errors. Fall back to conservative estimate.
-                return Delta(np.sqrt(self.sigma**2 + other.sigma**2))
-        
-        # Fallback: if other is not Delta, fall back to MC
-        return _mc_propagate(self, op, other, seed=seed)
+        pass
     
     def to_json_dict(self) -> dict:
         return {
@@ -237,35 +217,7 @@ class Gaussian(Uncertainty):
     
     def propagate(self, op: str, other: Optional["Uncertainty"], *, seed: Optional[int] = None) -> "Uncertainty":
         """Propagate Gaussian uncertainty analytically where possible."""
-        if other is None:
-            # Unary operation
-            if op == "neg":
-                return Gaussian(-self.mean, self.std_dev)
-            else:
-                return Gaussian(self.mean, self.std_dev)
-        
-        if isinstance(other, Gaussian):
-            # Both Gaussian - use exact error propagation
-            if op == "+":
-                new_mean = self.mean + other.mean
-                new_std = np.sqrt(self.std_dev**2 + other.std_dev**2)
-                return Gaussian(new_mean, new_std)
-            elif op == "-":
-                new_mean = self.mean - other.mean
-                new_std = np.sqrt(self.std_dev**2 + other.std_dev**2)
-                return Gaussian(new_mean, new_std)
-            elif op == "*":
-                # For multiplication, assuming independence and small relative errors
-                # σ_product ≈ |x*y| * sqrt((σ_x/x)² + (σ_y/y)²)
-                # But we don't have x, y here, so we approximate
-                # or fall back to MC
-                return _mc_propagate(self, op, other, seed=seed)
-            elif op in ("/", "**"):
-                # Fall back to MC for complex operations
-                return _mc_propagate(self, op, other, seed=seed)
-        
-        # Fallback to MC
-        return _mc_propagate(self, op, other, seed=seed)
+        pass
     
     def to_json_dict(self) -> dict:
         return {
@@ -333,7 +285,7 @@ class Bootstrap(Uncertainty):
     
     def propagate(self, op: str, other: Optional["Uncertainty"], *, seed: Optional[int] = None) -> "Uncertainty":
         """Propagate via Monte Carlo."""
-        return _mc_propagate(self, op, other, seed=seed)
+        pass
     
     def to_json_dict(self) -> dict:
         """Serialize without full sample array to keep size manageable."""
@@ -394,7 +346,7 @@ class Empirical(Uncertainty):
     
     def propagate(self, op: str, other: Optional["Uncertainty"], *, seed: Optional[int] = None) -> "Uncertainty":
         """Propagate via Monte Carlo."""
-        return _mc_propagate(self, op, other, seed=seed)
+        pass
     
     def to_json_dict(self) -> dict:
         """Serialize without full sample array."""
@@ -454,7 +406,7 @@ class Interval(Uncertainty):
     
     def propagate(self, op: str, other: Optional["Uncertainty"], *, seed: Optional[int] = None) -> "Uncertainty":
         """Propagate via Monte Carlo."""
-        return _mc_propagate(self, op, other, seed=seed)
+        pass
     
     def to_json_dict(self) -> dict:
         return {
@@ -477,45 +429,4 @@ def _mc_propagate(unc1: Uncertainty, op: str, unc2: Optional[Uncertainty], *, se
     Returns:
         Empirical uncertainty from MC samples
     """
-    rng = np.random.default_rng(seed)
-    
-    # Generate samples from first uncertainty
-    samples1 = unc1.sample(n_samples, seed=int(rng.integers(0, 2**31)))
-    
-    if unc2 is None:
-        # Unary operation
-        if op == "neg":
-            result_samples = -samples1
-        else:
-            result_samples = samples1
-    else:
-        # Binary operation
-        samples2 = unc2.sample(n_samples, seed=int(rng.integers(0, 2**31)))
-        
-        if op == "+":
-            result_samples = samples1 + samples2
-        elif op == "-":
-            result_samples = samples1 - samples2
-        elif op == "*":
-            result_samples = samples1 * samples2
-        elif op == "/":
-            # Guard against division by zero
-            with np.errstate(divide='ignore', invalid='ignore'):
-                result_samples = samples1 / samples2
-                result_samples = result_samples[np.isfinite(result_samples)]
-        elif op == "**":
-            # Guard against invalid operations
-            with np.errstate(over='ignore', under='ignore', invalid='ignore'):
-                result_samples = samples1 ** samples2
-                result_samples = result_samples[np.isfinite(result_samples)]
-        else:
-            raise ValueError(f"Unknown operation: {op}")
-    
-    # Filter out NaN/inf
-    result_samples = result_samples[np.isfinite(result_samples)]
-    
-    if len(result_samples) == 0:
-        # All samples were invalid - return Delta(0)
-        return Delta(0.0)
-    
-    return Empirical(result_samples)
+    pass

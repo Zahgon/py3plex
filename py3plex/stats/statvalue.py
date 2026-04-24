@@ -19,32 +19,7 @@ def _scale_uncertainty(uncertainty: Uncertainty, factor: float) -> Uncertainty:
     around the point estimate). If a statistic is multiplied by a constant k,
     the uncertainty offsets should also be multiplied by k.
     """
-    from .uncertainty import Bootstrap, Empirical, Gaussian, Interval
-
-    if factor == 0:
-        return Delta(0.0)
-
-    if isinstance(uncertainty, Delta):
-        return Delta(abs(factor) * uncertainty.sigma)
-
-    if isinstance(uncertainty, Gaussian):
-        return Gaussian(uncertainty.mean * factor, abs(factor) * uncertainty.std_dev)
-
-    if isinstance(uncertainty, Interval):
-        low = uncertainty.low * factor
-        high = uncertainty.high * factor
-        if low <= high:
-            return Interval(low, high)
-        return Interval(high, low)
-
-    if isinstance(uncertainty, Bootstrap):
-        return Bootstrap(np.asarray(uncertainty.samples) * factor)
-
-    if isinstance(uncertainty, Empirical):
-        return Empirical(np.asarray(uncertainty.samples) * factor)
-
-    # Best-effort fallback for custom uncertainty types.
-    return Empirical(np.asarray(uncertainty.sample(4096, seed=0)) * factor)
+    pass
 
 
 @dataclass(frozen=True)
@@ -159,18 +134,7 @@ class StatValue:
         Returns:
             Robustness score in [0, 1]
         """
-        s = self.std()
-        v = abs(float(self.value)) if not isinstance(self.value, np.ndarray) else abs(float(np.mean(self.value)))
-        
-        if v == 0:
-            # Avoid division by zero
-            if s == 0:
-                return 1.0  # Deterministic zero
-            else:
-                return 0.0  # Uncertain zero
-        
-        relative_std = s / v
-        return 1.0 / (1.0 + relative_std)
+        pass
     
     # Serialization
     

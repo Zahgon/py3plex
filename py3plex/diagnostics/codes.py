@@ -301,4 +301,4 @@ def get_error_code(code: str) -> ErrorCode:
     Raises:
         KeyError: If code is not recognized
     """
-    return ERROR_CODES[code]
+    pass

@@ -58,7 +58,7 @@ class MetricRegistry:
     
     def list_metrics(self) -> List[str]:
         """List all registered metric names."""
-        return list(self._metrics.keys())
+        pass
 
 
 # Global metric registry
@@ -75,15 +75,7 @@ def _get_edges_set(G: nx.Graph) -> Set[Tuple[Any, Any]]:
 
 def _get_nodes_by_layer(network: Any, layer: str) -> Set[Any]:
     """Get nodes belonging to a specific layer."""
-    nodes = set()
-    if hasattr(network, 'get_nodes'):
-        try:
-            for node in network.get_nodes():
-                if isinstance(node, tuple) and len(node) >= 2 and node[1] == layer:
-                    nodes.add(node)
-        except Exception:
-            return set()
-    return nodes
+    pass
 
 
 def _get_layers(network: Any) -> Set[str]:

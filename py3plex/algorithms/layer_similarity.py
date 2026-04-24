@@ -97,27 +97,7 @@ def all_pairs_jaccard_similarity(
         >>> for (l1, l2), sim in similarities.items():
         ...     print(f"{l1}-{l2}: {sim:.3f}")
     """
-    if not hasattr(network, 'core_network') or network.core_network is None:
-        raise ValueError("Network has no core_network")
-    
-    G = network.core_network
-    
-    # Extract all layers
-    layers = set()
-    for node in G.nodes():
-        if isinstance(node, tuple) and len(node) >= 2:
-            layers.add(node[1])
-    
-    layers = sorted(layers)
-    
-    # Compute pairwise similarities
-    results = {}
-    for i, l1 in enumerate(layers):
-        for l2 in layers[i+1:]:
-            sim = jaccard_layer_similarity(network, l1, l2, element)
-            results[(l1, l2)] = sim
-    
-    return results
+    pass
 
 
 def spectral_layer_similarity(
@@ -413,20 +393,4 @@ def layer_dissimilarity_index(
         >>> dissim = layer_dissimilarity_index(net)
         >>> print(f"Layer diversity: {dissim:.3f}")
     """
-    sim_matrix, layers = layer_correlation_matrix(network, method)
-    
-    if len(layers) < 2:
-        return 0.0
-    
-    # Extract upper triangle (excluding diagonal)
-    n = len(layers)
-    similarities = []
-    for i in range(n):
-        for j in range(i+1, n):
-            similarities.append(sim_matrix[i, j])
-    
-    # Average dissimilarity
-    avg_similarity = np.mean(similarities)
-    dissimilarity = 1 - avg_similarity
-    
-    return dissimilarity
+    pass

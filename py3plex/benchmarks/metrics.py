@@ -124,38 +124,7 @@ def _compute_modularity(
     Returns:
         Modularity score
     """
-    from py3plex.algorithms.community_detection.multilayer_modularity import (
-        multilayer_modularity,
-    )
-
-    try:
-        # Try multilayer-aware modularity first
-        if hasattr(network, "layers") and layers:
-            return multilayer_modularity(network, partition)
-    except Exception:
-        pass
-
-    # Fallback: convert to NetworkX and compute single-layer modularity
-    try:
-        # Get flattened graph
-        if hasattr(network, "get_layers"):
-            # Aggregate across layers
-            G = nx.Graph()
-            for layer in layers or network.get_layers():
-                layer_g = network.get_layer_graph(layer)
-                G.add_edges_from(layer_g.edges())
-        else:
-            G = network
-
-        # Convert partition to communities list
-        communities = {}
-        for node, comm in partition.items():
-            communities.setdefault(comm, []).append(node)
-
-        return nx.algorithms.community.modularity(G, communities.values())
-    except Exception as e:
-        warnings.warn(f"Modularity computation failed: {e}")
-        return 0.0
+    pass
 
 
 def _compute_conductance(
@@ -174,33 +143,7 @@ def _compute_conductance(
     Returns:
         Average conductance
     """
-    try:
-        # Get flattened graph
-        if hasattr(network, "get_layers"):
-            G = nx.Graph()
-            for layer in layers or network.get_layers():
-                layer_g = network.get_layer_graph(layer)
-                G.add_edges_from(layer_g.edges())
-        else:
-            G = network
-
-        # Group nodes by community
-        communities = {}
-        for node, comm in partition.items():
-            communities.setdefault(comm, set()).add(node)
-
-        # Compute conductance for each community
-        conductances = []
-        for nodes in communities.values():
-            if len(nodes) < 2:
-                continue
-            cond = nx.algorithms.cuts.conductance(G, nodes)
-            conductances.append(cond)
-
-        return np.mean(conductances) if conductances else 0.0
-    except Exception as e:
-        warnings.warn(f"Conductance computation failed: {e}")
-        return float("nan")
+    pass
 
 
 def _compute_coverage(
@@ -217,22 +160,7 @@ def _compute_coverage(
     Returns:
         Coverage fraction
     """
-    try:
-        # Count community sizes
-        comm_sizes = {}
-        for node, comm in partition.items():
-            comm_sizes[comm] = comm_sizes.get(comm, 0) + 1
-
-        # Count nodes in non-singleton communities
-        non_singleton = sum(
-            1 for node, comm in partition.items() if comm_sizes[comm] > 1
-        )
-
-        total = len(partition)
-        return non_singleton / total if total > 0 else 0.0
-    except Exception as e:
-        warnings.warn(f"Coverage computation failed: {e}")
-        return 0.0
+    pass
 
 
 def _compute_n_communities(
@@ -249,7 +177,7 @@ def _compute_n_communities(
     Returns:
         Number of communities
     """
-    return float(len(set(partition.values())))
+    pass
 
 
 def _compute_stability(
@@ -266,23 +194,7 @@ def _compute_stability(
     Returns:
         Stability score (mean NMI across UQ replicates)
     """
-    from sklearn.metrics import normalized_mutual_info_score
-
-    uq_partitions = ctx.get("uq_partitions", [])
-    if not uq_partitions:
-        warnings.warn("Stability metric requires UQ partitions")
-        return float("nan")
-
-    # Compute NMI between reference and each UQ replicate
-    nmis = []
-    ref_labels = [partition.get(node, -1) for node in sorted(partition.keys())]
-
-    for uq_partition in uq_partitions:
-        uq_labels = [uq_partition.get(node, -1) for node in sorted(partition.keys())]
-        nmi = normalized_mutual_info_score(ref_labels, uq_labels)
-        nmis.append(nmi)
-
-    return float(np.mean(nmis))
+    pass
 
 
 def _compute_runtime_ms(
@@ -299,7 +211,7 @@ def _compute_runtime_ms(
     Returns:
         Runtime in milliseconds
     """
-    return float(ctx.get("runtime_ms", 0.0))
+    pass
 
 
 # Register built-in metrics

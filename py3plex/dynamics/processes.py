@@ -64,53 +64,7 @@ def sis_update_factory(params: Dict[str, Any], coupling: Dict[str, Any]) -> Call
     Returns:
         Update function that takes (graph, state, rng) and returns new_state
     """
-    beta = params.get("beta", 0.3)
-    mu = params.get("mu", 0.1)
-    # Reserved for future multilayer coupling implementation
-    # beta_cross = params.get("beta_cross", beta)  # Inter-layer transmission
-    # node_replicas = coupling.get("node_replicas", "independent")
-
-    def update_step(adj_matrix: np.ndarray, state: np.ndarray,
-                    rng: np.random.Generator,
-                    node_to_idx: Optional[Dict] = None,
-                    layer_info: Optional[Dict] = None) -> np.ndarray:
-        """Perform one SIS update step.
-
-        Args:
-            adj_matrix: Adjacency matrix (N x N)
-            state: Current state array (N,) with 0=S, 1=I
-            rng: Random number generator
-            node_to_idx: Mapping from node to index (optional)
-            layer_info: Layer information for multilayer dynamics (optional)
-
-        Returns:
-            New state array
-        """
-        new_state = state.copy()
-
-        # Recovery: I -> S with probability mu
-        infected = np.where(state == 1)[0]
-        recovery_probs = rng.random(len(infected))
-        recovered = infected[recovery_probs < mu]
-        new_state[recovered] = 0
-
-        # Infection: S -> I based on infected neighbors
-        susceptible = np.where(state == 0)[0]
-        for s in susceptible:
-            # Get neighbors
-            neighbors = np.where(adj_matrix[s] > 0)[0]
-            infected_neighbors = np.sum(state[neighbors] == 1)
-
-            if infected_neighbors > 0:
-                # Calculate infection probability
-                # p = 1 - (1 - beta)^k where k is number of infected neighbors
-                infection_prob = 1.0 - (1.0 - beta) ** infected_neighbors
-                if rng.random() < infection_prob:
-                    new_state[s] = 1
-
-        return new_state
-
-    return update_step
+    pass
 
 
 def sir_update_factory(params: Dict[str, Any], coupling: Dict[str, Any]) -> Callable:
@@ -142,26 +96,7 @@ def sir_update_factory(params: Dict[str, Any], coupling: Dict[str, Any]) -> Call
         Returns:
             New state array
         """
-        new_state = state.copy()
-
-        # Recovery: I -> R with probability gamma
-        infected = np.where(state == 1)[0]
-        recovery_probs = rng.random(len(infected))
-        recovered = infected[recovery_probs < gamma]
-        new_state[recovered] = 2
-
-        # Infection: S -> I based on infected neighbors
-        susceptible = np.where(state == 0)[0]
-        for s in susceptible:
-            neighbors = np.where(adj_matrix[s] > 0)[0]
-            infected_neighbors = np.sum(state[neighbors] == 1)
-
-            if infected_neighbors > 0:
-                infection_prob = 1.0 - (1.0 - beta) ** infected_neighbors
-                if rng.random() < infection_prob:
-                    new_state[s] = 1
-
-        return new_state
+        pass
 
     return update_step
 
@@ -176,57 +111,7 @@ def random_walk_update_factory(params: Dict[str, Any], coupling: Dict[str, Any])
     Returns:
         Update function that takes (graph, state, rng) and returns new_state
     """
-    teleport = params.get("teleport", 0.05)
-
-    def update_step(adj_matrix: np.ndarray, state: np.ndarray,
-                    rng: np.random.Generator,
-                    node_to_idx: Optional[Dict] = None,
-                    layer_info: Optional[Dict] = None) -> np.ndarray:
-        """Perform one random walk step.
-
-        For random walks, state[i] = 1 means walker is at node i.
-        Only one node should have state 1 at a time.
-
-        Args:
-            adj_matrix: Adjacency matrix (N x N)
-            state: Current state array (N,) with 1 at current position
-            rng: Random number generator
-            node_to_idx: Mapping from node to index (optional)
-            layer_info: Layer information for multilayer dynamics (optional)
-
-        Returns:
-            New state array with walker at new position
-        """
-        n = len(state)
-        new_state = np.zeros(n, dtype=state.dtype)
-
-        # Find current position
-        current_pos = np.where(state == 1)[0]
-        if len(current_pos) == 0:
-            # No walker, start at random node
-            new_state[rng.integers(0, n)] = 1
-            return new_state
-
-        current_pos = current_pos[0]
-
-        # Teleport with probability
-        if rng.random() < teleport:
-            new_state[rng.integers(0, n)] = 1
-            return new_state
-
-        # Get neighbors
-        neighbors = np.where(adj_matrix[current_pos] > 0)[0]
-        if len(neighbors) == 0:
-            # No neighbors, stay in place or teleport
-            new_state[rng.integers(0, n)] = 1
-        else:
-            # Move to random neighbor
-            new_pos = rng.choice(neighbors)
-            new_state[new_pos] = 1
-
-        return new_state
-
-    return update_step
+    pass
 
 
 # Pre-defined process specifications

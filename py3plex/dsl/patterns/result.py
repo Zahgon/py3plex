@@ -45,9 +45,7 @@ class PatternQueryResult:
         Returns:
             List of dictionaries mapping variable names to node IDs
         """
-        if self._rows_cache is None:
-            self._rows_cache = [match.to_dict() for match in self.matches]
-        return self._rows_cache
+        pass
     
     @property
     def count(self) -> int:
@@ -113,18 +111,7 @@ class PatternQueryResult:
         Returns:
             List or set of node IDs
         """
-        if vars is None:
-            vars = self.pattern.get_return_vars()
-        
-        nodes = []
-        for match in self.matches:
-            for var in vars:
-                if var in match.bindings:
-                    nodes.append(match.bindings[var])
-        
-        if unique:
-            return set(nodes)
-        return nodes
+        pass
     
     def to_edges(self, var_pairs: Optional[List[Tuple[str, str]]] = None) -> List[Tuple[Any, Any]]:
         """Extract edges from matches.
@@ -138,19 +125,7 @@ class PatternQueryResult:
         Returns:
             List of (src_node, dst_node) tuples
         """
-        if var_pairs is None:
-            # Use pattern edges to determine pairs
-            var_pairs = [(edge.src, edge.dst) for edge in self.pattern.edges]
-        
-        edges = []
-        for match in self.matches:
-            for src_var, dst_var in var_pairs:
-                if src_var in match.bindings and dst_var in match.bindings:
-                    src = match.bindings[src_var]
-                    dst = match.bindings[dst_var]
-                    edges.append((src, dst))
-        
-        return edges
+        pass
     
     def to_subgraph(self, network: Any, per_match: bool = False) -> Any:
         """Extract induced subgraph(s) from matches.
@@ -163,29 +138,7 @@ class PatternQueryResult:
         Returns:
             NetworkX graph or list of graphs
         """
-        import networkx as nx
-        
-        if per_match:
-            # Create one subgraph per match
-            subgraphs = []
-            for match in self.matches:
-                nodes = list(match.bindings.values())
-                if hasattr(network, 'core_network'):
-                    subgraph = network.core_network.subgraph(nodes).copy()
-                else:
-                    subgraph = nx.Graph()
-                    subgraph.add_nodes_from(nodes)
-                subgraphs.append(subgraph)
-            return subgraphs
-        else:
-            # Create single subgraph with all matched nodes
-            all_nodes = self.to_nodes(unique=True)
-            if hasattr(network, 'core_network'):
-                return network.core_network.subgraph(all_nodes).copy()
-            else:
-                subgraph = nx.Graph()
-                subgraph.add_nodes_from(all_nodes)
-                return subgraph
+        pass
     
     def filter(self, predicate) -> "PatternQueryResult":
         """Filter matches using a predicate function.
@@ -196,12 +149,7 @@ class PatternQueryResult:
         Returns:
             New PatternQueryResult with filtered matches
         """
-        filtered_matches = [match for match in self.matches if predicate(match)]
-        return PatternQueryResult(
-            pattern=self.pattern,
-            matches=filtered_matches,
-            meta=self.meta.copy(),
-        )
+        pass
     
     def limit(self, n: int) -> "PatternQueryResult":
         """Limit the number of matches.

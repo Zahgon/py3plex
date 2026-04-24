@@ -89,16 +89,16 @@ class EmbeddingResult:
 
     @property
     def dim(self) -> int:
-        return self.matrix.shape[1]
+        pass
 
     @property
     def n_items(self) -> int:
-        return self.matrix.shape[0]
+        pass
 
     @property
     def vectors(self) -> Dict[Any, np.ndarray]:
         """Dictionary mapping item id -> embedding vector."""
-        return {nid: self.matrix[i] for i, nid in enumerate(self.item_ids)}
+        pass
 
     @property
     def nodes(self) -> List[Any]:
@@ -108,25 +108,18 @@ class EmbeddingResult:
     @property
     def layers(self) -> List[Any]:
         """Unique layer ids in stable order."""
-        seen = set()
-        ordered: List[Any] = []
-        for item in self.expand_layers():
-            layer = item[1]
-            if layer not in seen:
-                seen.add(layer)
-                ordered.append(layer)
-        return ordered
+        pass
 
     @property
     def dimension(self) -> int:
         """Alias for embedding dimensionality."""
-        return self.dim
+        pass
 
     def __getitem__(self, item: Any) -> np.ndarray:
         return self.get_embedding(item)
 
     def norms(self) -> np.ndarray:
-        return np.linalg.norm(self.matrix, axis=1)
+        pass
 
     def get_embedding(self, item: Any) -> np.ndarray:
         """Get vector for item id."""
@@ -218,51 +211,15 @@ class EmbeddingResult:
 
     def distance(self, node_a: Any, node_b: Any, metric: str = "euclidean") -> float:
         """Distance convenience wrapper."""
-        return self.similarity(node_a, node_b, metric=metric)
+        pass
 
     def knn(self, node: Any, k: int = 10, metric: str = "cosine") -> List[tuple]:
         """Return k nearest neighbors as (node_id, score)."""
-        if self._vector_index is not None and self._vector_index_backend is not None:
-            indexed = self._knn_from_index(node=node, k=k, metric=metric)
-            if indexed is not None:
-                return indexed
-        target = self.get_embedding(node)
-        if metric == "cosine":
-            norms = np.linalg.norm(self.matrix, axis=1)
-            target_norm = np.linalg.norm(target)
-            sims = (self.matrix @ target) / np.maximum(norms * target_norm, 1e-12)
-            order = np.argsort(-sims)
-            out = [
-                (self.item_ids[i], float(sims[i]))
-                for i in order
-                if self.item_ids[i] != node
-            ]
-            return out[: max(int(k), 0)]
-        if metric == "euclidean":
-            dists = np.linalg.norm(self.matrix - target, axis=1)
-            order = np.argsort(dists)
-            out = [
-                (self.item_ids[i], float(dists[i]))
-                for i in order
-                if self.item_ids[i] != node
-            ]
-            return out[: max(int(k), 0)]
-        if metric == "dot":
-            sims = self.matrix @ target
-            order = np.argsort(-sims)
-            out = [
-                (self.item_ids[i], float(sims[i]))
-                for i in order
-                if self.item_ids[i] != node
-            ]
-            return out[: max(int(k), 0)]
-        raise ValueError(
-            f"Unknown metric '{metric}'. Expected one of: cosine, dot, euclidean."
-        )
+        pass
 
     def most_similar(self, node: Any, k: int = 10) -> List[tuple]:
         """Alias for :meth:`knn` with cosine similarity."""
-        return self.knn(node=node, k=k, metric="cosine")
+        pass
 
     def similarity_matrix(
         self,
@@ -270,52 +227,15 @@ class EmbeddingResult:
         metric: str = "cosine",
     ) -> np.ndarray:
         """Compute pairwise similarity/distance matrix."""
-        if nodes is None:
-            matrix = self.matrix
-        else:
-            matrix = np.vstack([self.get_embedding(n) for n in nodes])
-        if metric == "cosine":
-            norms = np.linalg.norm(matrix, axis=1, keepdims=True)
-            normalized = matrix / np.maximum(norms, 1e-12)
-            return normalized @ normalized.T
-        if metric == "dot":
-            return matrix @ matrix.T
-        if metric == "euclidean":
-            diff = matrix[:, None, :] - matrix[None, :, :]
-            return np.linalg.norm(diff, axis=2)
-        raise ValueError(
-            f"Unknown metric '{metric}'. Expected one of: cosine, dot, euclidean."
-        )
+        pass
 
     def subset(self, nodes: Sequence[Any]) -> "EmbeddingResult":
         """Return a subset of embeddings by id."""
-        return self.reorder(list(nodes))
+        pass
 
     def cluster(self, method: str = "kmeans", k: int = 10) -> Dict[Any, int]:
         """Cluster embedding vectors and return node -> cluster mapping."""
-        if self.n_items == 0:
-            return {}
-
-        method = method.lower()
-        if method == "kmeans":
-            from sklearn.cluster import KMeans
-
-            model = KMeans(n_clusters=max(1, min(k, self.n_items)), random_state=0)
-            labels = model.fit_predict(self.matrix)
-        elif method == "spectral":
-            from sklearn.cluster import SpectralClustering
-
-            model = SpectralClustering(
-                n_clusters=max(1, min(k, self.n_items)),
-                affinity="nearest_neighbors",
-                random_state=0,
-            )
-            labels = model.fit_predict(self.matrix)
-        else:
-            raise ValueError(
-                f"Unknown clustering method '{method}'. Expected 'kmeans' or 'spectral'."
-            )
-        return {nid: int(lbl) for nid, lbl in zip(self.item_ids, labels)}
+        pass
 
     def normalize(self, inplace: bool = False) -> "EmbeddingResult":
         """L2-normalize all vectors."""
@@ -335,158 +255,15 @@ class EmbeddingResult:
 
     def reduce(self, method: str = "pca", dim: int = 2, **kwargs: Any) -> "EmbeddingResult":
         """Reduce vectors to lower dimension."""
-        method = method.lower()
-        if method == "pca":
-            from sklearn.decomposition import PCA
-
-            reducer = PCA(n_components=dim, random_state=kwargs.get("seed", 0))
-            reduced = reducer.fit_transform(self.matrix)
-        elif method == "umap":
-            try:
-                import umap  # type: ignore
-            except ImportError as exc:
-                raise ImportError(
-                    "UMAP reduction requires `umap-learn` to be installed."
-                ) from exc
-            reducer = umap.UMAP(
-                n_components=dim,
-                random_state=kwargs.get("seed", 0),
-            )
-            reduced = reducer.fit_transform(self.matrix)
-        else:
-            raise ValueError(
-                f"Unknown reduction method '{method}'. Expected 'pca' or 'umap'."
-            )
-        meta = dict(self.meta)
-        meta["reduction"] = {"method": method, "dim": int(dim)}
-        return EmbeddingResult(
-            matrix=np.asarray(reduced, dtype=np.float32),
-            item_ids=self.item_ids,
-            method=self.method,
-            meta=meta,
-        )
+        pass
 
     def build_index(self, method: str = "hnsw", **kwargs: Any) -> "EmbeddingResult":
         """Build optional ANN index for faster KNN lookup."""
-        method_key = method.lower()
-        self._vector_index = None
-        self._vector_index_backend = None
-        if method_key in {"hnsw", "hnswlib"}:
-            try:
-                import hnswlib  # type: ignore
-
-                index = hnswlib.Index(space="cosine", dim=self.dim)
-                index.init_index(
-                    max_elements=self.n_items,
-                    ef_construction=int(kwargs.get("ef_construction", 200)),
-                    M=int(kwargs.get("M", 16)),
-                )
-                index.add_items(self.matrix, np.arange(self.n_items))
-                index.set_ef(max(int(kwargs.get("ef", 50)), int(kwargs.get("k", 10)) + 1))
-                self._vector_index = index
-                self._vector_index_backend = "hnswlib"
-                return self
-            except Exception as exc:
-                logger.debug(
-                    "hnswlib backend unavailable; falling back to other index backends: %s",
-                    exc,
-                )
-        if method_key == "annoy":
-            try:
-                from annoy import AnnoyIndex  # type: ignore
-
-                metric = kwargs.get("metric", "angular")
-                index = AnnoyIndex(self.dim, metric)
-                for i, vec in enumerate(self.matrix):
-                    index.add_item(i, vec.tolist())
-                index.build(int(kwargs.get("n_trees", 10)))
-                self._vector_index = index
-                self._vector_index_backend = "annoy"
-                return self
-            except Exception as exc:
-                logger.debug(
-                    "annoy backend unavailable; falling back to other index backends: %s",
-                    exc,
-                )
-        if method_key == "faiss":
-            try:
-                import faiss  # type: ignore
-
-                index = faiss.IndexFlatIP(self.dim)
-                normalized = self.matrix / np.maximum(
-                    np.linalg.norm(self.matrix, axis=1, keepdims=True), 1e-12
-                )
-                index.add(normalized.astype(np.float32))
-                self._vector_index = index
-                self._vector_index_backend = "faiss"
-                return self
-            except Exception as exc:
-                logger.debug(
-                    "faiss backend unavailable; falling back to other index backends: %s",
-                    exc,
-                )
-
-        from sklearn.neighbors import NearestNeighbors
-
-        metric = kwargs.get("metric", "cosine")
-        index = NearestNeighbors(metric=metric)
-        index.fit(self.matrix)
-        self._vector_index = index
-        self._vector_index_backend = "sklearn"
-        return self
+        pass
 
     def _knn_from_index(self, node: Any, k: int, metric: str) -> Optional[List[tuple]]:
         """Attempt index-backed knn lookup."""
-        if self._vector_index_backend is None:
-            return None
-        q = self.get_embedding(node)
-        n_candidates = max(int(k), 0) + 1
-        if self._vector_index_backend == "hnswlib":
-            labels, distances = self._vector_index.knn_query(q, k=n_candidates)
-            results: List[tuple] = []
-            for idx, dist in zip(labels[0], distances[0]):
-                item = self.item_ids[int(idx)]
-                if item == node:
-                    continue
-                score = float(1.0 - dist) if metric == "cosine" else float(dist)
-                results.append((item, score))
-            return results[: max(int(k), 0)]
-        if self._vector_index_backend == "annoy":
-            idxs, dists = self._vector_index.get_nns_by_vector(
-                q.tolist(), n_candidates, include_distances=True
-            )
-            results = []
-            for idx, dist in zip(idxs, dists):
-                item = self.item_ids[int(idx)]
-                if item == node:
-                    continue
-                results.append((item, float(dist)))
-            return results[: max(int(k), 0)]
-        if self._vector_index_backend == "faiss":
-            qn = q / max(float(np.linalg.norm(q)), 1e-12)
-            sims, idxs = self._vector_index.search(qn.reshape(1, -1), n_candidates)
-            results = []
-            for idx, sim in zip(idxs[0], sims[0]):
-                if idx < 0:
-                    continue
-                item = self.item_ids[int(idx)]
-                if item == node:
-                    continue
-                results.append((item, float(sim)))
-            return results[: max(int(k), 0)]
-        if self._vector_index_backend == "sklearn":
-            distances, idxs = self._vector_index.kneighbors(
-                q.reshape(1, -1), n_neighbors=n_candidates
-            )
-            results = []
-            for idx, dist in zip(idxs[0], distances[0]):
-                item = self.item_ids[int(idx)]
-                if item == node:
-                    continue
-                score = float(1.0 - dist) if metric == "cosine" else float(dist)
-                results.append((item, score))
-            return results[: max(int(k), 0)]
-        return None
+        pass
 
     def reorder(self, ids: List[Any]) -> "EmbeddingResult":
         id_to_idx = {iid: i for i, iid in enumerate(self.item_ids)}
@@ -622,23 +399,11 @@ class EmbeddingResult:
 
     def flatten_nodes(self) -> List[Any]:
         """Return base node identifiers without layer information."""
-        nodes: List[Any] = []
-        for item in self.item_ids:
-            if isinstance(item, tuple) and len(item) == 2:
-                nodes.append(item[0])
-            else:
-                nodes.append(item)
-        return nodes
+        pass
 
     def expand_layers(self) -> List[tuple]:
         """Return identifiers in canonical ``(node, layer)`` form."""
-        expanded: List[tuple] = []
-        for item in self.item_ids:
-            if isinstance(item, tuple) and len(item) == 2:
-                expanded.append(item)
-            else:
-                expanded.append((item, None))
-        return expanded
+        pass
 
     def group_by_node(self) -> Dict[Any, List[Any]]:
         """Group identifiers by base node id."""
@@ -650,11 +415,7 @@ class EmbeddingResult:
 
     def group_by_layer(self) -> Dict[Any, List[Any]]:
         """Group identifiers by layer id."""
-        grouped: Dict[Any, List[Any]] = {}
-        for item in self.item_ids:
-            layer = item[1] if isinstance(item, tuple) and len(item) == 2 else None
-            grouped.setdefault(layer, []).append(item)
-        return grouped
+        pass
 
     def validate(self, network: Optional[Any] = None) -> Dict[str, bool]:
         """Validate embedding consistency checks."""

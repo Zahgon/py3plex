@@ -175,7 +175,7 @@ class StatSeries:
     @property
     def is_deterministic(self) -> bool:
         """Return True if this is a deterministic result (no uncertainty)."""
-        return self.std is None or np.all(self.std == 0)
+        pass
     
     @property
     def certainty(self) -> float:
@@ -184,7 +184,7 @@ class StatSeries:
         Returns 1.0 if deterministic, 0.0 otherwise.
         In the future, this could return a richer metric.
         """
-        return 1.0 if self.is_deterministic else 0.0
+        pass
     
     def __array__(self, *args, **kwargs) -> np.ndarray:
         """Enable numpy array conversion - returns mean values.
@@ -311,12 +311,12 @@ class StatMatrix:
     @property
     def is_deterministic(self) -> bool:
         """Return True if this is a deterministic result."""
-        return self.std is None or np.all(self.std == 0)
+        pass
     
     @property
     def certainty(self) -> float:
         """Return certainty level (1.0 if deterministic, 0.0 otherwise)."""
-        return 1.0 if self.is_deterministic else 0.0
+        pass
     
     def __array__(self, *args, **kwargs) -> np.ndarray:
         """Enable numpy array conversion - returns mean matrix."""
@@ -381,16 +381,12 @@ class CommunityStats:
     @property
     def is_deterministic(self) -> bool:
         """Return True if no uncertainty info is present."""
-        return (
-            self.modularity_std is None
-            and self.coassoc is None
-            and self.stability is None
-        )
+        pass
     
     @property
     def certainty(self) -> float:
         """Return certainty level (1.0 if deterministic, 0.0 otherwise)."""
-        return 1.0 if self.is_deterministic else 0.0
+        pass
     
     def __len__(self) -> int:
         """Return the number of nodes."""

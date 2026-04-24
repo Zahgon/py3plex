@@ -245,18 +245,4 @@ def detect_community_events(
         ...     if event != "stable":
         ...         print(f"Event at [{t_start}, {t_end}]: {event} (change={change:.3f})")
     """
-    for t_start, t_end, communities, change_score in streaming_community_change(
-        temporal_network,
-        community_detector,
-        window_size,
-        step,
-    ):
-        # Classify event based on change score
-        # More sophisticated analysis could detect merges/splits based on
-        # community membership transitions, but for now we use a simple threshold
-        if change_score < change_threshold:
-            event_type = "stable"
-        else:
-            event_type = "high_change"
-        
-        yield (t_start, t_end, event_type, change_score)
+    pass

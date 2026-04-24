@@ -900,79 +900,7 @@ def draw_networkx_edge_labels(
     draw_networkx_edges()
     draw_networkx_labels()
     """
-    try:
-        import matplotlib.pyplot as plt
-        import numpy as np
-    except ImportError:
-        raise ImportError("Matplotlib required for draw()")
-    except RuntimeError:
-        logger.error("Matplotlib unable to open display")
-        raise
-
-    if ax is None:
-        ax = plt.gca()
-    if edge_labels is None:
-        labels = {(u, v): d for u, v, d in G.edges(data=True)}
-    else:
-        labels = edge_labels
-    text_items = {}
-    for (n1, n2), label in labels.items():
-        (x1, y1) = pos[n1]
-        (x2, y2) = pos[n2]
-        (x, y) = (
-            x1 * label_pos + x2 * (1.0 - label_pos),
-            y1 * label_pos + y2 * (1.0 - label_pos),
-        )
-
-        if rotate:
-            # in degrees
-            angle = np.arctan2(y2 - y1, x2 - x1) / (2.0 * np.pi) * 360
-            # make label orientation "right-side-up"
-            if angle > 90:
-                angle -= 180
-            if angle < -90:
-                angle += 180
-            # transform data coordinate angle to screen coordinate angle
-            xy = np.array((x, y))
-            trans_angle = ax.transData.transform_angles(
-                np.array((angle,)), xy.reshape((1, 2))
-            )[0]
-        else:
-            trans_angle = 0.0
-        # use default box of white with white border
-        if bbox is None:
-            bbox = {
-                "boxstyle": "round",
-                "ec": (1.0, 1.0, 1.0),
-                "fc": (1.0, 1.0, 1.0),
-            }
-        if not is_string_like(label):
-            label = str(label)  # this makes "1" and 1 labeled the same
-
-        # set optional alignment
-        horizontalalignment = kwds.get("horizontalalignment", "center")
-        verticalalignment = kwds.get("verticalalignment", "center")
-
-        t = ax.text(
-            x,
-            y,
-            label,
-            size=font_size,
-            color=font_color,
-            family=font_family,
-            weight=font_weight,
-            alpha=alpha,
-            horizontalalignment=horizontalalignment,
-            verticalalignment=verticalalignment,
-            rotation=trans_angle,
-            transform=ax.transData,
-            bbox=bbox,
-            zorder=1,
-            clip_on=True,
-        )
-        text_items[(n1, n2)] = t
-
-    return text_items
+    pass
 
 
 def draw_circular(G, **kwargs):
@@ -988,7 +916,7 @@ def draw_circular(G, **kwargs):
        with the exception of the pos parameter which is not used by this
        function.
     """
-    draw(G, circular_layout(G), **kwargs)
+    pass
 
 
 def draw_kamada_kawai(G, **kwargs):
@@ -1004,7 +932,7 @@ def draw_kamada_kawai(G, **kwargs):
        with the exception of the pos parameter which is not used by this
        function.
     """
-    draw(G, kamada_kawai_layout(G), **kwargs)
+    pass
 
 
 def draw_random(G, **kwargs):
@@ -1020,7 +948,7 @@ def draw_random(G, **kwargs):
        with the exception of the pos parameter which is not used by this
        function.
     """
-    draw(G, random_layout(G), **kwargs)
+    pass
 
 
 def draw_spectral(G, **kwargs):
@@ -1036,7 +964,7 @@ def draw_spectral(G, **kwargs):
        with the exception of the pos parameter which is not used by this
        function.
     """
-    draw(G, spectral_layout(G), **kwargs)
+    pass
 
 
 def draw_spring(G, **kwargs):
@@ -1052,7 +980,7 @@ def draw_spring(G, **kwargs):
        with the exception of the pos parameter which is not used by this
        function.
     """
-    draw(G, spring_layout(G), **kwargs)
+    pass
 
 
 def draw_shell(G, **kwargs):
@@ -1068,10 +996,7 @@ def draw_shell(G, **kwargs):
        with the exception of the pos parameter which is not used by this
        function.
     """
-    nlist = kwargs.get("nlist", None)
-    if nlist is not None:
-        del kwargs["nlist"]
-    draw(G, shell_layout(G, nlist=nlist), **kwargs)
+    pass
 
 
 def apply_alpha(colors, alpha, elem_list, cmap=None, vmin=None, vmax=None):
@@ -1157,11 +1082,4 @@ def apply_alpha(colors, alpha, elem_list, cmap=None, vmin=None, vmax=None):
 
 
 def setup_module(module):
-    from nose import SkipTest
-
-    try:
-        import matplotlib as mpl
-
-        mpl.use("PS", warn=False)
-    except ImportError:
-        raise SkipTest("matplotlib not available")
+    pass

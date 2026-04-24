@@ -42,8 +42,7 @@ def _resolve_agg(spec) -> Callable[[List[dict]], Any]:
         if field is None:
             raise ValueError("mean aggregation requires a field: 'mean:<field>'")
         def _mean(buf, _f=field):
-            vals = [float(r.get(_f) or 0) for r in buf]
-            return sum(vals) / len(vals) if vals else 0.0
+            pass
         return _mean
     if func_name == "min":
         if field is None:
@@ -312,19 +311,4 @@ def external_distinct(
     Yields:
         One representative row per distinct key combination.
     """
-    from .spill import SpillManager
-
-    rows_per_run = max(1000, int(memory_limit_mb * 1024))
-    with SpillManager(workdir=workdir) as sm:
-        sorted_rows = sm.external_sort(
-            iter(rows),
-            key_fields=key_fields,
-            asc=True,
-            memory_limit_rows=rows_per_run,
-        )
-        last_key: Optional[tuple] = None
-        for row in sorted_rows:
-            key = tuple(row.get(f) for f in key_fields)
-            if key != last_key:
-                last_key = key
-                yield row
+    pass

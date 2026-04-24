@@ -303,12 +303,4 @@ def run_counterfactual(network: Any,
     Returns:
         CounterfactualResult
     """
-    engine = CounterfactualEngine(
-        network=network,
-        query=query,
-        spec=spec,
-        repeats=repeats,
-        seed=seed,
-        streaming=False
-    )
-    return engine.run()
+    pass

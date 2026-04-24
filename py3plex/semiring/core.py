@@ -164,16 +164,7 @@ class SemiringSpec:
     
     def _default_eq(self, a: Any, b: Any) -> bool:
         """Default equality with special handling for floats and inf."""
-        # Handle infinity
-        if isinstance(a, float) and isinstance(b, float):
-            if math.isinf(a) and math.isinf(b):
-                return (a > 0) == (b > 0)  # Same sign of infinity
-            if math.isinf(a) or math.isinf(b):
-                return False
-            # Use math.isclose for finite floats
-            return math.isclose(a, b, rel_tol=1e-9, abs_tol=1e-9)
-        
-        return a == b
+        pass
     
     def _check_associativity_plus(self, eq_fn: Callable[[Any, Any], bool]) -> None:
         """Check (a ⊕ b) ⊕ c = a ⊕ (b ⊕ c) for all sample triples."""

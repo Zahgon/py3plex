@@ -175,75 +175,7 @@ class Diagnostic:
         Returns:
             Formatted string
         """
-        from py3plex.errors import Colors
-        
-        lines = []
-        
-        # Header: severity[code]: message
-        if use_color and Colors.supports_color():
-            color = {
-                DiagnosticSeverity.ERROR: Colors.RED,
-                DiagnosticSeverity.WARNING: Colors.YELLOW,
-                DiagnosticSeverity.INFO: Colors.BLUE,
-            }.get(self.severity, Colors.WHITE)
-            
-            header = (
-                f"{Colors.BOLD}{color}{self.severity.value}{Colors.RESET}"
-                f"{Colors.BOLD}[{self.code}]{Colors.RESET}: "
-                f"{self.message}"
-            )
-        else:
-            header = f"{self.severity.value}[{self.code}]: {self.message}"
-        
-        lines.append(header)
-        
-        # Context
-        if self.context:
-            if self.context.builder_method:
-                lines.append(f"  Location: .{self.context.builder_method}()")
-            if self.context.query_fragment:
-                lines.append(f"  Fragment: {self.context.query_fragment}")
-            if self.context.ast_node:
-                lines.append(f"  AST Node: {self.context.ast_node}")
-        
-        # Cause
-        if self.cause:
-            lines.append("")
-            if use_color and Colors.supports_color():
-                lines.append(f"{Colors.CYAN}Cause:{Colors.RESET}")
-            else:
-                lines.append("Cause:")
-            lines.append(f"  {self.cause}")
-        
-        # Fixes
-        if self.fixes:
-            lines.append("")
-            for i, fix in enumerate(self.fixes, 1):
-                if use_color and Colors.supports_color():
-                    lines.append(f"{Colors.GREEN}Fix {i}:{Colors.RESET} {fix.description}")
-                else:
-                    lines.append(f"Fix {i}: {fix.description}")
-                
-                if fix.replacement:
-                    if use_color and Colors.supports_color():
-                        lines.append(f"  {Colors.GREEN}{fix.replacement}{Colors.RESET}")
-                    else:
-                        lines.append(f"  {fix.replacement}")
-                
-                if fix.example:
-                    lines.append(f"  Example: {fix.example}")
-        
-        # Related
-        if self.related:
-            lines.append("")
-            if use_color and Colors.supports_color():
-                lines.append(f"{Colors.BLUE}Related:{Colors.RESET}")
-            else:
-                lines.append("Related:")
-            for item in self.related:
-                lines.append(f"  - {item}")
-        
-        return "\n".join(lines)
+        pass
     
     def __str__(self) -> str:
         """Return formatted diagnostic message."""
@@ -269,11 +201,11 @@ class DiagnosticResult:
     
     def has_errors(self) -> bool:
         """Check if any diagnostics are errors."""
-        return any(d.severity == DiagnosticSeverity.ERROR for d in self.diagnostics)
+        pass
     
     def has_warnings(self) -> bool:
         """Check if any diagnostics are warnings."""
-        return any(d.severity == DiagnosticSeverity.WARNING for d in self.diagnostics)
+        pass
     
     def errors(self) -> List[Diagnostic]:
         """Get all error diagnostics."""
@@ -305,10 +237,7 @@ class DiagnosticResult:
     
     def format(self, use_color: bool = True) -> str:
         """Format all diagnostics as human-readable messages."""
-        if not self.diagnostics:
-            return ""
-        
-        return "\n\n".join(d.format(use_color=use_color) for d in self.diagnostics)
+        pass
     
     def __str__(self) -> str:
         """Return formatted diagnostics."""

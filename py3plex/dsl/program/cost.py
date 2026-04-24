@@ -529,224 +529,51 @@ class CostModel:
     
     def _cost_betweenness(self, stats: GraphStats, **kwargs: Any) -> Cost:
         """Cost of computing betweenness centrality."""
-        V = stats.num_nodes
-        E = stats.num_edges
-        
-        # Brandes algorithm: O(VE) for unweighted graphs
-        # For multilayer, multiply by layers
-        complexity_multiplier = V * E * stats.num_layers
-        
-        # Base time from edge iterations
-        time_est = (E / 1000.0) * self.constants["edge_iteration_per_1k"]
-        time_est *= V / 100.0  # Scale by nodes
-        time_est *= self.constants["betweenness_brandes_factor"]
-        time_est *= stats.num_layers  # Multilayer factor
-        
-        memory_est = V * self.constants["centrality_memory"] * 3  # Multiple arrays
-        
-        return Cost(
-            time_complexity=f"O(V * E * L) = O({V} * {E} * {stats.num_layers})",
-            time_estimate_seconds=time_est,
-            memory_estimate_bytes=memory_est,
-            parallelizable=True,
-            constants={"brandes_factor": self.constants["betweenness_brandes_factor"]},
-            confidence=0.8,
-        )
+        pass
     
     def _cost_closeness(self, stats: GraphStats, **kwargs: Any) -> Cost:
         """Cost of computing closeness centrality."""
-        V = stats.num_nodes
-        E = stats.num_edges
-        
-        # Similar to betweenness but slightly cheaper
-        time_est = (E / 1000.0) * self.constants["edge_iteration_per_1k"]
-        time_est *= V / 100.0
-        time_est *= self.constants["closeness_factor"]
-        time_est *= stats.num_layers
-        
-        memory_est = V * self.constants["centrality_memory"] * 2
-        
-        return Cost(
-            time_complexity=f"O(V * E * L)",
-            time_estimate_seconds=time_est,
-            memory_estimate_bytes=memory_est,
-            parallelizable=True,
-            confidence=0.8,
-        )
+        pass
     
     def _cost_pagerank(self, stats: GraphStats, **kwargs: Any) -> Cost:
         """Cost of computing PageRank."""
-        V = stats.num_nodes
-        E = stats.num_edges
-        
-        # PageRank: O(iterations * E)
-        iterations = self.constants["pagerank_default_iterations"]
-        iterations *= self.constants["pagerank_convergence_factor"]  # Often converges early
-        
-        time_est = (E / 1000.0) * self.constants["edge_iteration_per_1k"]
-        time_est *= iterations
-        time_est *= self.constants["pagerank_iteration_factor"]
-        time_est *= stats.num_layers
-        
-        memory_est = V * self.constants["centrality_memory"] * 2  # Current + next
-        
-        return Cost(
-            time_complexity=f"O(iterations * E) ≈ O({int(iterations)} * {E})",
-            time_estimate_seconds=time_est,
-            memory_estimate_bytes=memory_est,
-            parallelizable=True,
-            constants={"iterations": iterations},
-            confidence=0.75,
-        )
+        pass
     
     def _cost_eigenvector(self, stats: GraphStats, **kwargs: Any) -> Cost:
         """Cost of computing eigenvector centrality."""
-        # Similar to PageRank
-        V = stats.num_nodes
-        E = stats.num_edges
-        
-        iterations = self.constants["pagerank_default_iterations"]
-        time_est = (E / 1000.0) * self.constants["edge_iteration_per_1k"]
-        time_est *= iterations
-        time_est *= self.constants["eigenvector_iteration_factor"]
-        
-        memory_est = V * self.constants["centrality_memory"] * 2
-        
-        return Cost(
-            time_complexity=f"O(iterations * E)",
-            time_estimate_seconds=time_est,
-            memory_estimate_bytes=memory_est,
-            parallelizable=True,
-            confidence=0.75,
-        )
+        pass
     
     def _cost_clustering(self, stats: GraphStats, **kwargs: Any) -> Cost:
         """Cost of computing clustering coefficient."""
-        V = stats.num_nodes
-        E = stats.num_edges
-        
-        # Clustering: O(V * avg_degree^2) ≈ O(V * E) for sparse graphs
-        time_est = (E / 1000.0) * self.constants["edge_iteration_per_1k"]
-        time_est *= V / 100.0
-        time_est *= self.constants["clustering_factor"]
-        
-        memory_est = V * self.constants["centrality_memory"]
-        
-        return Cost(
-            time_complexity="O(V * d^2)",
-            time_estimate_seconds=time_est,
-            memory_estimate_bytes=memory_est,
-            parallelizable=True,
-            confidence=0.8,
-        )
+        pass
     
     # Community detection cost functions
     
     def _cost_louvain(self, stats: GraphStats, **kwargs: Any) -> Cost:
         """Cost of Louvain community detection."""
-        V = stats.num_nodes
-        E = stats.num_edges
-        
-        # Louvain: O(E) per iteration, multiple passes
-        time_est = (E / 1000.0) * self.constants["edge_iteration_per_1k"]
-        time_est *= V / 100.0  # Depends on network structure
-        time_est *= self.constants["louvain_factor"]
-        
-        memory_est = V * 128  # Community assignments
-        
-        return Cost(
-            time_complexity="O(E * log V)",
-            time_estimate_seconds=time_est,
-            memory_estimate_bytes=memory_est,
-            parallelizable=False,
-            confidence=0.7,
-        )
+        pass
     
     def _cost_label_propagation(self, stats: GraphStats, **kwargs: Any) -> Cost:
         """Cost of label propagation community detection."""
-        V = stats.num_nodes
-        E = stats.num_edges
-        
-        # Label propagation: O(E) per iteration
-        time_est = (E / 1000.0) * self.constants["edge_iteration_per_1k"]
-        time_est *= self.constants["label_propagation_factor"]
-        
-        memory_est = V * 128
-        
-        return Cost(
-            time_complexity="O(E)",
-            time_estimate_seconds=time_est,
-            memory_estimate_bytes=memory_est,
-            parallelizable=False,
-            confidence=0.75,
-        )
+        pass
     
     def _cost_infomap(self, stats: GraphStats, **kwargs: Any) -> Cost:
         """Cost of Infomap community detection."""
-        V = stats.num_nodes
-        E = stats.num_edges
-        
-        # Infomap is more expensive
-        time_est = (E / 1000.0) * self.constants["edge_iteration_per_1k"]
-        time_est *= V / 100.0
-        time_est *= self.constants["infomap_factor"]
-        
-        memory_est = V * 256
-        
-        return Cost(
-            time_complexity="O(E * log V)",
-            time_estimate_seconds=time_est,
-            memory_estimate_bytes=memory_est,
-            parallelizable=False,
-            confidence=0.65,
-        )
+        pass
     
     # Structural measure cost functions
     
     def _cost_katz(self, stats: GraphStats, **kwargs: Any) -> Cost:
         """Cost of Katz centrality."""
-        # Similar to eigenvector
-        return self._cost_eigenvector(stats, **kwargs)
+        pass
     
     def _cost_core_number(self, stats: GraphStats, **kwargs: Any) -> Cost:
         """Cost of k-core decomposition."""
-        V = stats.num_nodes
-        E = stats.num_edges
-        
-        # k-core: O(E)
-        time_est = (E / 1000.0) * self.constants["edge_iteration_per_1k"]
-        time_est *= 2.0  # Iterative peeling
-        
-        memory_est = V * 64
-        
-        return Cost(
-            time_complexity="O(E)",
-            time_estimate_seconds=time_est,
-            memory_estimate_bytes=memory_est,
-            parallelizable=False,
-            confidence=0.85,
-        )
+        pass
     
     def _cost_eccentricity(self, stats: GraphStats, **kwargs: Any) -> Cost:
         """Cost of computing eccentricity."""
-        # Requires APSP or BFS from each node
-        V = stats.num_nodes
-        E = stats.num_edges
-        
-        time_est = (E / 1000.0) * self.constants["edge_iteration_per_1k"]
-        time_est *= V / 10.0  # BFS from each node
-        
-        memory_est = V * V * 4  # Distance matrix (if cached)
-        if memory_est > 1e9:  # Cap at 1GB
-            memory_est = int(1e9)
-        
-        return Cost(
-            time_complexity="O(V * E)",
-            time_estimate_seconds=time_est,
-            memory_estimate_bytes=memory_est,
-            parallelizable=True,
-            confidence=0.7,
-        )
+        pass
     
     def _cost_default(self, operator: str, stats: GraphStats, **kwargs: Any) -> Cost:
         """Default cost for unknown operators."""

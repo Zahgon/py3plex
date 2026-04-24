@@ -155,12 +155,12 @@ class CommunityDistribution:
     @property
     def n_nodes(self) -> int:
         """Number of nodes."""
-        return len(self._nodes)
+        pass
     
     @property
     def n_partitions(self) -> int:
         """Number of partitions in the distribution."""
-        return len(self._partitions)
+        pass
     
     @property
     def nodes(self) -> List[Any]:
@@ -170,12 +170,12 @@ class CommunityDistribution:
     @property
     def partitions(self) -> List[np.ndarray]:
         """List of partition arrays (copies for safety)."""
-        return [p.copy() for p in self._partitions]
+        pass
     
     @property
     def weights(self) -> np.ndarray:
         """Normalized partition weights."""
-        return self._weights.copy()
+        pass
     
     def coassociation(
         self,
@@ -756,38 +756,7 @@ class CommunityDistribution:
         >>> dist.align_labels(reference='medoid')
         >>> probs = dist.node_membership_probs()
         """
-        # Get reference partition
-        if isinstance(reference, str):
-            if reference == "medoid":
-                ref = self._partitions[self._medoid_partition_index('vi')]
-            elif reference == "first":
-                ref = self._partitions[0]
-            else:
-                raise AlgorithmError(
-                    f"Unknown reference type: {reference}",
-                    suggestions=["Use 'medoid', 'first', or provide array"]
-                )
-        else:
-            ref = np.asarray(reference, dtype=np.int32)
-            if len(ref) != self.n_nodes:
-                raise AlgorithmError(
-                    f"Reference partition length {len(ref)} != n_nodes {self.n_nodes}"
-                )
-        
-        # Align all partitions to reference
-        aligned = []
-        for partition in self._partitions:
-            aligned_p = self._align_partition_to_reference(
-                partition, ref, metric
-            )
-            aligned.append(aligned_p)
-        
-        self._aligned_partitions = aligned
-        
-        # Compute membership probabilities
-        self._compute_membership_probs()
-        
-        return self
+        pass
     
     def _align_partition_to_reference(
         self,
@@ -796,82 +765,11 @@ class CommunityDistribution:
         metric: str
     ) -> np.ndarray:
         """Align a single partition to reference using Hungarian algorithm."""
-        # Build contingency table
-        labels_p = np.unique(partition)
-        labels_r = np.unique(reference)
-        
-        n_p = len(labels_p)
-        n_r = len(labels_r)
-        
-        # Ensure square matrix (pad if needed)
-        n_max = max(n_p, n_r)
-        
-        # Build cost matrix (negative overlap for minimization)
-        cost = np.zeros((n_max, n_max))
-        
-        for i, lp in enumerate(labels_p):
-            for j, lr in enumerate(labels_r):
-                mask_p = (partition == lp)
-                mask_r = (reference == lr)
-                
-                if metric == "overlap":
-                    # Maximize intersection
-                    overlap = np.sum(mask_p & mask_r)
-                    cost[i, j] = -overlap  # Negative for minimization
-                
-                elif metric == "nmi":
-                    # Approximate NMI contribution
-                    n_ij = np.sum(mask_p & mask_r)
-                    n_i = np.sum(mask_p)
-                    n_j = np.sum(mask_r)
-                    
-                    if n_ij > 0 and n_i > 0 and n_j > 0:
-                        # Contribution to NMI (simplified)
-                        nmi_contrib = n_ij * np.log(n_ij * self.n_nodes / (n_i * n_j))
-                        cost[i, j] = -nmi_contrib
-                
-                else:
-                    raise AlgorithmError(
-                        f"Unknown alignment metric: {metric}",
-                        suggestions=["Use 'overlap' or 'nmi'"]
-                    )
-        
-        # Solve assignment problem
-        row_ind, col_ind = linear_sum_assignment(cost)
-        
-        # Build label mapping
-        label_map = {}
-        for i, j in zip(row_ind, col_ind):
-            if i < n_p:
-                label_map[labels_p[i]] = labels_r[j] if j < n_r else max(labels_r) + 1
-        
-        # Apply mapping
-        aligned = np.array([label_map.get(label, label) for label in partition])
-        
-        return aligned.astype(np.int32)
+        pass
     
     def _compute_membership_probs(self):
         """Compute membership probabilities from aligned partitions."""
-        if self._aligned_partitions is None:
-            warnings.warn(
-                "Cannot compute membership probs without alignment. "
-                "Call align_labels() first.",
-                stacklevel=2
-            )
-            return
-        
-        # Find maximum label across all partitions
-        max_label = max(p.max() for p in self._aligned_partitions)
-        n_communities = max_label + 1
-        
-        # Count weighted frequency for each (node, community) pair
-        probs = np.zeros((self.n_nodes, n_communities))
-        
-        for partition, weight in zip(self._aligned_partitions, self._weights):
-            for i in range(self.n_nodes):
-                probs[i, partition[i]] += weight
-        
-        self._membership_probs = probs
+        pass
     
     def node_membership_probs(self) -> np.ndarray:
         """Get per-node membership probabilities P(node_i in community_k).
@@ -900,16 +798,7 @@ class CommunityDistribution:
         >>> probs[0]  # Membership probabilities for node 0
         array([0.8, 0.15, 0.05, 0.0, 0.0])
         """
-        if self._membership_probs is None:
-            raise AlgorithmError(
-                "Membership probabilities not available without label alignment",
-                suggestions=[
-                    "Call dist.align_labels() before requesting membership probs",
-                    "Use dist.node_confidence() for alignment-free confidence scores"
-                ]
-            )
-        
-        return self._membership_probs.copy()
+        pass
     
     def to_dict(self, node_id: Any) -> Dict[str, Any]:
         """Get community assignment info for a specific node.

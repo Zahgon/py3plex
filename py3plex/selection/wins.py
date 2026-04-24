@@ -241,13 +241,7 @@ def select_winner(
     """
     # Sort contestants by tie-breaking rules
     def sort_key(c: ContestantResult):
-        cid = c.contestant_id
-        return (
-            -total_wins[cid],  # Higher wins first (negate for descending)
-            -wins_by_bucket[cid].get("stability", 0.0),  # Higher stability wins
-            c.runtime_ms,  # Lower runtime first
-            cid,  # Lexicographic
-        )
+        pass
     
     sorted_contestants = sorted(contestants, key=sort_key)
     winner = sorted_contestants[0]

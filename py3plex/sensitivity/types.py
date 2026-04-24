@@ -192,14 +192,4 @@ class SensitivityResult:
         Returns:
             Dictionary mapping metric names to collapse points (or None if never collapses)
         """
-        collapse_points = {}
-
-        for metric_name, curve in self.curves.items():
-            collapse_point = None
-            for grid_val, stability_val in zip(curve.grid, curve.values):
-                if stability_val < threshold:
-                    collapse_point = grid_val
-                    break
-            collapse_points[metric_name] = collapse_point
-
-        return collapse_points
+        pass

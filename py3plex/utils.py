@@ -124,15 +124,7 @@ def deprecated(
     def decorator(func: Callable) -> Callable:
         @functools.wraps(func)
         def wrapper(*args: Any, **kwargs: Any) -> Any:
-            msg = f"{func.__name__} is deprecated"
-            if version:
-                msg += f" (since version {version})"
-            msg += f": {reason}"
-            if alternative:
-                msg += f" Use {alternative} instead."
-
-            warnings.warn(msg, category=DeprecationWarning, stacklevel=2)
-            return func(*args, **kwargs)
+            pass
 
         return wrapper
 
@@ -354,11 +346,7 @@ def get_dataset_path(filename: str) -> str:
         >>> os.path.exists(path)
         True
     """
-    # If the filename already includes "datasets/", use it as-is
-    if filename.startswith("datasets/"):
-        return get_data_path(filename)
-    # Otherwise, prepend "datasets/"
-    return get_data_path(f"datasets/{filename}")
+    pass
 
 
 def get_example_image_path(filename: str) -> str:
@@ -377,11 +365,7 @@ def get_example_image_path(filename: str) -> str:
         >>> from py3plex.utils import get_example_image_path
         >>> path = get_example_image_path("intact_10_BH.png")
     """
-    # If the filename already includes "example_images/", use it as-is
-    if filename.startswith("example_images/"):
-        return get_data_path(filename)
-    # Otherwise, prepend "example_images/"
-    return get_data_path(f"example_images/{filename}")
+    pass
 
 
 def get_multilayer_dataset_path(relative_path: str) -> str:
@@ -400,11 +384,7 @@ def get_multilayer_dataset_path(relative_path: str) -> str:
         >>> from py3plex.utils import get_multilayer_dataset_path
         >>> path = get_multilayer_dataset_path("MLKing/MLKing2013_multiplex.edges")
     """
-    # If the path already includes "multilayer_datasets/", use it as-is
-    if relative_path.startswith("multilayer_datasets/"):
-        return get_data_path(relative_path)
-    # Otherwise, prepend "multilayer_datasets/"
-    return get_data_path(f"multilayer_datasets/{relative_path}")
+    pass
 
 
 def get_background_knowledge_path(filename: str) -> str:

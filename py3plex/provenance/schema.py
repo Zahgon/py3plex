@@ -311,15 +311,7 @@ def estimate_provenance_size(prov: ProvenanceSchema) -> int:
     Returns:
         Estimated size in bytes
     """
-    import json
-    
-    # Convert to dict and serialize to JSON to estimate size
-    try:
-        json_str = json.dumps(prov.to_dict(), default=str)
-        return len(json_str.encode('utf-8'))
-    except Exception:
-        # Fallback: rough estimate
-        return 10000  # 10KB baseline
+    pass
 
 
 def should_capture_inline(

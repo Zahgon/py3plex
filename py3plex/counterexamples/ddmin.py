@@ -58,16 +58,7 @@ def minimize_edges(
 
     def test_candidate(candidate_edges: List[Tuple]) -> bool:
         """Test if candidate edge set still violates."""
-        if tests_used[0] >= max_tests:
-            return False  # Budget exhausted
-
-        tests_used[0] += 1
-
-        # Build candidate subgraph
-        candidate = _build_subgraph_from_edges(subgraph, candidate_edges)
-
-        # Test violation
-        return violation_tester(candidate)
+        pass
 
     # Run ddmin
     minimal_edges = _ddmin(edges, test_candidate, max_tests - tests_used[0])
@@ -236,45 +227,7 @@ def minimize_nodes(
     Returns:
         Tuple of (minimized_subgraph, tests_used, is_minimal)
     """
-
-    # Get all nodes except must_keep
-    all_nodes = set()
-    for node in subgraph.get_nodes():
-        all_nodes.add((node[0], node[1]))
-
-    removable = all_nodes - must_keep
-    nodes_list = sorted(list(removable), key=lambda x: (str(x[0]), x[1]))
-
-    if len(nodes_list) == 0:
-        # No nodes to remove
-        return subgraph, 0, True
-
-    # Track tests
-    tests_used = [0]
-
-    def test_candidate(candidate_nodes: List[Tuple]) -> bool:
-        """Test if candidate node set still violates."""
-        if tests_used[0] >= max_tests:
-            return False
-
-        tests_used[0] += 1
-
-        # Build subgraph with must_keep + candidate_nodes
-        keep_set = must_keep | set(candidate_nodes)
-        candidate = _build_subgraph_from_nodes(subgraph, keep_set)
-
-        return violation_tester(candidate)
-
-    # Run ddmin
-    minimal_nodes = _ddmin(nodes_list, test_candidate, max_tests - tests_used[0])
-
-    is_minimal = tests_used[0] < max_tests
-
-    # Build final subgraph
-    final_nodes = must_keep | set(minimal_nodes)
-    result = _build_subgraph_from_nodes(subgraph, final_nodes)
-
-    return result, tests_used[0], is_minimal
+    pass
 
 
 def _build_subgraph_from_nodes(template: Any, nodes: Set[Tuple[Any, str]]) -> Any:
@@ -287,30 +240,4 @@ def _build_subgraph_from_nodes(template: Any, nodes: Set[Tuple[Any, str]]) -> An
     Returns:
         New multi_layer_network with specified nodes
     """
-    from py3plex.core import multinet
-
-    result = multinet.multi_layer_network(directed=template.directed)
-
-    # Add nodes
-    for node, layer in sorted(nodes, key=lambda x: (str(x[0]), x[1])):
-        result.add_nodes([{"source": node, "type": layer}])
-
-    # Add edges between included nodes
-    edge_dicts = []
-    for edge in template.get_edges():
-        src, tgt, src_layer, tgt_layer, weight = _parse_edge(edge)
-
-        if (src, src_layer) in nodes and (tgt, tgt_layer) in nodes:
-            edge_dict = {
-                "source": src,
-                "target": tgt,
-                "source_type": src_layer,
-                "target_type": tgt_layer,
-                "weight": weight,
-            }
-            edge_dicts.append(edge_dict)
-
-    if edge_dicts:
-        result.add_edges(edge_dicts)
-
-    return result
+    pass

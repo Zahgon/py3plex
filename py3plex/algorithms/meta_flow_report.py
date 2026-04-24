@@ -443,7 +443,7 @@ class MetaFlowReport:
         Returns:
             Dictionary containing all analysis results
         """
-        return self._results.copy()
+        pass
 
     def get_top_nodes(
         self,
@@ -462,23 +462,7 @@ class MetaFlowReport:
         Returns:
             List of (node, value) tuples sorted by value
         """
-        if not self._results or category not in self._results:
-            return []
-
-        if measure not in self._results[category]:
-            return []
-
-        data = self._results[category][measure]
-        if not isinstance(data, dict):
-            return []
-
-        sorted_items = sorted(
-            data.items(),
-            key=lambda x: float(x[1]) if isinstance(x[1], (int, float)) else 0,
-            reverse=True
-        )
-
-        return sorted_items[:n]
+        pass
 
 
 def run_meta_analysis(

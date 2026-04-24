@@ -45,7 +45,7 @@ class OptimalLearner(Learner):
         kb = self.kb
 
         def has_min_sup(pred):
-            return kb.get_members(pred).count() >= self.min_sup
+            pass
 
         all_predicates = filter(has_min_sup, kb.predicates)
         rules = []

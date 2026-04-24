@@ -105,16 +105,7 @@ class Pipeline:
         Returns:
             Report containing experiment results
         """
-        state: Dict[str, Any] = {
-            "graph": graph,
-            "config": self.config,
-            "results": [],
-        }
-
-        for step in self.steps:
-            state = step.run(state)
-
-        return Report.from_state(state)
+        pass
 
 
 class Report:
@@ -145,7 +136,7 @@ class Report:
     @property
     def records(self) -> List[Dict[str, Any]]:
         """Return the result records."""
-        return self._records
+        pass
 
     @classmethod
     def from_state(cls, state: Dict[str, Any]) -> "Report":
@@ -158,7 +149,7 @@ class Report:
         Returns:
             Report instance
         """
-        return cls(config=state["config"], records=state["results"])
+        pass
 
     def to_dataframe(self) -> Any:
         """
@@ -170,9 +161,7 @@ class Report:
         Note:
             Pandas is imported lazily inside this method.
         """
-        import pandas as pd
-
-        return pd.DataFrame(self._records)
+        pass
 
     def to_markdown(self, path: str) -> None:
         """

@@ -495,7 +495,7 @@ def rewire_degree_preserving(n_swaps: int, on: Optional[TargetSpec] = None) -> R
     Returns:
         RewireDegreePreservingSpec instance
     """
-    return RewireDegreePreservingSpec(n_swaps=n_swaps, on=on)
+    pass
 
 
 def shuffle_weights(on: Optional[TargetSpec] = None, 
@@ -509,7 +509,7 @@ def shuffle_weights(on: Optional[TargetSpec] = None,
     Returns:
         ShuffleWeightsSpec instance
     """
-    return ShuffleWeightsSpec(on=on, preserve_layer=preserve_layer)
+    pass
 
 
 def knockout(nodes: Union[List, tuple], 
@@ -525,7 +525,4 @@ def knockout(nodes: Union[List, tuple],
     Returns:
         KnockoutSpec instance
     """
-    # Convert to tuples for immutability
-    nodes_tuple = tuple(nodes) if not isinstance(nodes, tuple) else nodes
-    layers_tuple = tuple(layers) if layers and not isinstance(layers, tuple) else layers
-    return KnockoutSpec(nodes=nodes_tuple, mode=mode, layers=layers_tuple)
+    pass

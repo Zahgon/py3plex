@@ -663,15 +663,7 @@ def onclick(event: Any) -> None:
     Args:
         event: Matplotlib event object
     """
-    logger.debug(
-        "%s click: button=%d, x=%d, y=%d, xdata=%f, ydata=%f",
-        "double" if event.dblclick else "single",
-        event.button,
-        event.x,
-        event.y,
-        event.xdata,
-        event.ydata,
-    )
+    pass
 
 
 def hairball_plot(

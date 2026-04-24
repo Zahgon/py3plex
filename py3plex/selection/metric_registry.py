@@ -98,20 +98,7 @@ class MetricRegistry:
         # Coverage
         def coverage(partition: Dict, net: Any, context: Dict) -> float:
             """Fraction of edges within communities."""
-            if not hasattr(net, "core_network"):
-                return 0.0
-            
-            intra = 0
-            total = 0
-            
-            for edge in net.core_network.edges():
-                total += 1
-                u, v = edge
-                if u in partition and v in partition:
-                    if partition[u] == partition[v]:
-                        intra += 1
-            
-            return intra / total if total > 0 else 0.0
+            pass
         
         self.register(MetricSpec(
             name="coverage",
@@ -124,20 +111,7 @@ class MetricRegistry:
         # Conductance proxy (cut ratio)
         def cut_ratio(partition: Dict, net: Any, context: Dict) -> float:
             """Ratio of cut edges to total edges (lower is better)."""
-            if not hasattr(net, "core_network"):
-                return 1.0
-            
-            cut = 0
-            total = 0
-            
-            for edge in net.core_network.edges():
-                total += 1
-                u, v = edge
-                if u in partition and v in partition:
-                    if partition[u] != partition[v]:
-                        cut += 1
-            
-            return cut / total if total > 0 else 0.0
+            pass
         
         self.register(MetricSpec(
             name="cut_ratio",
@@ -152,11 +126,7 @@ class MetricRegistry:
         # Singleton fraction
         def singleton_fraction(partition: Dict, net: Any, context: Dict) -> float:
             """Fraction of communities with only one member."""
-            from collections import Counter
-            counts = Counter(partition.values())
-            singletons = sum(1 for c in counts.values() if c == 1)
-            total = len(counts)
-            return singletons / total if total > 0 else 0.0
+            pass
         
         self.register(MetricSpec(
             name="singleton_fraction",
@@ -169,12 +139,7 @@ class MetricRegistry:
         # Community size entropy
         def community_size_entropy(partition: Dict, net: Any, context: Dict) -> float:
             """Shannon entropy of community sizes (higher = more balanced)."""
-            from collections import Counter
-            counts = Counter(partition.values())
-            sizes = np.array(list(counts.values()))
-            probs = sizes / sizes.sum()
-            entropy = -np.sum(probs * np.log(probs + 1e-10))
-            return float(entropy)
+            pass
         
         self.register(MetricSpec(
             name="community_size_entropy",
@@ -187,24 +152,7 @@ class MetricRegistry:
         # Number of communities deviation from target range
         def n_communities_deviation(partition: Dict, net: Any, context: Dict) -> float:
             """Deviation from target community count range (lower is better)."""
-            from collections import Counter
-            n_communities = len(Counter(partition.values()))
-            
-            # Default broad target range: sqrt(n) to n/10
-            n_nodes = len(partition)
-            target_min = max(2, int(np.sqrt(n_nodes)))
-            target_max = max(target_min + 1, n_nodes // 10)
-            
-            # Override from context if provided
-            target_min = context.get("target_n_communities_min", target_min)
-            target_max = context.get("target_n_communities_max", target_max)
-            
-            if target_min <= n_communities <= target_max:
-                return 0.0
-            elif n_communities < target_min:
-                return float(target_min - n_communities)
-            else:
-                return float(n_communities - target_max)
+            pass
         
         self.register(MetricSpec(
             name="n_communities_deviation",
@@ -219,10 +167,7 @@ class MetricRegistry:
         # Mean node entropy
         def mean_node_entropy_from_uq(partition: Dict, net: Any, context: Dict) -> float:
             """Mean per-node entropy from UQ (lower = more stable)."""
-            uq = context.get("uq")
-            if uq is None:
-                return float("nan")
-            return float(np.mean(uq.membership_entropy))
+            pass
         
         self.register(MetricSpec(
             name="mean_node_entropy",
@@ -235,10 +180,7 @@ class MetricRegistry:
         # VI mean
         def vi_mean_from_uq(partition: Dict, net: Any, context: Dict) -> float:
             """Mean VI from UQ (lower = more stable)."""
-            uq = context.get("uq")
-            if uq is None:
-                return float("nan")
-            return float(uq.vi_mean)
+            pass
         
         self.register(MetricSpec(
             name="vi_mean",
@@ -251,10 +193,7 @@ class MetricRegistry:
         # NMI mean
         def nmi_mean_from_uq(partition: Dict, net: Any, context: Dict) -> float:
             """Mean NMI from UQ (higher = more stable)."""
-            uq = context.get("uq")
-            if uq is None:
-                return float("nan")
-            return float(uq.nmi_mean)
+            pass
         
         self.register(MetricSpec(
             name="nmi_mean",
@@ -268,7 +207,7 @@ class MetricRegistry:
         """Register runtime metrics."""
         def runtime_ms(partition: Dict, net: Any, context: Dict) -> float:
             """Runtime in milliseconds (from context)."""
-            return context.get("runtime_ms", 0.0)
+            pass
         
         self.register(MetricSpec(
             name="runtime_ms",
@@ -290,11 +229,7 @@ class MetricRegistry:
             # Weight: 0.15 (moderate guardrail)
             def replica_consistency_wrapper(partition: Dict, net: Any, context: Dict) -> float:
                 """Replica consistency: coherence of node assignments across layers."""
-                try:
-                    return replica_consistency(partition, net)
-                except Exception as e:
-                    logger.warning(f"Failed to compute replica_consistency: {e}")
-                    return 0.0
+                pass
             
             self.register(MetricSpec(
                 name="replica_consistency",
@@ -309,11 +244,7 @@ class MetricRegistry:
             # Weight: 0.07 (light guardrail)
             def layer_entropy_wrapper(partition: Dict, net: Any, context: Dict) -> float:
                 """Layer entropy: normalized entropy of community sizes per layer."""
-                try:
-                    return layer_entropy(partition, net)
-                except Exception as e:
-                    logger.warning(f"Failed to compute layer_entropy: {e}")
-                    return 0.0
+                pass
             
             self.register(MetricSpec(
                 name="layer_entropy",
@@ -371,7 +302,7 @@ class MetricRegistry:
         Returns:
             List of MetricSpec objects
         """
-        return [m for m in self.metrics.values() if m.bucket == bucket]
+        pass
 
 
 # Global registry instance

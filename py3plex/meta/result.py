@@ -62,7 +62,7 @@ class MetaResult:
                 - network metadata fields (if any)
                 - provenance pointers (ast_hash, etc.)
         """
-        return self.network_effects.copy()
+        pass
 
     def to_dict(self) -> Dict[str, Any]:
         """Convert to JSON-serializable dictionary.

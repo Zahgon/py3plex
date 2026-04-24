@@ -131,23 +131,7 @@ class PatternNodeBuilder:
         Returns:
             Parent PatternQueryBuilder for chaining
         """
-        if layers == "*":
-            self._layer_constraint = LayerConstraint.wildcard()
-        elif isinstance(layers, str):
-            self._layer_constraint = LayerConstraint.one(layers)
-        else:
-            self._layer_constraint = LayerConstraint.set_of(set(layers))
-        
-        # Update node in pattern graph
-        node = PatternNode(
-            var=self._var,
-            labels=self._labels,
-            predicates=self._predicates,
-            layer_constraint=self._layer_constraint,
-        )
-        self._parent._pattern.add_node(node)
-        
-        return self._parent
+        pass
     
     def label(self, *labels: str) -> "PatternNodeBuilder":
         """Add labels to the node.
@@ -158,10 +142,7 @@ class PatternNodeBuilder:
         Returns:
             Self for chaining
         """
-        if self._labels is None:
-            self._labels = set()
-        self._labels.update(labels)
-        return self
+        pass
 
 
 class PatternEdgeBuilder:
@@ -242,15 +223,7 @@ class PatternEdgeBuilder:
         Returns:
             Parent PatternQueryBuilder for chaining
         """
-        self._layer_constraint = EdgeLayerConstraint.within(layer)
-        
-        # Update the last edge in the pattern
-        if self._parent._pattern.edges:
-            last_edge = self._parent._pattern.edges[-1]
-            if last_edge.src == self._src and last_edge.dst == self._dst:
-                last_edge.layer_constraint = self._layer_constraint
-        
-        return self._parent
+        pass
     
     def between_layers(self, src_layer: str, dst_layer: str) -> "PatternQueryBuilder":
         """Constrain edge to be between two specific layers.
@@ -262,15 +235,7 @@ class PatternEdgeBuilder:
         Returns:
             Parent PatternQueryBuilder for chaining
         """
-        self._layer_constraint = EdgeLayerConstraint.between(src_layer, dst_layer)
-        
-        # Update the last edge in the pattern
-        if self._parent._pattern.edges:
-            last_edge = self._parent._pattern.edges[-1]
-            if last_edge.src == self._src and last_edge.dst == self._dst:
-                last_edge.layer_constraint = self._layer_constraint
-        
-        return self._parent
+        pass
     
     def any_layer(self) -> "PatternQueryBuilder":
         """Allow edge to be in any layer.
@@ -278,15 +243,7 @@ class PatternEdgeBuilder:
         Returns:
             Parent PatternQueryBuilder for chaining
         """
-        self._layer_constraint = EdgeLayerConstraint.any_layer()
-        
-        # Update the last edge in the pattern
-        if self._parent._pattern.edges:
-            last_edge = self._parent._pattern.edges[-1]
-            if last_edge.src == self._src and last_edge.dst == self._dst:
-                last_edge.layer_constraint = self._layer_constraint
-        
-        return self._parent
+        pass
 
 
 class PatternQueryBuilder:
@@ -323,12 +280,7 @@ class PatternQueryBuilder:
         Returns:
             PatternNodeBuilder for configuring the node
         """
-        # Auto-add node if no predicates specified
-        node_builder = PatternNodeBuilder(self, var, labels)
-        # Add empty node immediately so builder chain works
-        node = PatternNode(var=var, labels=node_builder._labels)
-        self._pattern.add_node(node)
-        return node_builder
+        pass
     
     def edge(self, src: str, dst: str, directed: bool = False, 
              etype: Optional[str] = None) -> PatternEdgeBuilder:
@@ -343,11 +295,7 @@ class PatternQueryBuilder:
         Returns:
             PatternEdgeBuilder for configuring the edge
         """
-        edge_builder = PatternEdgeBuilder(self, src, dst, directed, etype)
-        # Add empty edge immediately so builder chain works
-        edge = PatternEdge(src=src, dst=dst, directed=directed, etype=etype)
-        self._pattern.add_edge(edge)
-        return edge_builder
+        pass
     
     def path(self, vars: Union[List[str], Tuple[str, ...]], directed: bool = False,
              etype: Optional[str] = None, length: Optional[int] = None) -> "PatternQueryBuilder":
@@ -365,20 +313,7 @@ class PatternQueryBuilder:
         Returns:
             Self for chaining
         """
-        if len(vars) < 2:
-            raise DslSyntaxError("Path must have at least 2 variables")
-        
-        # Create edges between consecutive variables
-        for i in range(len(vars) - 1):
-            edge = PatternEdge(
-                src=vars[i],
-                dst=vars[i + 1],
-                directed=directed,
-                etype=etype,
-            )
-            self._pattern.add_edge(edge)
-        
-        return self
+        pass
     
     def triangle(self, a: str, b: str, c: str, directed: bool = False) -> "PatternQueryBuilder":
         """Add a triangle motif.
@@ -394,15 +329,7 @@ class PatternQueryBuilder:
         Returns:
             Self for chaining
         """
-        edges = [
-            PatternEdge(src=a, dst=b, directed=directed),
-            PatternEdge(src=b, dst=c, directed=directed),
-            PatternEdge(src=c, dst=a, directed=directed),
-        ]
-        for edge in edges:
-            self._pattern.add_edge(edge)
-        
-        return self
+        pass
     
     def constraint(self, expr: str) -> "PatternQueryBuilder":
         """Add a global constraint.
@@ -417,8 +344,7 @@ class PatternQueryBuilder:
         Returns:
             Self for chaining
         """
-        self._pattern.add_constraint(expr)
-        return self
+        pass
     
     def returning(self, *vars: str) -> "PatternQueryBuilder":
         """Specify which variables to return in results.
@@ -429,8 +355,7 @@ class PatternQueryBuilder:
         Returns:
             Self for chaining
         """
-        self._pattern.return_vars = list(vars)
-        return self
+        pass
     
     def limit(self, n: int) -> "PatternQueryBuilder":
         """Limit the number of matches.

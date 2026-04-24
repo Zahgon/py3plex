@@ -185,23 +185,7 @@ class PluginRegistry:
         Returns:
             Dictionary with plugin metadata (name, version, author, description)
         """
-        if plugin_type not in self._plugins:
-            raise KeyError(f"Unknown plugin type: {plugin_type}")
-
-        if plugin_name not in self._plugins[plugin_type]:
-            raise KeyError(f"Plugin '{plugin_name}' not found in type '{plugin_type}'")
-
-        plugin_class = self._plugins[plugin_type][plugin_name]
-        # Create temporary instance to get metadata
-        instance = plugin_class()
-
-        return {
-            "name": instance.name,
-            "version": instance.version,
-            "author": instance.author,
-            "description": instance.description,
-            "type": plugin_type,
-        }
+        pass
 
     def unregister(self, plugin_type: str, plugin_name: str) -> None:
         """

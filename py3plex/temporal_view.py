@@ -265,7 +265,7 @@ class TemporalMultinetView:
         Returns:
             The wrapped multilayer network
         """
-        return self._base
+        pass
     
     @property
     def temporal_slice(self) -> TemporalSlice:

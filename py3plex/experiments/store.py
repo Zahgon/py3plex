@@ -167,13 +167,7 @@ class ExperimentStore:
         Raises:
             ExperimentNotFound: If no matching experiment exists.
         """
-        import shutil
-
-        exp_dir = self._resolve_dir(exp_id)
-        shutil.rmtree(exp_dir, ignore_errors=True)
-        # Remove from index
-        entries = [e for e in self._read_index() if not e["id"].startswith(exp_id)]
-        self._write_index(entries)
+        pass
 
     def list(
         self,
@@ -192,15 +186,7 @@ class ExperimentStore:
         Returns:
             List of index-entry dicts (not full Experiment objects).
         """
-        entries = list(reversed(self._read_index()))  # newest first
-        if tags:
-            tag_set = set(tags)
-            entries = [e for e in entries if tag_set.issubset(set(e.get("tags", [])))]
-        if engine:
-            entries = [e for e in entries if e.get("engine") == engine]
-        if limit is not None:
-            entries = entries[:limit]
-        return entries
+        pass
 
     def artifact_dir(self, exp_id: str) -> Path:
         """Return (and create if needed) the artifact directory for an experiment.
@@ -211,8 +197,7 @@ class ExperimentStore:
         Returns:
             :class:`Path` to the artifact directory (``<root>/<exp_id>/``).
         """
-        exp_dir = self._resolve_dir(exp_id)
-        return exp_dir
+        pass
 
     # ------------------------------------------------------------------
     # Internal

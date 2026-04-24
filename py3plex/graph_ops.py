@@ -315,41 +315,7 @@ class GroupedNodeFrame:
             ... )
             >>> df = result.to_pandas()
         """
-        # Group the data
-        groups: dict[tuple[Any, ...], list[dict[str, Any]]] = {}
-        for item in self.parent._data:
-            key = tuple(item.get(f) for f in self.group_fields)
-            if key not in groups:
-                groups[key] = []
-            groups[key].append(item)
-
-        # Compute aggregations for each group
-        summaries: list[dict[str, Any]] = []
-        for group_key, items in groups.items():
-            summary: dict[str, Any] = {}
-
-            # Add group key values
-            for i, field_name in enumerate(self.group_fields):
-                summary[field_name] = group_key[i]
-
-            # Compute each aggregation
-            for agg_name, (agg_field, agg_func) in aggregations.items():
-                values = [item.get(agg_field) for item in items if agg_field in item]
-                if values:
-                    try:
-                        summary[agg_name] = agg_func(values)
-                    except Exception:
-                        summary[agg_name] = None
-                else:
-                    summary[agg_name] = None
-
-            summaries.append(summary)
-
-        # Return a new NodeFrame with the summaries
-        return NodeFrame(
-            multinet=self.parent._multinet,
-            data=summaries,
-        )
+        pass
 
     # Alias for British spelling
     summarize = summarise
@@ -387,11 +353,11 @@ class NodeFrame:
     # Create private property aliases for internal use
     @property
     def _multinet(self) -> Any:
-        return self.multinet
+        pass
 
     @property
     def _data(self) -> list[dict[str, Any]]:
-        return self.data
+        pass
 
     def filter(self, predicate: Callable[[dict[str, Any]], bool]) -> NodeFrame:
         """Filter nodes using a predicate function.
@@ -407,8 +373,7 @@ class NodeFrame:
         Example:
             >>> frame.filter(lambda n: n["degree"] > 10)
         """
-        new_data = [item for item in self._data if predicate(item)]
-        return NodeFrame(multinet=self._multinet, data=new_data)
+        pass
 
     def filter_expr(self, expr: str) -> NodeFrame:
         """Filter nodes using an expression string.
@@ -424,15 +389,7 @@ class NodeFrame:
         Example:
             >>> frame.filter_expr("degree > 10 and layer == 'red'")
         """
-        new_data = []
-        for item in self._data:
-            try:
-                if _safe_eval_expr(expr, item):
-                    new_data.append(item)
-            except (ValueError, KeyError):
-                # Skip items that can't be evaluated
-                pass
-        return NodeFrame(multinet=self._multinet, data=new_data)
+        pass
 
     def select(self, *fields: str) -> NodeFrame:
         """Keep only the specified attributes in node dicts.
@@ -449,14 +406,7 @@ class NodeFrame:
         Example:
             >>> frame.select("id", "layer", "degree")
         """
-        if not fields:
-            return NodeFrame(multinet=self._multinet, data=copy.deepcopy(self._data))
-
-        new_data = []
-        for item in self._data:
-            new_item = {k: item[k] for k in fields if k in item}
-            new_data.append(new_item)
-        return NodeFrame(multinet=self._multinet, data=new_data)
+        pass
 
     def mutate(
         self, **new_fields: Callable[[dict[str, Any]], Any]
@@ -581,8 +531,7 @@ class NodeFrame:
         Example:
             >>> frame.tail(10)
         """
-        new_data = self._data[-n:] if n > 0 else []
-        return NodeFrame(multinet=self._multinet, data=new_data)
+        pass
 
     def sample(self, n: int = 5, seed: int | None = None) -> NodeFrame:
         """Randomly sample n nodes from the current selection.
@@ -620,21 +569,7 @@ class NodeFrame:
             >>> frame.distinct("id")
             >>> frame.distinct("layer", "degree")
         """
-        if not fields:
-            # Use all non-internal fields
-            fields = tuple(
-                k for k in (self._data[0].keys() if self._data else [])
-                if not k.startswith("_")
-            )
-
-        seen: set[tuple[Any, ...]] = set()
-        new_data = []
-        for item in self._data:
-            key = tuple(item.get(f) for f in fields)
-            if key not in seen:
-                seen.add(key)
-                new_data.append(item)
-        return NodeFrame(multinet=self._multinet, data=new_data)
+        pass
 
     def count(self) -> int:
         """Return the count of nodes in the current selection.
@@ -661,14 +596,7 @@ class NodeFrame:
         Example:
             >>> frame.rename(degree="node_degree", id="node_id")
         """
-        new_data = []
-        for item in self._data:
-            new_item = {}
-            for key, value in item.items():
-                new_key = renames.get(key, key)
-                new_item[new_key] = value
-            new_data.append(new_item)
-        return NodeFrame(multinet=self._multinet, data=new_data)
+        pass
 
     def drop(self, *fields: str) -> NodeFrame:
         """Drop specified fields from node dicts.
@@ -742,7 +670,7 @@ class NodeFrame:
         Example:
             >>> frame.take(10)
         """
-        return self.head(n)
+        pass
 
     def slice(self, start: int, end: int | None = None) -> NodeFrame:
         """Slice the data from start to end index.
@@ -758,8 +686,7 @@ class NodeFrame:
             >>> frame.slice(5, 15)  # rows 5-14
             >>> frame.slice(10)     # rows 10 to end
         """
-        new_data = self._data[start:end]
-        return NodeFrame(multinet=self._multinet, data=new_data)
+        pass
 
     def first(self) -> dict[str, Any] | None:
         """Return the first node dict or None if empty.
@@ -772,7 +699,7 @@ class NodeFrame:
         Example:
             >>> node = frame.filter(lambda n: n["layer"] == "ppi").first()
         """
-        return self._data[0] if self._data else None
+        pass
 
     def last(self) -> dict[str, Any] | None:
         """Return the last node dict or None if empty.
@@ -785,7 +712,7 @@ class NodeFrame:
         Example:
             >>> node = frame.arrange("degree", reverse=True).last()
         """
-        return self._data[-1] if self._data else None
+        pass
 
     def collect(self) -> list[dict[str, Any]]:
         """Return all node dicts as a list.
@@ -813,7 +740,7 @@ class NodeFrame:
             >>> degrees = frame.pluck("degree")
             >>> ids = frame.filter(lambda n: n["layer"] == "ppi").pluck("id")
         """
-        return [item.get(field) for item in self._data]
+        pass
 
     def group_by(self, *fields: str) -> GroupedNodeFrame:
         """Group nodes by one or more fields.
@@ -873,54 +800,7 @@ class NodeFrame:
         Example:
             >>> subgraph = frame.filter(lambda n: n["degree"] > 5).to_subgraph()
         """
-        from py3plex.core.multinet import multi_layer_network
-
-        if self._multinet is None:
-            return multi_layer_network(directed=False)
-
-        # Get the node tuples to keep
-        node_tuples = [item.get("_node_tuple") for item in self._data if "_node_tuple" in item]
-
-        if not node_tuples:
-            return multi_layer_network(
-                directed=self._multinet.directed,
-                network_type=self._multinet.network_type,
-            )
-
-        # Use py3plex's subnetwork method if available
-        if hasattr(self._multinet, 'subnetwork'):
-            return self._multinet.subnetwork(node_tuples, subset_by='node_layer_names')
-
-        # Fallback: Build a new network with selected nodes
-        new_net = multi_layer_network(
-            directed=self._multinet.directed,
-            network_type=self._multinet.network_type,
-        )
-
-        # Add selected nodes
-        for item in self._data:
-            node_id = item.get("id")
-            layer = item.get("layer", "default")
-            new_net.add_nodes([{"source": node_id, "type": layer}])
-
-        # Add edges between selected nodes
-        node_tuple_set = set(node_tuples)
-        for edge in self._multinet.get_edges(data=True):
-            if len(edge) >= 2:
-                source_tuple = edge[0]
-                target_tuple = edge[1]
-                if source_tuple in node_tuple_set and target_tuple in node_tuple_set:
-                    edge_data = edge[2] if len(edge) > 2 else {}
-                    if isinstance(source_tuple, tuple) and isinstance(target_tuple, tuple):
-                        new_net.add_edges([{
-                            "source": source_tuple[0],
-                            "target": target_tuple[0],
-                            "source_type": source_tuple[1] if len(source_tuple) > 1 else "default",
-                            "target_type": target_tuple[1] if len(target_tuple) > 1 else "default",
-                            **{k: v for k, v in edge_data.items() if k not in ["source", "target", "source_type", "target_type"]},
-                        }])
-
-        return new_net
+        pass
 
     def __len__(self) -> int:
         """Return the number of nodes in the current selection."""
@@ -965,40 +845,7 @@ class GroupedEdgeFrame:
         Returns:
             A new EdgeFrame whose "edges" are group summaries
         """
-        # Group the data
-        groups: dict[tuple[Any, ...], list[dict[str, Any]]] = {}
-        for item in self.parent._data:
-            key = tuple(item.get(f) for f in self.group_fields)
-            if key not in groups:
-                groups[key] = []
-            groups[key].append(item)
-
-        # Compute aggregations for each group
-        summaries: list[dict[str, Any]] = []
-        for group_key, items in groups.items():
-            summary: dict[str, Any] = {}
-
-            # Add group key values
-            for i, field_name in enumerate(self.group_fields):
-                summary[field_name] = group_key[i]
-
-            # Compute each aggregation
-            for agg_name, (agg_field, agg_func) in aggregations.items():
-                values = [item.get(agg_field) for item in items if agg_field in item]
-                if values:
-                    try:
-                        summary[agg_name] = agg_func(values)
-                    except Exception:
-                        summary[agg_name] = None
-                else:
-                    summary[agg_name] = None
-
-            summaries.append(summary)
-
-        return EdgeFrame(
-            multinet=self.parent._multinet,
-            data=summaries,
-        )
+        pass
 
     summarize = summarise
 
@@ -1035,11 +882,11 @@ class EdgeFrame:
     # Create private property aliases for internal use
     @property
     def _multinet(self) -> Any:
-        return self.multinet
+        pass
 
     @property
     def _data(self) -> list[dict[str, Any]]:
-        return self.data
+        pass
 
     def filter(self, predicate: Callable[[dict[str, Any]], bool]) -> EdgeFrame:
         """Filter edges using a predicate function.
@@ -1055,8 +902,7 @@ class EdgeFrame:
         Example:
             >>> frame.filter(lambda e: e.get("weight", 0) > 0.5)
         """
-        new_data = [item for item in self._data if predicate(item)]
-        return EdgeFrame(multinet=self._multinet, data=new_data)
+        pass
 
     def filter_expr(self, expr: str) -> EdgeFrame:
         """Filter edges using an expression string.
@@ -1070,14 +916,7 @@ class EdgeFrame:
         Example:
             >>> frame.filter_expr("weight > 0.5")
         """
-        new_data = []
-        for item in self._data:
-            try:
-                if _safe_eval_expr(expr, item):
-                    new_data.append(item)
-            except (ValueError, KeyError):
-                pass
-        return EdgeFrame(multinet=self._multinet, data=new_data)
+        pass
 
     def select(self, *fields: str) -> EdgeFrame:
         """Keep only the specified attributes in edge dicts.
@@ -1094,14 +933,7 @@ class EdgeFrame:
         Example:
             >>> frame.select("source", "target", "weight")
         """
-        if not fields:
-            return EdgeFrame(multinet=self._multinet, data=copy.deepcopy(self._data))
-
-        new_data = []
-        for item in self._data:
-            new_item = {k: item[k] for k in fields if k in item}
-            new_data.append(new_item)
-        return EdgeFrame(multinet=self._multinet, data=new_data)
+        pass
 
     def mutate(
         self, **new_fields: Callable[[dict[str, Any]], Any]
@@ -1189,8 +1021,7 @@ class EdgeFrame:
         Example:
             >>> frame.tail(10)
         """
-        new_data = self._data[-n:] if n > 0 else []
-        return EdgeFrame(multinet=self._multinet, data=new_data)
+        pass
 
     def sample(self, n: int = 5, seed: int | None = None) -> EdgeFrame:
         """Randomly sample n edges from the current selection.
@@ -1227,20 +1058,7 @@ class EdgeFrame:
         Example:
             >>> frame.distinct("source", "target")
         """
-        if not fields:
-            fields = tuple(
-                k for k in (self._data[0].keys() if self._data else [])
-                if not k.startswith("_")
-            )
-
-        seen: set[tuple[Any, ...]] = set()
-        new_data = []
-        for item in self._data:
-            key = tuple(item.get(f) for f in fields)
-            if key not in seen:
-                seen.add(key)
-                new_data.append(item)
-        return EdgeFrame(multinet=self._multinet, data=new_data)
+        pass
 
     def count(self) -> int:
         """Return the count of edges in the current selection.
@@ -1267,14 +1085,7 @@ class EdgeFrame:
         Example:
             >>> frame.rename(weight="edge_weight", source="from_node")
         """
-        new_data = []
-        for item in self._data:
-            new_item = {}
-            for key, value in item.items():
-                new_key = renames.get(key, key)
-                new_item[new_key] = value
-            new_data.append(new_item)
-        return EdgeFrame(multinet=self._multinet, data=new_data)
+        pass
 
     def drop(self, *fields: str) -> EdgeFrame:
         """Drop specified fields from edge dicts.
@@ -1348,7 +1159,7 @@ class EdgeFrame:
         Example:
             >>> frame.take(10)
         """
-        return self.head(n)
+        pass
 
     def slice(self, start: int, end: int | None = None) -> EdgeFrame:
         """Slice the data from start to end index.
@@ -1363,8 +1174,7 @@ class EdgeFrame:
         Example:
             >>> frame.slice(5, 15)  # rows 5-14
         """
-        new_data = self._data[start:end]
-        return EdgeFrame(multinet=self._multinet, data=new_data)
+        pass
 
     def first(self) -> dict[str, Any] | None:
         """Return the first edge dict or None if empty.
@@ -1377,7 +1187,7 @@ class EdgeFrame:
         Example:
             >>> edge = frame.filter(lambda e: e["source_layer"] == "ppi").first()
         """
-        return self._data[0] if self._data else None
+        pass
 
     def last(self) -> dict[str, Any] | None:
         """Return the last edge dict or None if empty.
@@ -1390,7 +1200,7 @@ class EdgeFrame:
         Example:
             >>> edge = frame.arrange("weight", reverse=True).last()
         """
-        return self._data[-1] if self._data else None
+        pass
 
     def collect(self) -> list[dict[str, Any]]:
         """Return all edge dicts as a list.
@@ -1417,7 +1227,7 @@ class EdgeFrame:
         Example:
             >>> weights = frame.pluck("weight")
         """
-        return [item.get(field) for item in self._data]
+        pass
 
     def group_by(self, *fields: str) -> GroupedEdgeFrame:
         """Group edges by one or more fields.

@@ -129,24 +129,7 @@ class CacheManager:
             @functools.wraps(func)
             def wrapper(obj_self, *args, **kwargs):
                 # Generate cache key from function name and arguments
-                cache_key = cache_manager._generate_cache_key(func.__name__, args, kwargs)
-                cache = cache_manager.get_cache(cache_name)
-                
-                # Check if result is cached
-                if cache_key in cache:
-                    return cache[cache_key]
-                
-                # Compute and cache result
-                result = func(obj_self, *args, **kwargs)
-                
-                # Implement LRU eviction if cache is full
-                if len(cache) >= cache_manager.max_size:
-                    # Remove oldest item (first key in dict)
-                    oldest_key = next(iter(cache))
-                    del cache[oldest_key]
-                
-                cache[cache_key] = result
-                return result
+                pass
             
             return wrapper
         return decorator
@@ -179,12 +162,7 @@ class CacheManager:
         Returns:
             Dictionary with cache sizes
         """
-        if cache_name is not None:
-            if cache_name in self._caches:
-                return {cache_name: len(self._caches[cache_name])}
-            return {cache_name: 0}
-        
-        return {name: len(cache) for name, cache in self._caches.items()}
+        pass
 
 
 def cached_property(cache_name: str = "default"):
@@ -209,14 +187,10 @@ def cached_property(cache_name: str = "default"):
         
         @functools.wraps(func)
         def getter(self):
-            if not hasattr(self, cache_attr):
-                value = func(self)
-                setattr(self, cache_attr, value)
-            return getattr(self, cache_attr)
+            pass
         
         def deleter(self):
-            if hasattr(self, cache_attr):
-                delattr(self, cache_attr)
+            pass
         
         return property(getter, None, deleter)
     
@@ -246,20 +220,7 @@ def invalidate_caches(*cache_names: str):
         @functools.wraps(func)
         def wrapper(self, *args, **kwargs):
             # Execute the original function
-            result = func(self, *args, **kwargs)
-            
-            # Invalidate specified caches
-            if hasattr(self, '_cache_manager'):
-                for cache_name in cache_names:
-                    self._cache_manager.clear_cache(cache_name)
-            
-            # Also clear lazy property caches
-            for cache_name in cache_names:
-                cache_attr = f"_lazy_{cache_name}"
-                if hasattr(self, cache_attr):
-                    delattr(self, cache_attr)
-            
-            return result
+            pass
         
         return wrapper
     return decorator

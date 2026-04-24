@@ -74,7 +74,7 @@ class TypeEnvironment:
     
     def get_computed_type(self, name: str) -> AttrType:
         """Get the type of a computed value."""
-        return self.computed_types.get(name, AttrType.UNKNOWN)
+        pass
     
     def add_layer(self, layer: str):
         """Add a layer reference."""
@@ -82,4 +82,4 @@ class TypeEnvironment:
     
     def has_layer(self, layer: str) -> bool:
         """Check if a layer is known."""
-        return layer in self.layer_refs
+        pass

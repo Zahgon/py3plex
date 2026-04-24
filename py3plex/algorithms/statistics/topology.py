@@ -21,9 +21,7 @@ def basic_pl_stats(degree_sequence: List[int]) -> Tuple[float, float]:
     Returns:
         Tuple of (alpha, sigma) values
     """
-
-    results = Fit(degree_sequence, discrete=True)
-    return (results.alpha, results.sigma)
+    pass
 
 
 def plot_power_law(

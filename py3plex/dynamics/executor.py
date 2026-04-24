@@ -375,11 +375,7 @@ def _get_layer_indices(layer_info: Dict[str, List[Any]],
     Returns:
         Dictionary mapping layer names to index arrays
     """
-    result = {}
-    for layer, nodes in layer_info.items():
-        indices = [node_to_idx[n] for n in nodes if n in node_to_idx]
-        result[layer] = np.array(indices, dtype=int)
-    return result
+    pass
 
 
 def _initialize_state(process_spec: ProcessSpec,
@@ -403,80 +399,4 @@ def _initialize_state(process_spec: ProcessSpec,
     Returns:
         Initial state array
     """
-    n = len(nodes)
-
-    if process_spec.name in ("SIS", "SIR"):
-        # Epidemic models: 0=S, 1=I, (2=R for SIR)
-        state = np.zeros(n, dtype=int)
-
-        if "infected" in initial:
-            infected_spec = initial["infected"]
-
-            if infected_spec.constant is not None:
-                if isinstance(infected_spec.constant, float) and 0 <= infected_spec.constant <= 1:
-                    # Fraction of nodes to infect
-                    fraction = infected_spec.constant
-                    n_infected = int(fraction * n)
-                    # Preserve the "at least one" behavior for small positive fractions,
-                    # but allow an explicit 0.0 to mean "infect nobody".
-                    if fraction > 0 and n_infected == 0 and n > 0:
-                        n_infected = 1
-                    if n_infected > 0:
-                        infected_indices = rng.choice(
-                            n, size=min(n_infected, n), replace=False
-                        )
-                        state[infected_indices] = 1
-                elif isinstance(infected_spec.constant, int):
-                    # Specific number of nodes
-                    n_infected = min(infected_spec.constant, n)
-                    infected_indices = rng.choice(n, size=n_infected, replace=False)
-                    state[infected_indices] = 1
-                else:
-                    # Try to find node by name
-                    for node, idx in node_to_idx.items():
-                        if isinstance(node, tuple) and node[0] == infected_spec.constant:
-                            state[idx] = 1
-                            break
-
-            elif infected_spec.query is not None:
-                # Execute query to get initial infected nodes
-                from py3plex.dsl import execute_ast
-                from py3plex.dsl.ast import Query
-
-                query = Query(explain=False, select=infected_spec.query)
-                result = execute_ast(network, query)
-
-                for node in result.items:
-                    if node in node_to_idx:
-                        state[node_to_idx[node]] = 1
-
-        return state
-
-    elif process_spec.name == "RANDOM_WALK":
-        # Random walk: 0=absent, 1=present (only one node has 1)
-        state = np.zeros(n, dtype=int)
-
-        if "start_node" in initial:
-            start_spec = initial["start_node"]
-
-            if start_spec.constant is not None:
-                # Find node by name
-                for node, idx in node_to_idx.items():
-                    if isinstance(node, tuple) and node[0] == start_spec.constant:
-                        state[idx] = 1
-                        break
-                else:
-                    # Node not found, start at random
-                    state[rng.integers(0, n)] = 1
-            else:
-                # Random start
-                state[rng.integers(0, n)] = 1
-        else:
-            # Default to random start
-            state[rng.integers(0, n)] = 1
-
-        return state
-
-    else:
-        # Default: all zeros
-        return np.zeros(n, dtype=int)
+    pass

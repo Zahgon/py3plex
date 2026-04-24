@@ -612,7 +612,7 @@ class multi_layer_network:
 
         Useful for cache-invalidation keys and provenance records.
         """
-        return self._network_version
+        pass
 
     def _bump_version(self) -> None:
         """Increment the mutation counter by 1 (no-op when suspended)."""
@@ -774,7 +774,7 @@ class multi_layer_network:
             >>> net.node_count
             1
         """
-        return len(self)
+        pass
 
     @property
     def edge_count(self) -> int:
@@ -790,9 +790,7 @@ class multi_layer_network:
             >>> net.edge_count
             1
         """
-        if self.core_network is None:
-            return 0
-        return self.core_network.number_of_edges()
+        pass
 
     @property
     def layer_count(self) -> int:
@@ -810,13 +808,7 @@ class multi_layer_network:
             >>> net.layer_count
             2
         """
-        if self.core_network is None:
-            return 0
-        try:
-            return len({n[1] for n in self.core_network.nodes()
-                       if isinstance(n, tuple) and len(n) >= 2})
-        except (TypeError, IndexError):
-            return 0
+        pass
 
     @property
     def layers(self) -> List[Any]:
@@ -834,14 +826,7 @@ class multi_layer_network:
             >>> net.layers
             ['social', 'work']
         """
-        if self.core_network is None:
-            return []
-        try:
-            unique_layers = {n[1] for n in self.core_network.nodes()
-                            if isinstance(n, tuple) and len(n) >= 2}
-            return sorted(unique_layers)
-        except (TypeError, IndexError):
-            return []
+        pass
 
     @property
     def is_empty(self) -> bool:
@@ -858,7 +843,7 @@ class multi_layer_network:
             >>> net.is_empty
             False
         """
-        return len(self) == 0
+        pass
 
     @property
     def layer_names(self) -> List[Any]:
@@ -882,8 +867,7 @@ class multi_layer_network:
             >>> net.layer_names == net.layers  # Alias relationship
             True
         """
-        # Return explicitly set value if available, otherwise fall back to layers
-        return getattr(self, '_layer_names', None) or self.layers
+        pass
 
     @layer_names.setter
     def layer_names(self, value: List[Any]) -> None:
@@ -892,7 +876,7 @@ class multi_layer_network:
         Args:
             value: List of layer identifiers
         """
-        self._layer_names = value
+        pass
 
     # ─────────────────────────────────────────────────────────────────────────
     # Convenience Factory Methods
@@ -939,9 +923,7 @@ class multi_layer_network:
             >>> net.edge_count
             2
         """
-        net = cls(network_type=network_type, directed=directed, verbose=False)
-        net.add_edges(edges, input_type=input_type)
-        return net
+        pass
 
     # ═════════════════════════════════════════════════════════════════════════
     # I/O Operations - Loading and Saving Networks
@@ -955,18 +937,7 @@ class multi_layer_network:
         Returns:
             self.ground_truth_communities
         """
-
-        community_assignments = {}
-        with open(cfile) as cf:
-            for line in cf:
-                line = line.strip().split()
-                community_assignments[line[0]] = line[1]
-
-        self.ground_truth_communities = {}
-        # reorder the mampings appropriately
-        for node in self.get_nodes():
-            com = community_assignments[node[0]]
-            self.ground_truth_communities[node] = com
+        pass
 
     def load_network(
         self,
@@ -1115,14 +1086,7 @@ class multi_layer_network:
             self.layer_name_map is filled, returns nothing.
 
         """
-
-        with open(mapping_name, "r+") as lf:
-            if header:
-                lf.readline()
-            for line in lf:
-                lid, lname = line.strip().split(" ")
-                self.layer_name_map[lname] = lid
-                self.layer_inverse_name_map[lid] = lname
+        pass
 
     def load_network_activity(self, activity_file):
         """Network activity loader
@@ -1135,11 +1099,7 @@ class multi_layer_network:
                    self.activity is filled.
 
         """
-
-        self.activity = parsers.load_edge_activity_raw(
-            activity_file, self.layer_name_map
-        )
-        self.activity = self.activity.sort_values(by=["timestamp"])
+        pass
 
     def to_json(self):
         """A method for exporting the graph to a json file
@@ -1158,14 +1118,7 @@ class multi_layer_network:
         """
         Convert the matrix to scipy-sparse version. This is useful for classification.
         """
-        if return_only:
-            return nx_to_scipy_sparse_matrix(self.core_network)
-
-        if replace_core:
-            self.core_network = nx_to_scipy_sparse_matrix(self.core_network)
-            self.core_sparse = None
-        else:
-            self.core_sparse = nx_to_scipy_sparse_matrix(self.core_network)
+        pass
 
     def load_temporal_edge_information(
         self,
@@ -1175,10 +1128,7 @@ class multi_layer_network:
         layer_mapping=None,
     ):
         """A method for loading temporal edge information"""
-
-        self.temporal_edges = parsers.load_temporal_edge_information(
-            input_file, input_type=input_type, layer_mapping=layer_mapping
-        )
+        pass
 
     # ═════════════════════════════════════════════════════════════════════════
     # Utility and Helper Methods
@@ -1203,7 +1153,7 @@ class multi_layer_network:
         Returns:
             Iterator of neighbor nodes
         """
-        return self.core_network.neighbors((node_id, layer_id))
+        pass
 
     # ═════════════════════════════════════════════════════════════════════════
     # Network Transformation and Conversion Methods
@@ -1281,21 +1231,7 @@ class multi_layer_network:
         """
         Internal function, for conversion between objects
         """
-
-        self.tmp_core_network = self.core_network
-        self.core_network = self._create_graph()
-
-        for edge in self.tmp_core_network.edges():
-            self.add_edges(
-                {
-                    "source": edge[0],
-                    "target": edge[1],
-                    "source_type": self.dummy_layer,
-                    "target_type": self.dummy_layer,
-                }
-            )
-        del self.tmp_core_network
-        return self
+        pass
 
     def sparse_to_px(self, directed=None):
         """Convert sparse matrix to py3plex format
@@ -1303,15 +1239,7 @@ class multi_layer_network:
         Args:
             directed: Whether the network is directed (uses self.directed if None)
         """
-
-        if directed is None:
-            directed = self.directed
-
-        self.core_network = nx_from_scipy_sparse_matrix(
-            self.core_network, create_using=(nx.DiGraph() if directed else nx.Graph())
-        )
-        self.add_dummy_layers()
-        self.sparse_enabled = False
+        pass
 
     # ═════════════════════════════════════════════════════════════════════════
     # Network Statistics and Analysis Methods
@@ -1758,75 +1686,7 @@ class multi_layer_network:
             - 'union' method preserves all nodes but may add isolated nodes to layers
             - Coupling edges are automatically created between layers
         """
-        if self.network_type == "multiplex":
-            raise ValueError("Network is already multiplex type")
-
-        # Validate method parameter first
-        if method not in ("intersection", "union"):
-            raise ValueError(f"Unknown method: {method}. Use 'intersection' or 'union'")
-
-        # Handle empty network
-        if self.core_network is None:
-            # Create empty multiplex network with initialized core_network
-            multiplex_net = multi_layer_network(
-                network_type="multiplex",
-                directed=self.directed,
-                verbose=False,
-                coupling_weight=self.coupling_weight
-            )
-            multiplex_net._initiate_network()
-            return multiplex_net
-
-        # Get all unique layers
-        layers = set()
-        nodes_by_layer = defaultdict(set)
-        
-        for node in self.get_nodes():
-            node_id, layer = node
-            layers.add(layer)
-            nodes_by_layer[layer].add(node_id)
-
-        # Determine aligned node set based on method
-        if method == "intersection":
-            # Keep only nodes present in ALL layers
-            if not layers:
-                aligned_nodes = set()
-            else:
-                aligned_nodes = set.intersection(*[nodes_by_layer[l] for l in layers])
-        else:  # method == "union"
-            # Keep all nodes, will add missing ones to each layer
-            aligned_nodes = set.union(*[nodes_by_layer[l] for l in layers]) if layers else set()
-
-        # Create new multiplex network
-        multiplex_net = multi_layer_network(
-            network_type="multiplex",
-            directed=self.directed,
-            verbose=False,
-            coupling_weight=self.coupling_weight
-        )
-        
-        # Initialize the core network
-        multiplex_net._initiate_network()
-
-        # Add aligned nodes to all layers
-        for node_id in aligned_nodes:
-            for layer in layers:
-                multiplex_net.core_network.add_node((node_id, layer))
-
-        # Copy edges that connect nodes in the aligned set
-        for edge in self.get_edges(data=True):
-            u, v, attr = edge
-            u_id, u_layer = u
-            v_id, v_layer = v
-            
-            # Only copy edge if both nodes are in aligned set
-            if u_id in aligned_nodes and v_id in aligned_nodes:
-                multiplex_net.core_network.add_edge(u, v, **attr)
-
-        # Create coupling edges
-        multiplex_net._couple_all_edges()
-
-        return multiplex_net
+        pass
 
     def to_multilayer(self, remove_coupling: bool = True) -> "multi_layer_network":
         """Convert a multiplex network to a multilayer network.
@@ -1863,51 +1723,7 @@ class multi_layer_network:
             - Coupling edges can be preserved or removed
             - After conversion, layers can independently add/remove nodes
         """
-        if self.network_type == "multilayer":
-            raise ValueError("Network is already multilayer type")
-
-        # Handle empty network
-        if self.core_network is None:
-            multilayer_net = multi_layer_network(
-                network_type="multilayer",
-                directed=self.directed,
-                verbose=False
-            )
-            multilayer_net._initiate_network()
-            return multilayer_net
-
-        # Create new multilayer network
-        multilayer_net = multi_layer_network(
-            network_type="multilayer",
-            directed=self.directed,
-            verbose=False
-        )
-        
-        # Initialize the core network
-        multilayer_net._initiate_network()
-
-        # Copy all nodes
-        for node in self.get_nodes():
-            multilayer_net.core_network.add_node(node)
-
-        # Copy edges, optionally filtering coupling edges
-        # For multiplex, get_edges with multiplex_edges=True returns (u, v, key, attr) 
-        for edge_data in self.get_edges(data=True, multiplex_edges=True):
-            if len(edge_data) == 4:
-                # Multiplex network with keys
-                u, v, key, attr = edge_data
-            else:
-                # Shouldn't happen, but handle 3-tuple case
-                u, v, attr = edge_data
-                key = 0
-            
-            # Skip coupling edges if requested
-            if remove_coupling and attr.get("type") == "coupling":
-                continue
-                
-            multilayer_net.core_network.add_edge(u, v, **attr)
-
-        return multilayer_net
+        pass
 
     def flatten_to_monoplex(self, method: str = "union") -> nx.Graph:
         """Flatten a multilayer/multiplex network to a single-layer graph.
@@ -1943,69 +1759,7 @@ class multi_layer_network:
             - Inter-layer edges are excluded (only intra-layer edges are kept)
             - Edge attributes other than weight are taken from first occurrence
         """
-        # Validate method parameter first
-        if method not in ("union", "first", "count"):
-            raise ValueError(f"Unknown method: {method}. Use 'union', 'first', or 'count'")
-            
-        # Create output graph
-        if self.directed:
-            flat_graph = nx.DiGraph()
-        else:
-            flat_graph = nx.Graph()
-
-        # Handle empty network
-        if self.core_network is None:
-            return flat_graph
-
-        # Collect unique nodes (strip layer info)
-        unique_nodes = set()
-        for node in self.get_nodes():
-            node_id, layer = node
-            unique_nodes.add(node_id)
-        
-        flat_graph.add_nodes_from(unique_nodes)
-
-        # Aggregate edges
-        edge_data = defaultdict(lambda: {'weight': 0, 'count': 0, 'attrs': None})
-        
-        for edge in self.get_edges(data=True):
-            u, v, attr = edge
-            u_id, u_layer = u
-            v_id, v_layer = v
-            
-            # Skip inter-layer edges (only aggregate intra-layer edges)
-            if u_layer != v_layer:
-                continue
-            
-            edge_key = (u_id, v_id)
-            
-            # Store attributes from first occurrence
-            if edge_data[edge_key]['attrs'] is None:
-                edge_data[edge_key]['attrs'] = dict(attr)
-            
-            # Accumulate based on method
-            if method == "union":
-                # Sum weights
-                weight = attr.get('weight', 1)
-                edge_data[edge_key]['weight'] += weight
-                edge_data[edge_key]['count'] += 1
-            elif method == "first":
-                # Keep first occurrence only
-                if edge_data[edge_key]['count'] == 0:
-                    edge_data[edge_key]['weight'] = attr.get('weight', 1)
-                edge_data[edge_key]['count'] += 1
-            elif method == "count":
-                # Count occurrences
-                edge_data[edge_key]['weight'] += 1
-                edge_data[edge_key]['count'] += 1
-
-        # Add aggregated edges to graph
-        for (u, v), data in edge_data.items():
-            attrs = data['attrs'] if data['attrs'] else {}
-            attrs['weight'] = data['weight']
-            flat_graph.add_edge(u, v, **attrs)
-
-        return flat_graph
+        pass
 
     def get_edges(self, data: bool = False, multiplex_edges: bool = False) -> Any:
         """Iterate over edges in the network.
@@ -2448,28 +2202,7 @@ class multi_layer_network:
         """
         Merge two px objects.
         """
-
-        all_edges = []
-        for edge in target_px_object.get_edges(data=True):
-            n1_name = edge[0][0]
-            n1_type = edge[0][1]
-            n2_name = edge[1][0]
-            n2_type = edge[1][1]
-            edge_type = edge[2].get("type")
-            edge_weight = edge[2].get("weight")
-            edge_obj = {
-                "source": n1_name,
-                "target": n2_name,
-                "type": edge_type,
-                "source_type": n1_type,
-                "target_type": n2_type,
-            }
-            if edge_weight is not None:
-                edge_obj["weight"] = edge_weight
-            all_edges.append(edge_obj)
-
-        self.add_edges(all_edges)
-        return self
+        pass
 
     def subnetwork(self, input_list=None, subset_by="node_layer_names"):
         """
@@ -2579,18 +2312,7 @@ class multi_layer_network:
             split_to_layers: Must be called before this method
             fill_tmp_with_edges: Add edges back to emptied layers
         """
-
-        if self.separate_layers is not None:
-            self.tmp_layers = []
-            for graph in self.separate_layers:
-                empty_graph = graph.copy()
-                empty_graph.remove_edges_from(graph.edges())
-                assert len(empty_graph.edges()) == 0
-                self.tmp_layers.append(empty_graph)
-        else:
-            self.monitor("Please,first call your_object.split_to_layers() method!")
-
-        self.monitor("Finished edge cleaning..")
+        pass
 
     def edges_from_temporal_table(self, edge_df):
         """Convert a temporal edge DataFrame to edge tuple list.
@@ -2629,21 +2351,7 @@ class multi_layer_network:
         See Also:
             fill_tmp_with_edges: Add these edges to layer graphs
         """
-
-        node_first_names = edge_df.node_first.values
-        node_second_names = edge_df.node_second.values
-        layer_names = edge_df.layer_name.values
-        edges = []
-        for enx, _en in enumerate(node_first_names):
-            edge = (
-                str(node_first_names[enx]),
-                str(node_second_names[enx]),
-                str(layer_names[enx]),
-                str(layer_names[enx]),
-                1,
-            )
-            edges.append(edge)
-        return edges
+        pass
 
     def fill_tmp_with_edges(self, edge_df):
         """Fill temporary layer graphs with edges from a DataFrame.
@@ -2685,22 +2393,7 @@ class multi_layer_network:
             remove_layer_edges: Creates empty layer graphs
             edges_from_temporal_table: Convert DataFrame to edge list
         """
-
-        node_first_names = edge_df.node_first.values
-        node_second_names = edge_df.node_second.values
-        layer_names = edge_df.layer_name.values
-        layer_edges = defaultdict(list)
-        for enx, _en in enumerate(node_first_names):
-            edge = (
-                (str(node_first_names[enx]), str(layer_names[enx])),
-                (str(node_second_names[enx]), str(layer_names[enx])),
-            )
-            layer_edges[layer_names[enx]].append(edge)
-
-        # fill layer by layer
-        for enx, layer in enumerate(self.layer_names):
-            layer_ed = layer_edges[layer]
-            self.tmp_layers[enx].add_edges_from(layer_ed)
+        pass
 
     def split_to_layers(
         self,
@@ -2832,18 +2525,7 @@ class multi_layer_network:
             centralities = network.monoplex_nx_wrapper("betweenness_centrality",
                                                        kwargs={"weight": "weight", "normalized": True})
         """
-
-        if kwargs is None:
-            kwargs = {}
-
-        # Validate that the method exists in NetworkX
-        if not hasattr(nx, method):
-            raise AttributeError(f"NetworkX has no method '{method}'")
-
-        # Get the NetworkX function and call it safely
-        nx_function = getattr(nx, method)
-        result = nx_function(self.core_network, **kwargs)
-        return result
+        pass
 
     def _generic_edge_dict_manipulator(self, edge_dict_list, target_function, raw: bool = False):
         """
@@ -2968,15 +2650,7 @@ class multi_layer_network:
             node_list: List of nodes or single node as [node_id, layer_id]
             target_function: Name of the method to call (e.g., 'add_node', 'remove_node')
         """
-        func = getattr(self.core_network, target_function)
-
-        if isinstance(node_list, list):
-            for node in node_list:
-                n1, l1 = node
-                func((n1, l1))
-        else:
-            n1, l1 = node_list
-            func((n1, l1))
+        pass
 
     def _unfreeze(self):
         """Unfreeze the network graph for modifications by creating a mutable copy."""
@@ -3211,28 +2885,19 @@ class multi_layer_network:
         """
         Remove nodes from the network
         """
-
-        if input_type == "dict":
-            self._generic_node_dict_manipulator(node_dict_list, "remove_node")
-
-        if input_type == "list":
-            self._generic_node_list_manipulator(node_dict_list, "remove_node")
-
-        self._bump_version()
+        pass
 
     def _get_num_layers(self):
         """
         Count layers
         """
-
-        self.number_of_layers = len({x[1] for x in self.get_nodes()})
+        pass
 
     def _get_num_nodes(self):
         """
         Count nodes
         """
-
-        self.number_of_unique_nodes = len({x[0] for x in self.get_nodes()})
+        pass
 
     def _node_layer_mappings(self):
 
@@ -3268,50 +2933,7 @@ class multi_layer_network:
             The returned matrix is the same as get_supra_adjacency_matrix(mtype='sparse')
             but with control over the specific sparse format used.
         """
-        if self.numeric_core_network is None:
-            self._encode_to_numeric()
-
-        # Get the sparse matrix
-        sparse_matrix = self.numeric_core_network
-
-        # Convert to requested format if needed
-        if sparsity_type != 'bsr':
-            method_name = SPARSE_FORMAT_METHODS.get(sparsity_type)
-            if method_name:
-                try:
-                    convert_method = getattr(sparse_matrix, method_name, None)
-                    if convert_method:
-                        return convert_method()
-                    else:
-                        import warnings
-                        warnings.warn(
-                            f"Sparse format '{sparsity_type}' conversion method '{method_name}' not available. "
-                            f"Returning matrix in {type(sparse_matrix).__name__} format.",
-                            UserWarning,
-                            stacklevel=2
-                        )
-                        return sparse_matrix
-                except Exception as e:
-                    import warnings
-                    warnings.warn(
-                        f"Failed to convert to '{sparsity_type}' format: {e}. "
-                        f"Returning matrix in {type(sparse_matrix).__name__} format.",
-                        UserWarning,
-                        stacklevel=2
-                    )
-                    return sparse_matrix
-            else:
-                import warnings
-                warnings.warn(
-                    f"Unknown sparse format '{sparsity_type}'. "
-                    f"Supported formats: {', '.join(SPARSE_FORMAT_METHODS.keys())}. "
-                    f"Returning matrix in {type(sparse_matrix).__name__} format.",
-                    UserWarning,
-                    stacklevel=2
-                )
-                return sparse_matrix
-
-        return sparse_matrix
+        pass
 
     def _encode_to_numeric(self):
         """Encode network to numeric format for matrix operations.
@@ -3392,14 +3014,7 @@ class multi_layer_network:
         """
         Plot the matrix -- this plots the supra-adjacency matrix
         """
-
-        if kwargs is None:
-            kwargs = {}
-        if server_mode:
-            return 0
-
-        adjmat = self.get_supra_adjacency_matrix(mtype="dense")
-        supra_adjacency_matrix_plot(adjmat, **kwargs)
+        pass
 
     # ═════════════════════════════════════════════════════════════════════════
     # Visualization Methods
@@ -3550,95 +3165,37 @@ class multi_layer_network:
 
     def get_nx_object(self):
         """Return only core network with proper annotations"""
-        return self.core_network
+        pass
 
     def test_scale_free(self):
         """
         Test the scale-free-nness of the network
         """
-        from py3plex.algorithms.statistics import topology
-        val_vect = sorted(dict(nx.degree(self.core_network)).values(), reverse=True)
-        alpha, sigma = topology.basic_pl_stats(val_vect)
-        return (alpha, sigma)
+        pass
 
     def get_label_matrix(self):
         """Return network labels"""
-        return self.labels
+        pass
 
     def _assign_types_for_hinmine(self):
         """
         Assign some basic types...
         """
-        for node in self.get_nodes(data=True):
-            node[1]["type"] = node[0][1]
+        pass
 
     def get_decomposition_cycles(self, cycle=None):
         """A supporting method for obtaining decomposition triplets"""
-        self._assign_types_for_hinmine()
-        if self.hinmine_network is None:
-            self.hinmine_network = load_hinmine_object(
-                self.core_network, self.label_delimiter
-            )
-        return hinmine_get_cycles(self.hinmine_network)
+        pass
 
     def get_decomposition(
         self, heuristic="all", cycle=None, parallel=False, alpha=1, beta=0
     ):
         """Core method for obtaining a network's decomposition in terms of relations"""
-
-        if heuristic == "all":
-            heuristic = [
-                "idf",
-                "tf",
-                "chi",
-                "ig",
-                "gr",
-                "delta",
-                "rf",
-                "okapi",
-            ]  # all available
-        if self.hinmine_network is None:
-            if self.verbose:
-                logger.info("Loading into a hinmine object..")
-            self.hinmine_network = load_hinmine_object(
-                self.core_network, self.label_delimiter
-            )
-
-        induced_net = 1
-        if beta > 0:
-            subset_nodes = []
-            for n in self.core_network.nodes(data=True):
-                if "labels" in n[1]:
-                    subset_nodes.append(n[0])
-            induced_net = self.core_network.subgraph(subset_nodes)
-            for e in induced_net.edges(data=True):
-                e[2]["weight"] = float(e[2]["weight"])
-            induced_net = nx_to_scipy_sparse_matrix(induced_net)
-
-        for x in heuristic:
-            try:
-
-                dout = hinmine_decompose(
-                    self.hinmine_network, heuristic=x, cycle=cycle, parallel=parallel
-                )
-                decomposition = dout.decomposed["decomposition"]
-
-                # use alpha and beta levels
-                final_decomposition = alpha * decomposition + beta * induced_net
-
-                #                print("Successfully decomposed: {}".format(x))
-
-                yield (final_decomposition, dout.label_matrix, x)
-
-            except Exception as es:
-                logger.error("No decomposition found for: %s", x)
-                logger.error(str(es))
+        pass
 
     def load_embedding(self, embedding_file):
         """Embedding loading method"""
-
-        self.embedding = parsers.parse_embedding(embedding_file)
-        return self
+        pass
 
     def get_degrees(self):
         """
@@ -3781,74 +3338,7 @@ class multi_layer_network:
         - Each edge in layer with prime p is connected to a cycle of length p
         - The cycle structure uniquely identifies the layer
         """
-        from itertools import count
-
-        from sympy import primerange
-
-        H = nx.Graph()
-        node_mapping = {}
-        edge_info = {}
-
-        # Handle empty network
-        if self.core_network is None:
-            return H, node_mapping, edge_info
-
-        # Build multiplex dict from current network structure
-        # Nodes in py3plex are stored as tuples: (node_id, layer_id)
-        multiplex = {}
-
-        for u, v in self.core_network.edges():
-            # u and v are tuples like ('1', 'A')
-            u_node, u_layer = u
-            v_node, v_layer = v
-
-            # Only include intra-layer edges (same layer)
-            if u_layer == v_layer:
-                if u_layer not in multiplex:
-                    multiplex[u_layer] = []
-                multiplex[u_layer].append((u_node, v_node))
-
-        # Step 1: create vertex-nodes
-        all_nodes = set()
-        for edges in multiplex.values():
-            for e in edges:
-                for n in e:
-                    all_nodes.add(n)
-
-        for node in all_nodes:
-            node_mapping[node] = f"v_{node}"
-            H.add_node(f"v_{node}")
-
-        # Step 2: assign prime-based signatures to layers
-        primes = list(primerange(2, 2000))
-        layer_to_prime = {
-            layer: primes[i] for i, layer in enumerate(sorted(multiplex.keys()))
-        }
-
-        eid = count()
-
-        for layer, edges in multiplex.items():
-            p = layer_to_prime[layer]
-            for u, v in edges:
-                y = f"e_{next(eid)}"
-                H.add_node(y)
-
-                # connect to endpoints
-                H.add_edges_from([(node_mapping[u], y), (node_mapping[v], y)])
-
-                # attach the signature cycle C_p
-                cycle_nodes = [f"{y}_s{i}" for i in range(p - 1)]
-                H.add_nodes_from(cycle_nodes)
-                sig_edges = [(y, cycle_nodes[0])]
-                sig_edges += [
-                    (cycle_nodes[i], cycle_nodes[i + 1]) for i in range(p - 2)
-                ]
-                sig_edges.append((cycle_nodes[-1], y))
-                H.add_edges_from(sig_edges)
-
-                edge_info[y] = (layer, (u, v))
-
-        return H, node_mapping, edge_info
+        pass
 
     # ═════════════════════════════════════════════════════════════════════════
     # Ricci Curvature and Ricci Flow Methods
@@ -3977,94 +3467,7 @@ class multi_layer_network:
             >>> # Compute on supra-graph
             >>> result = net.compute_ollivier_ricci(mode="supra", inplace=False)  # doctest: +SKIP
         """
-        if not RICCI_AVAILABLE:
-            raise RicciBackendNotAvailable()
-
-        if mode not in ["core", "layers", "supra"]:
-            raise ValueError(f"Invalid mode: {mode}. Must be 'core', 'layers', or 'supra'.")
-
-        if self.core_network is None:
-            raise ValueError("Core network is not initialized.")
-
-        result = {}
-
-        if mode == "core":
-            # Compute on aggregated core network
-            G_curved = compute_ollivier_ricci_single_graph(
-                self.core_network,
-                alpha=alpha,
-                weight_attr=weight_attr,
-                curvature_attr=curvature_attr,
-                verbose=verbose,
-                backend_kwargs=backend_kwargs,
-            )
-            if inplace:
-                self.core_network = G_curved
-            result["core"] = G_curved
-
-        elif mode == "layers":
-            # Get all unique layers
-            all_layers = set([n[1] for n in self.core_network.nodes()
-                            if isinstance(n, tuple) and len(n) >= 2])
-
-            # Determine which layers to process
-            if layers is None:
-                layers_to_process = all_layers
-            else:
-                layers_to_process = set(layers)
-                # Validate layer identifiers
-                invalid_layers = layers_to_process - all_layers
-                if invalid_layers:
-                    raise ValueError(f"Invalid layer identifiers: {invalid_layers}")
-
-            # Process each layer
-            for layer in layers_to_process:
-                # Get subnetwork for this layer
-                subnet = self.subnetwork([layer], subset_by='layers')
-
-                # Compute curvature
-                G_curved = compute_ollivier_ricci_single_graph(
-                    subnet.core_network,
-                    alpha=alpha,
-                    weight_attr=weight_attr,
-                    curvature_attr=curvature_attr,
-                    verbose=verbose,
-                    backend_kwargs=backend_kwargs,
-                )
-
-                if inplace:
-                    # Update edges in the main core_network
-                    for u, v, data in G_curved.edges(data=True):
-                        if curvature_attr in data:
-                            # Update curvature in the core network
-                            if self.core_network.has_edge(u, v):
-                                for key in self.core_network[u][v]:
-                                    self.core_network[u][v][key][curvature_attr] = data[curvature_attr]
-
-                result[layer] = G_curved
-
-        elif mode == "supra":
-            # Build supra-graph
-            G_supra = self._build_supra_graph(
-                weight_attr=weight_attr,
-                interlayer_weight=interlayer_weight
-            )
-
-            # Compute curvature on supra-graph
-            G_supra_curved = compute_ollivier_ricci_single_graph(
-                G_supra,
-                alpha=alpha,
-                weight_attr=weight_attr,
-                curvature_attr=curvature_attr,
-                verbose=verbose,
-                backend_kwargs=backend_kwargs,
-            )
-
-            # Note: For supra mode, we don't update core_network even if inplace=True,
-            # as the supra-graph is a different representation
-            result["supra"] = G_supra_curved
-
-        return result
+        pass
 
     def compute_ollivier_ricci_flow(
         self,
@@ -4131,100 +3534,7 @@ class multi_layer_network:
             >>> # Apply to each layer
             >>> result = net.compute_ollivier_ricci_flow(mode="layers", iterations=10)  # doctest: +SKIP
         """
-        if not RICCI_AVAILABLE:
-            raise RicciBackendNotAvailable()
-
-        if mode not in ["core", "layers", "supra"]:
-            raise ValueError(f"Invalid mode: {mode}. Must be 'core', 'layers', or 'supra'.")
-
-        if self.core_network is None:
-            raise ValueError("Core network is not initialized.")
-
-        result = {}
-
-        if mode == "core":
-            # Compute Ricci flow on aggregated core network
-            G_flow = compute_ollivier_ricci_flow_single_graph(
-                self.core_network,
-                alpha=alpha,
-                iterations=iterations,
-                method=method,
-                weight_attr=weight_attr,
-                curvature_attr=curvature_attr,
-                verbose=verbose,
-                backend_kwargs=backend_kwargs,
-            )
-            if inplace:
-                self.core_network = G_flow
-            result["core"] = G_flow
-
-        elif mode == "layers":
-            # Get all unique layers
-            all_layers = set([n[1] for n in self.core_network.nodes()
-                            if isinstance(n, tuple) and len(n) >= 2])
-
-            # Determine which layers to process
-            if layers is None:
-                layers_to_process = all_layers
-            else:
-                layers_to_process = set(layers)
-                # Validate layer identifiers
-                invalid_layers = layers_to_process - all_layers
-                if invalid_layers:
-                    raise ValueError(f"Invalid layer identifiers: {invalid_layers}")
-
-            # Process each layer
-            for layer in layers_to_process:
-                # Get subnetwork for this layer
-                subnet = self.subnetwork([layer], subset_by='layers')
-
-                # Compute Ricci flow
-                G_flow = compute_ollivier_ricci_flow_single_graph(
-                    subnet.core_network,
-                    alpha=alpha,
-                    iterations=iterations,
-                    method=method,
-                    weight_attr=weight_attr,
-                    curvature_attr=curvature_attr,
-                    verbose=verbose,
-                    backend_kwargs=backend_kwargs,
-                )
-
-                if inplace:
-                    # Update edges in the main core_network
-                    for u, v, data in G_flow.edges(data=True):
-                        # Update both weight and curvature in the core network
-                        if self.core_network.has_edge(u, v):
-                            for key in self.core_network[u][v]:
-                                if weight_attr in data:
-                                    self.core_network[u][v][key][weight_attr] = data[weight_attr]
-                                if curvature_attr in data:
-                                    self.core_network[u][v][key][curvature_attr] = data[curvature_attr]
-
-                result[layer] = G_flow
-
-        elif mode == "supra":
-            # Build supra-graph
-            G_supra = self._build_supra_graph(
-                weight_attr=weight_attr,
-                interlayer_weight=interlayer_weight
-            )
-
-            # Compute Ricci flow on supra-graph
-            G_supra_flow = compute_ollivier_ricci_flow_single_graph(
-                G_supra,
-                alpha=alpha,
-                iterations=iterations,
-                method=method,
-                weight_attr=weight_attr,
-                curvature_attr=curvature_attr,
-                verbose=verbose,
-                backend_kwargs=backend_kwargs,
-            )
-
-            result["supra"] = G_supra_flow
-
-        return result
+        pass
 
     def visualize_ricci_core(
         self,
@@ -4272,18 +3582,7 @@ class multi_layer_network:
             visualize_ricci_layers: Per-layer visualization with Ricci flow
             visualize_ricci_supra: Supra-graph visualization with Ricci flow
         """
-        from py3plex.visualization.ricci_multilayer_vis import (
-            visualize_multilayer_ricci_core,
-        )
-
-        return visualize_multilayer_ricci_core(
-            self,
-            alpha=alpha,
-            iterations=iterations,
-            layout_type=layout_type,
-            dim=dim,
-            **kwargs
-        )
+        pass
 
     def visualize_ricci_layers(
         self,
@@ -4326,19 +3625,7 @@ class multi_layer_network:
             visualize_ricci_core: Core network visualization with Ricci flow
             visualize_ricci_supra: Supra-graph visualization with Ricci flow
         """
-        from py3plex.visualization.ricci_multilayer_vis import (
-            visualize_multilayer_ricci_layers,
-        )
-
-        return visualize_multilayer_ricci_layers(
-            self,
-            layers=layers,
-            alpha=alpha,
-            iterations=iterations,
-            layout_type=layout_type,
-            share_layout=share_layout,
-            **kwargs
-        )
+        pass
 
     def visualize_ricci_supra(
         self,
@@ -4377,18 +3664,7 @@ class multi_layer_network:
             visualize_ricci_core: Core network visualization with Ricci flow
             visualize_ricci_layers: Per-layer visualization with Ricci flow
         """
-        from py3plex.visualization.ricci_multilayer_vis import (
-            visualize_multilayer_ricci_supra,
-        )
-
-        return visualize_multilayer_ricci_supra(
-            self,
-            alpha=alpha,
-            iterations=iterations,
-            layout_type=layout_type,
-            dim=dim,
-            **kwargs
-        )
+        pass
 
     # ═════════════════════════════════════════════════════════════════════════
     # DSL Query Methods
@@ -4479,29 +3755,7 @@ class multi_layer_network:
         - "layer_with_prime_2" corresponds to the first layer
         - "layer_with_prime_3" corresponds to the second layer, etc.
         """
-        multiplex = {}
-
-        for n in H.nodes():
-            # Heuristic: edge-nodes are adjacent to two vertex-nodes (starting with 'v_')
-            v_neighbors = [v for v in H[n] if str(v).startswith("v_")]
-            if len(v_neighbors) == 2:
-                # Find cycle length by checking signature nodes
-                # The edge-node is connected to signature nodes forming a cycle
-                all_neighbors = list(H[n])
-                signature_neighbors = [
-                    v for v in all_neighbors if not str(v).startswith("v_")
-                ]
-
-                # The cycle includes the edge-node itself plus all signature nodes
-                # For a cycle of length p, we have: edge-node + (p-1) signature nodes
-                cycle_len = len(signature_neighbors) + 1
-
-                layer = f"layer_with_prime_{cycle_len}"
-                u = str(v_neighbors[0]).replace("v_", "")
-                v = str(v_neighbors[1]).replace("v_", "")
-                multiplex.setdefault(layer, []).append((u, v))
-
-        return multiplex
+        pass
 
     # ═════════════════════════════════════════════════════════════════════════
     # Community/Partition Management Methods
@@ -4596,14 +3850,7 @@ class multi_layer_network:
         >>> print(net.get_partition('A', 'L1'))
         0
         """
-        # Handle different input formats
-        if layer is None and isinstance(node, tuple) and len(node) == 2:
-            node, layer = node
-
-        node_tuple = (node, layer)
-        if node_tuple in self.core_network.nodes:
-            return self.core_network.nodes[node_tuple].get("community")
-        return None
+        pass
 
     def get_partition_by_name(self, name: str = "default") -> Optional[Dict[Tuple[Any, Any], int]]:
         """
@@ -4704,14 +3951,7 @@ class multi_layer_network:
         >>> print(net.get_node_attribute('A', 'score', 'L1'))
         42.0
         """
-        # Handle different input formats
-        if layer is None and isinstance(node, tuple) and len(node) == 2:
-            node, layer = node
-
-        node_tuple = (node, layer)
-        if node_tuple in self.core_network.nodes:
-            return self.core_network.nodes[node_tuple].get(attribute)
-        return None
+        pass
 
     def set_node_attribute(
         self, node: Any, attribute: str, value: Any, layer: Any = None

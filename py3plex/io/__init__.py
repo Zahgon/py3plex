@@ -73,22 +73,7 @@ def save_to_arrow(network, path: Union[str, Path], **kwargs) -> None:
         >>> # ... build network ...
         >>> save_to_arrow(net, "network.arrow")
     """
-    # Check if it's already a MultiLayerGraph
-    if isinstance(network, MultiLayerGraph):
-        graph = network
-    else:
-        # Assume it's a multi_layer_network, convert with metadata
-        from .multinet_bridge import multinet_to_multilayergraph_with_metadata
-        graph, metadata = multinet_to_multilayergraph_with_metadata(network)
-        
-        # Store metadata in graph attributes for now
-        # Later we'll enhance Arrow format to store this properly
-        if not hasattr(graph, 'attributes') or graph.attributes is None:
-            graph.attributes = {}
-        graph.attributes['__p3x_metadata'] = metadata
-    
-    # Write using the Arrow writer
-    write(graph, path, format='arrow', **kwargs)
+    pass
 
 
 def load_from_arrow(path: Union[str, Path], as_multinet: bool = True, **kwargs):
@@ -112,15 +97,7 @@ def load_from_arrow(path: Union[str, Path], as_multinet: bool = True, **kwargs):
         >>> graph = load_from_arrow("network.arrow", as_multinet=False)
         >>> # Returns MultiLayerGraph
     """
-    # Read using Arrow reader
-    graph = read(path, format='arrow', **kwargs)
-    
-    if as_multinet:
-        # Convert to multi_layer_network
-        from .multinet_bridge import multilayergraph_to_multinet
-        return multilayergraph_to_multinet(graph)
-    else:
-        return graph
+    pass
 
 
 def save_network_to_parquet(network, path: Union[str, Path], **kwargs) -> None:
@@ -149,15 +126,7 @@ def save_network_to_parquet(network, path: Union[str, Path], **kwargs) -> None:
         >>> # ... build network ...
         >>> save_network_to_parquet(net, "network_dir")
     """
-    try:
-        from .parquet_format import save_network_to_parquet as _save
-        _save(network, path)
-    except ImportError:
-        from py3plex.exceptions import Py3plexIOError
-        raise Py3plexIOError(
-            "PyArrow is required for Parquet support. "
-            "Install it with: pip install pyarrow"
-        )
+    pass
 
 
 def load_network_from_parquet(path: Union[str, Path], **kwargs):
@@ -183,13 +152,5 @@ def load_network_from_parquet(path: Union[str, Path], **kwargs):
         >>> from py3plex.io import load_network_from_parquet
         >>> net = load_network_from_parquet("network_dir")
     """
-    try:
-        from .parquet_format import load_network_from_parquet as _load
-        return _load(path)
-    except ImportError:
-        from py3plex.exceptions import Py3plexIOError
-        raise Py3plexIOError(
-            "PyArrow is required for Parquet support. "
-            "Install it with: pip install pyarrow"
-        )
+    pass
 

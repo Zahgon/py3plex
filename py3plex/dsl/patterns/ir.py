@@ -58,12 +58,12 @@ class LayerConstraint:
     @staticmethod
     def set_of(layers: Set[str]) -> "LayerConstraint":
         """Create constraint for a set of layers."""
-        return LayerConstraint(kind="set", value=layers)
+        pass
     
     @staticmethod
     def wildcard() -> "LayerConstraint":
         """Create wildcard constraint (any layer)."""
-        return LayerConstraint(kind="wildcard", value=None)
+        pass
     
     def matches(self, layer: str) -> bool:
         """Check if a layer satisfies this constraint."""
@@ -115,17 +115,17 @@ class EdgeLayerConstraint:
     @staticmethod
     def within(layer: str) -> "EdgeLayerConstraint":
         """Create constraint for edges within a single layer."""
-        return EdgeLayerConstraint(kind="within", layer=layer)
+        pass
     
     @staticmethod
     def between(src_layer: str, dst_layer: str) -> "EdgeLayerConstraint":
         """Create constraint for edges between two layers."""
-        return EdgeLayerConstraint(kind="between", src_layer=src_layer, dst_layer=dst_layer)
+        pass
     
     @staticmethod
     def any_layer() -> "EdgeLayerConstraint":
         """Create constraint that accepts any edge."""
-        return EdgeLayerConstraint(kind="any")
+        pass
     
     def matches(self, src_layer: str, dst_layer: str) -> bool:
         """Check if an edge satisfies this constraint."""
@@ -281,7 +281,7 @@ class PatternGraph:
     
     def add_constraint(self, constraint: str) -> None:
         """Add a global constraint."""
-        self.constraints.append(constraint)
+        pass
     
     def get_return_vars(self) -> List[str]:
         """Get the list of variables to return."""

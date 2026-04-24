@@ -47,18 +47,12 @@ def _type_name(op: LogicalOp) -> str:
 
 def _wrap(op: LogicalOp, new_child: LogicalOp) -> LogicalOp:
     """Return *op* with its first child replaced by *new_child*."""
-    result = copy.copy(op)
-    result.children = [new_child] + list(op.children[1:])
-    return result
+    pass
 
 
 def _swap_children(parent: LogicalOp, child: LogicalOp) -> LogicalOp:
     """Lift *child* above *parent*, making *parent* a child of *child*."""
-    new_parent = copy.copy(parent)
-    new_parent.children = list(child.children)
-    new_child = copy.copy(child)
-    new_child.children = [new_parent] + list(child.children[1:])
-    return new_child
+    pass
 
 
 # ---------------------------------------------------------------------------
@@ -200,12 +194,7 @@ class ReorderFiltersBySelectivity(OptimizationRule):
     def apply(self, plan: LogicalOp) -> LogicalOp:
         # Simple heuristic: layer predicates first, then equality, then range
         def _priority(pred: object) -> int:
-            s = str(pred)
-            if "layer" in s:
-                return 0
-            if "__eq" in s or "=" in s:
-                return 1
-            return 2
+            pass
 
         new_plan = copy.copy(plan)
         new_plan.predicates = sorted(  # type: ignore[attr-defined]

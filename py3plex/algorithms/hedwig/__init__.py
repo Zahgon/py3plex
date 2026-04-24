@@ -154,32 +154,7 @@ def rule_kernel(target: Any) -> Tuple[Any, List[Any]]:
     # else:
     #     logger.info('Ranks detected - starting learner.')
 
-    learner_cls = {"heuristic": HeuristicLearner, "optimal": OptimalLearner}[
-        arguments["learner"]
-    ]
-    learner = learner_cls(
-        knowledgebase,
-        n=arguments["beam"],
-        min_sup=int(arguments["support"] * knowledgebase.n_examples()),
-        target=target,
-        depth=arguments["depth"],
-        sim=0.9,
-        use_negations=arguments["negations"],
-        optimal_subclass=arguments["optimalsubclass"],
-    )
-
-    rules = learner.induce()
-
-    if knowledgebase.is_discrete_target():
-        # if arguments['adjust'] == 'fdr':
-        #     logger.info('Validating rules, FDR = %.3f' % arguments['FDR'])
-        # elif arguments['adjust'] == 'fwer':
-        #     logger.info('Validating rules, alpha = %.3f' % arguments['alpha'])
-        rules = validator_object.test(
-            rules, alpha=arguments["alpha"], q=arguments["FDR"]
-        )
-
-    return (target, rules)
+    pass
 
 
 def run_learner(

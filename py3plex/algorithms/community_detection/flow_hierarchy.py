@@ -151,19 +151,7 @@ class FlowHierarchyResult:
         Dict[Any, int]
             Mapping from nodes to community IDs.
         """
-        if scale is None:
-            # Return partition at maximum stability
-            best_scale = max(self.stability_scores, key=self.stability_scores.get)
-            return self.hierarchy_levels[best_scale]
-
-        # Find closest available scale
-        if scale in self.hierarchy_levels:
-            return self.hierarchy_levels[scale]
-
-        # Find nearest scale
-        available_scales = sorted(self.hierarchy_levels.keys())
-        nearest = min(available_scales, key=lambda s: abs(s - scale))
-        return self.hierarchy_levels[nearest]
+        pass
 
     def get_flat_partition(self, n_communities: Optional[int] = None) -> Dict[Any, int]:
         """
@@ -179,20 +167,7 @@ class FlowHierarchyResult:
         Dict[Any, int]
             Mapping from nodes to community IDs.
         """
-        if n_communities is None:
-            return self.get_partition()
-
-        # Find scale yielding closest to n_communities
-        best_scale = None
-        best_diff = float("inf")
-        for scale, partition in self.hierarchy_levels.items():
-            n_comms = len(set(partition.values()))
-            diff = abs(n_comms - n_communities)
-            if diff < best_diff:
-                best_diff = diff
-                best_scale = scale
-
-        return self.hierarchy_levels[best_scale]
+        pass
 
     def summary(self) -> str:
         """Generate a summary report."""

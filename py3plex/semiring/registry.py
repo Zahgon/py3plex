@@ -125,32 +125,19 @@ def _register_builtins():
     # Tropical lexicographic semiring
     def tropical_lex_plus(a, b):
         """Lexicographic min: compare first by cost, then by switches."""
-        cost_a, switches_a = a
-        cost_b, switches_b = b
-        if cost_a < cost_b:
-            return a
-        elif cost_a > cost_b:
-            return b
-        else:
-            # Equal cost: prefer fewer switches
-            return a if switches_a <= switches_b else b
+        pass
     
     def tropical_lex_times(a, b):
         """Componentwise addition."""
-        return (a[0] + b[0], a[1] + b[1])
+        pass
     
     def tropical_lex_eq(a, b):
         """Tuple equality."""
-        return a[0] == b[0] and a[1] == b[1]
+        pass
     
     def tropical_lex_leq(a, b):
         """Lexicographic order."""
-        if a[0] < b[0]:
-            return True
-        elif a[0] > b[0]:
-            return False
-        else:
-            return a[1] <= b[1]
+        pass
     
     tropical_lex = SemiringSpec(
         name="tropical_lex",

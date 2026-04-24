@@ -263,24 +263,4 @@ def NoRC_communities(
     fine_range=3,
 ):
 
-    if community_range is None:
-        community_range = [1, 3, 5, 7, 11, 20, 40, 50, 100, 200, 300]
-    try:
-        network = network.core_network
-    except AttributeError:
-        pass
-
-    partition = NoRC_communities_main(
-        network,
-        verbose=True,
-        clustering_scheme=clustering_scheme,
-        prob_threshold=prob_threshold,
-        parallel_step=parallel_step,
-        community_range=community_range,
-        fine_range=fine_range,
-    )
-
-    if output == "mapping":
-        return None
-    else:
-        return partition
+    pass

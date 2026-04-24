@@ -37,17 +37,12 @@ class CandidateSpec:
     
     def _generate_id(self) -> str:
         """Generate unique contestant ID from name and params."""
-        # Sort params for stable hash
-        param_str = ",".join(f"{k}={v}" for k, v in sorted(self.params.items()))
-        if param_str:
-            return f"{self.name}:{param_str}"
-        else:
-            return self.name
+        pass
 
     @property
     def algo_name(self) -> str:
         """Backward-compatible alias used by older auto-select code paths."""
-        return self.name
+        pass
 
 
 class CommunityRegistry:
@@ -251,10 +246,7 @@ class CommunityRegistry:
         Returns:
             CandidateSpec or None
         """
-        for candidate in self.candidates:
-            if candidate.contestant_id == contestant_id:
-                return candidate
-        return None
+        pass
 
 
 def build_registry_from_capabilities(

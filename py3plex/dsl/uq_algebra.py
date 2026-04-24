@@ -473,15 +473,7 @@ class UQAlgebra:
         Raises:
             UQIdempotenceViolation: If values are identical but would be changed
         """
-        if len(values) <= 1:
-            return
-        
-        # Check if all values are structurally identical
-        hashes = [v.structural_hash() for v in values]
-        if len(set(hashes)) == 1:
-            # All values are identical - idempotence should preserve them
-            # This is validated after aggregation
-            pass
+        pass
     
     @staticmethod
     def validate_compatibility(values: List[UQValue]) -> None:
@@ -760,42 +752,7 @@ class UQAlgebra:
             Due to variance propagation, exact associativity may not hold for
             uncertainty (std), but mean should always be associative.
         """
-        # Compute (a ⊕ b) ⊕ c
-        ab = cls.aggregate_mean([a, b])
-        left = cls.aggregate_mean([ab, c])
-        
-        # Compute a ⊕ (b ⊕ c)
-        bc = cls.aggregate_mean([b, c])
-        right = cls.aggregate_mean([a, bc])
-        
-        # Direct computation a ⊕ b ⊕ c
-        direct = cls.aggregate_mean([a, b, c])
-        
-        # Compare results - mean should be exact, std within tolerance
-        mean_diff = abs(left.mean - right.mean)
-        
-        # For std, we check both are close to the direct computation
-        # since variance propagation can differ by path.
-        # We allow 10x more tolerance for std because variance propagation
-        # is path-dependent: Var(w1*X1 + w2*(w3*X2 + w4*X3)) != Var((w1*w2)*X1 + ...)
-        # even though means remain associative.
-        left_std_diff = abs(left.std - direct.std)
-        right_std_diff = abs(right.std - direct.std)
-        
-        if mean_diff > tolerance:
-            raise UQAssociativityViolation(
-                f"Associativity violation: (a⊕b)⊕c != a⊕(b⊕c). "
-                f"Mean diff: {mean_diff:.9f}, Tolerance: {tolerance}"
-            )
-        
-        # Allow more tolerance for std due to variance propagation path-dependence
-        std_tolerance = tolerance * 10
-        if left_std_diff > std_tolerance or right_std_diff > std_tolerance:
-            # This is acceptable - variance propagation can vary by path
-            # We only raise if mean is violated
-            pass
-        
-        return True
+        pass
     
     @classmethod
     def check_commutativity(
@@ -816,24 +773,7 @@ class UQAlgebra:
         Raises:
             UQCommutativityViolation: If commutativity is violated beyond tolerance
         """
-        # Compute a ⊕ b
-        ab = cls.aggregate_mean([a, b])
-        
-        # Compute b ⊕ a
-        ba = cls.aggregate_mean([b, a])
-        
-        # Compare results
-        mean_diff = abs(ab.mean - ba.mean)
-        std_diff = abs(ab.std - ba.std)
-        
-        if mean_diff > tolerance or std_diff > tolerance:
-            raise UQCommutativityViolation(
-                f"Commutativity violation: a⊕b != b⊕a. "
-                f"Mean diff: {mean_diff:.9f}, Std diff: {std_diff:.9f}, "
-                f"Tolerance: {tolerance}"
-            )
-        
-        return True
+        pass
 
 
 def convert_to_uqvalue(data: Any) -> UQValue:
@@ -882,16 +822,4 @@ def enforce_uq_algebra(func):
     Use this decorator on functions that perform UQ aggregation to ensure
     algebraic laws are checked.
     """
-    def wrapper(*args, **kwargs):
-        # Call the function
-        result = func(*args, **kwargs)
-        
-        # Validate result is UQValue
-        if not isinstance(result, UQValue):
-            raise UQClosureViolation(
-                f"Function {func.__name__} did not return UQValue (got {type(result).__name__})"
-            )
-        
-        return result
-    
-    return wrapper
+    pass

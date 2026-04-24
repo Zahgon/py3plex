@@ -408,39 +408,7 @@ def _run_infomap(
     codelength : float
         Infomap codelength (lower is better).
     """
-    try:
-        import infomap
-    except ImportError:
-        raise AlgorithmError(
-            "Infomap algorithm requires infomap package",
-            suggestions=["Install with: pip install infomap"]
-        )
-    
-    G = network.core_network
-    
-    # Create Infomap object
-    if seed is not None:
-        im = infomap.Infomap(f"--seed {seed}")
-    else:
-        im = infomap.Infomap()
-    
-    # Add network
-    for u, v, data in G.edges(data=True):
-        weight = data.get('weight', 1.0)
-        im.add_link(u, v, weight)
-    
-    # Run
-    im.run()
-    
-    # Extract partition
-    partition = {}
-    for node in im.tree:
-        if node.is_leaf:
-            partition[node.node_id] = node.module_id
-    
-    codelength = im.codelength
-    
-    return partition, codelength
+    pass
 
 
 def _perturb_network(

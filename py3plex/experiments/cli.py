@@ -24,10 +24,7 @@ from typing import Any, Dict, List, Optional
 
 def _get_store(args: argparse.Namespace) -> "Any":
     """Return an ExperimentStore, using --store-dir if provided."""
-    from py3plex.experiments.store import ExperimentStore
-
-    path = getattr(args, "store_dir", None)
-    return ExperimentStore(path=path)
+    pass
 
 
 # ---------------------------------------------------------------------------
@@ -37,31 +34,7 @@ def _get_store(args: argparse.Namespace) -> "Any":
 
 def cmd_experiment_list(args: argparse.Namespace) -> int:
     """List stored experiments."""
-    store = _get_store(args)
-    tags: Optional[List[str]] = args.tags.split(",") if getattr(args, "tags", None) else None
-    engine: Optional[str] = getattr(args, "engine", None)
-    limit: Optional[int] = getattr(args, "limit", None)
-
-    entries = store.list(tags=tags, engine=engine, limit=limit)
-    if not entries:
-        print("No experiments found.")
-        return 0
-
-    fmt = getattr(args, "format", "table")
-    if fmt == "json":
-        print(json.dumps(entries, indent=2, default=str))
-    else:
-        # table format
-        header = f"{'ID':<26} {'Engine':<20} {'Created':<28} {'Tags'}"
-        print(header)
-        print("-" * 90)
-        for e in entries:
-            tags_str = ",".join(e.get("tags") or [])
-            print(
-                f"{e.get('id', ''):<26} {e.get('engine', ''):<20} "
-                f"{e.get('created_utc', ''):<28} {tags_str}"
-            )
-    return 0
+    pass
 
 
 # ---------------------------------------------------------------------------
@@ -71,19 +44,7 @@ def cmd_experiment_list(args: argparse.Namespace) -> int:
 
 def cmd_experiment_show(args: argparse.Namespace) -> int:
     """Show full detail of one experiment."""
-    from py3plex.experiments.errors import ExperimentNotFound
-
-    store = _get_store(args)
-    exp_id: str = args.id
-    try:
-        exp = store.load(exp_id)
-    except ExperimentNotFound as exc:
-        print(f"Error: {exc}", file=sys.stderr)
-        return 1
-
-    data = exp.to_dict()
-    print(json.dumps(data, indent=2, default=str))
-    return 0
+    pass
 
 
 # ---------------------------------------------------------------------------
@@ -107,52 +68,7 @@ def cmd_experiment_run(args: argparse.Namespace) -> int:
           "notes": "exploratory run"
         }
     """
-    from py3plex.core import multinet
-    from py3plex.dsl import execute_query
-    from py3plex.experiments.runner import ExperimentRunner
-    from py3plex.experiments.store import ExperimentStore
-
-    config_path = Path(args.config)
-    if not config_path.exists():
-        print(f"Error: config file not found: {config_path}", file=sys.stderr)
-        return 1
-
-    try:
-        with config_path.open() as fh:
-            cfg: Dict[str, Any] = json.load(fh)
-    except Exception as exc:
-        print(f"Error reading config: {exc}", file=sys.stderr)
-        return 1
-
-    # Load network
-    net_path = cfg.get("network", "")
-    if not net_path:
-        print("Error: 'network' key required in config", file=sys.stderr)
-        return 1
-
-    try:
-        net = multinet.multi_layer_network(directed=cfg.get("directed", False))
-        net.load_network(net_path, input_type=cfg.get("input_type", "multiedgelist"))
-    except Exception as exc:
-        print(f"Error loading network: {exc}", file=sys.stderr)
-        return 1
-
-    query_str = cfg.get("query", "SELECT nodes")
-    try:
-        result = execute_query(net, query_str)
-    except Exception as exc:
-        print(f"Error executing query: {exc}", file=sys.stderr)
-        return 1
-
-    store_path = getattr(args, "store_dir", None)
-    runner = ExperimentRunner(store=ExperimentStore(path=store_path))
-    exp = runner.record_query_result(
-        result,
-        notes=cfg.get("notes"),
-        tags=cfg.get("tags", []),
-    )
-    print(f"Experiment recorded: {exp.id}")
-    return 0
+    pass
 
 
 # ---------------------------------------------------------------------------
@@ -162,23 +78,7 @@ def cmd_experiment_run(args: argparse.Namespace) -> int:
 
 def cmd_experiment_reproduce(args: argparse.Namespace) -> int:
     """Attempt to reproduce a stored experiment."""
-    from py3plex.experiments.errors import ExperimentNotFound, ReproductionError
-    from py3plex.experiments.runner import ExperimentRunner
-
-    store = _get_store(args)
-    exp_id: str = args.id
-    runner = ExperimentRunner(store=store)
-
-    try:
-        runner.reproduce(exp_id, network=None)
-    except ExperimentNotFound as exc:
-        print(f"Error: {exc}", file=sys.stderr)
-        return 1
-    except ReproductionError as exc:
-        # Provide guidance
-        print(f"Reproduction info: {exc}", file=sys.stderr)
-        return 2
-    return 0
+    pass
 
 
 # ---------------------------------------------------------------------------
@@ -188,57 +88,7 @@ def cmd_experiment_reproduce(args: argparse.Namespace) -> int:
 
 def cmd_experiment_export(args: argparse.Namespace) -> int:
     """Export experiment metadata to JSON or CSV."""
-    from py3plex.experiments.errors import ExperimentNotFound
-
-    store = _get_store(args)
-    exp_id: str = args.id
-    out_path = Path(args.output) if getattr(args, "output", None) else None
-    fmt: str = getattr(args, "format", "json")
-
-    try:
-        exp = store.load(exp_id)
-    except ExperimentNotFound as exc:
-        print(f"Error: {exc}", file=sys.stderr)
-        return 1
-
-    data = exp.to_dict()
-
-    if fmt == "json":
-        text = json.dumps(data, indent=2, default=str)
-        if out_path:
-            out_path.write_text(text)
-            print(f"Exported to {out_path}")
-        else:
-            print(text)
-    elif fmt == "csv":
-        # Flatten top-level scalar fields to CSV
-        try:
-            import csv as _csv
-            import io
-
-            flat: Dict[str, Any] = {
-                k: v
-                for k, v in data.items()
-                if isinstance(v, (str, int, float, bool, type(None)))
-            }
-            buf = io.StringIO()
-            writer = _csv.DictWriter(buf, fieldnames=list(flat.keys()))
-            writer.writeheader()
-            writer.writerow(flat)
-            text = buf.getvalue()
-            if out_path:
-                out_path.write_text(text)
-                print(f"Exported to {out_path}")
-            else:
-                print(text)
-        except Exception as exc:
-            print(f"CSV export error: {exc}", file=sys.stderr)
-            return 1
-    else:
-        print(f"Unknown format: {fmt!r}. Use 'json' or 'csv'.", file=sys.stderr)
-        return 1
-
-    return 0
+    pass
 
 
 # ---------------------------------------------------------------------------

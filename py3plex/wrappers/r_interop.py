@@ -129,92 +129,7 @@ def to_igraph_for_r(
         mode preserves full multilayer structure but creates a more complex
         object with tuple-based vertex names.
     """
-    if not IGRAPH_AVAILABLE:
-        raise ImportError(
-            "python-igraph is required for R interop. "
-            "Install with: pip install python-igraph"
-        )
-
-    # Handle layer-specific extraction
-    if layer is not None:
-        return _extract_layer_to_igraph(network, layer)
-
-    # Handle new I/O system (MultiLayerGraph)
-    if NEW_IO_AVAILABLE and hasattr(network, "__class__"):
-        if network.__class__.__name__ == "MultiLayerGraph":
-            return to_igraph(network, mode=mode)
-
-    # Handle legacy multi_layer_network
-    if isinstance(network, multi_layer_network):
-        # Convert to NetworkX first, then to igraph
-        nx_graph = network.core_network
-
-        if nx_graph is None:
-            # Handle empty network - create empty igraph
-            import igraph as ig
-
-            return ig.Graph(directed=False)
-
-        # Use NetworkX to igraph conversion
-        if not isinstance(
-            nx_graph, (nx.Graph, nx.DiGraph, nx.MultiGraph, nx.MultiDiGraph)
-        ):
-            raise ConversionError(
-                f"core_network must be a NetworkX graph, got {type(nx_graph)}"
-            )
-
-        # Convert NetworkX to igraph using NetworkX's built-in method
-        # This is the most reliable approach for legacy networks
-        try:
-            import igraph as ig
-
-            # Get basic structure
-            if nx_graph.is_directed():
-                g = ig.Graph(directed=True)
-            else:
-                g = ig.Graph(directed=False)
-
-            # Add vertices
-            node_to_idx = {}
-            for idx, node in enumerate(nx_graph.nodes()):
-                g.add_vertex(name=str(node))
-                node_to_idx[node] = idx
-                # Add node attributes
-                for attr, value in nx_graph.nodes[node].items():
-                    if attr not in g.vs[idx].attributes():
-                        try:
-                            g.vs[idx][attr] = value
-                        except (TypeError, ValueError):
-                            # Skip non-serializable attributes
-                            pass
-
-            # Add edges
-            edge_list = []
-            for src, dst in nx_graph.edges():
-                edge_list.append((node_to_idx[src], node_to_idx[dst]))
-
-            g.add_edges(edge_list)
-
-            # Add edge attributes if available
-            edge_idx = 0
-            for src, dst, data in nx_graph.edges(data=True):
-                for attr, value in data.items():
-                    try:
-                        g.es[edge_idx][attr] = value
-                    except (TypeError, ValueError):
-                        # Skip non-serializable attributes
-                        pass
-                edge_idx += 1
-
-            return g
-
-        except Exception as e:
-            raise ConversionError(f"Failed to convert network to igraph: {e}")
-
-    raise ConversionError(
-        f"Unsupported network type: {type(network)}. "
-        "Expected multi_layer_network or MultiLayerGraph."
-    )
+    pass
 
 
 def _extract_layer_to_igraph(
@@ -230,67 +145,7 @@ def _extract_layer_to_igraph(
     Returns:
         igraph.Graph of the specified layer
     """
-    if not IGRAPH_AVAILABLE:
-        raise ImportError("python-igraph is required")
-
-    import igraph as ig
-
-    # For legacy networks
-    if isinstance(network, multi_layer_network):
-        # Get subgraph for specific layer
-        nx_graph = network.core_network
-        if nx_graph is None:
-            raise ConversionError("Network has no core_network")
-
-        # Filter edges belonging to the layer
-        layer_edges = []
-        for src, dst, data in nx_graph.edges(data=True):
-            # Check if edge belongs to the specified layer
-            src_type = data.get("source_type", data.get("src_layer", None))
-            dst_type = data.get("target_type", data.get("dst_layer", None))
-            if src_type == layer and dst_type == layer:
-                layer_edges.append((src, dst, data))
-
-        # Create subgraph
-        layer_graph = nx.MultiDiGraph() if nx_graph.is_directed() else nx.MultiGraph()
-        for src, dst, data in layer_edges:
-            layer_graph.add_edge(src, dst, **data)
-
-        # Convert to igraph
-        g = ig.Graph(directed=layer_graph.is_directed())
-        node_to_idx = {}
-        for idx, node in enumerate(layer_graph.nodes()):
-            g.add_vertex(name=str(node))
-            node_to_idx[node] = idx
-
-        edge_list = [
-            (node_to_idx[src], node_to_idx[dst]) for src, dst in layer_graph.edges()
-        ]
-        g.add_edges(edge_list)
-
-        return g
-
-    # For new I/O system
-    if NEW_IO_AVAILABLE and hasattr(network, "layers"):
-        if layer not in network.layers:
-            raise ConversionError(f"Layer '{layer}' not found in network")
-
-        # Create filtered graph with only edges from specified layer
-        filtered = MultiLayerGraph(directed=network.directed)
-        filtered.add_layer(network.layers[layer])
-
-        # Add all nodes
-        for node_id, node in network.nodes.items():
-            filtered.add_node(node)
-
-        # Add only edges from specified layer
-        for edge in network.edges:
-            if edge.src_layer == layer and edge.dst_layer == layer:
-                filtered.add_edge(edge)
-
-        return to_igraph(filtered, mode="union")
-
-    raise ConversionError(f"Cannot extract layer from {type(network)}")
+    pass
 
 
 def export_edgelist(
@@ -473,33 +328,7 @@ def export_graph_data(network: Union[multi_layer_network, Any]) -> Dict[str, Any
         is_directed <- graph_data$directed
         ```
     """
-    result = {
-        "nodes": export_nodelist(network, include_attributes=True),
-        "edges": export_edgelist(network, include_attributes=True),
-        "layers": [],
-        "directed": False,
-        "attributes": {},
-    }
-
-    # Handle new I/O system
-    if NEW_IO_AVAILABLE and hasattr(network, "layers"):
-        # Handle both dict and list types for layers
-        if isinstance(network.layers, dict):
-            result["layers"] = list(network.layers.keys())
-        else:
-            result["layers"] = list(network.layers)
-        result["directed"] = network.directed
-        if hasattr(network, "attributes"):
-            result["attributes"] = network.attributes
-
-    # Handle legacy network
-    elif isinstance(network, multi_layer_network):
-        if hasattr(network, "layers"):
-            result["layers"] = list(network.layers)
-        if network.core_network is not None:
-            result["directed"] = network.core_network.is_directed()
-
-    return result
+    pass
 
 
 def export_adjacency(
@@ -538,22 +367,7 @@ def export_adjacency(
         eigen(adj_matrix)
         ```
     """
-    # Convert to igraph first
-    g = to_igraph_for_r(network, mode=mode, layer=layer)
-
-    # Get adjacency matrix from igraph
-    adj_matrix = g.get_adjacency()
-
-    # Convert to nested list (R-friendly format)
-    n = g.vcount()
-    result = []
-    for i in range(n):
-        row = []
-        for j in range(n):
-            row.append(float(adj_matrix[i, j]))
-        result.append(row)
-
-    return result
+    pass
 
 
 def get_layer_names(network: Union[multi_layer_network, Any]) -> List[str]:

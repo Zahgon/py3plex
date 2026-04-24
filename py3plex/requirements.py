@@ -598,34 +598,11 @@ class AlgorithmCompatibilityError(Py3plexException):
     
     def format_concise(self) -> str:
         """Format as concise error message for CLI."""
-        lines = [str(self.args[0]) if self.args else "Algorithm compatibility error"]
-        lines.append("")
-        
-        # Show top 2 errors
-        errors = [d for d in self.diagnostics if d.severity == DiagnosticSeverity.ERROR]
-        for diag in errors[:2]:
-            lines.append(f"  • {diag.message}")
-            if diag.fixes:
-                lines.append(f"    Fix: {diag.fixes[0].description}")
-        
-        if len(errors) > 2:
-            lines.append(f"  ... and {len(errors) - 2} more error(s)")
-        
-        lines.append("")
-        lines.append("Use --verbose for full diagnostic details")
-        
-        return "\n".join(lines)
+        pass
     
     def format_verbose(self) -> str:
         """Format as verbose error message with all diagnostics."""
-        lines = [str(self.args[0]) if self.args else "Algorithm compatibility error"]
-        lines.append("=" * 60)
-        
-        for diag in self.diagnostics:
-            lines.append("")
-            lines.append(diag.format(use_color=True))
-        
-        return "\n".join(lines)
+        pass
 
 
 def requires(requirements: AlgoRequirements, register: bool = True):
@@ -672,49 +649,7 @@ def requires(requirements: AlgoRequirements, register: bool = True):
         @wraps(func)
         def wrapper(network, *args, **kwargs):
             # Get network capabilities
-            if hasattr(network, 'capabilities'):
-                net_caps = network.capabilities()
-            else:
-                # Fallback for networks without capabilities() method
-                # This allows gradual adoption
-                return func(network, *args, **kwargs)
-            
-            # Extract relevant kwargs
-            seed = kwargs.get('seed') or kwargs.get('random_state')
-            uq_requested = kwargs.get('uq', False) or kwargs.get('uncertainty', False)
-            uq_method = kwargs.get('uq_method')
-            
-            # Check compatibility
-            diagnostics = check_compat(
-                net_caps,
-                requirements,
-                algorithm_name=func.__name__,
-                seed=seed,
-                uq_requested=uq_requested,
-                uq_method=uq_method,
-            )
-            
-            # Filter errors and warnings
-            errors = [d for d in diagnostics if d.severity == DiagnosticSeverity.ERROR]
-            warnings = [d for d in diagnostics if d.severity == DiagnosticSeverity.WARNING]
-            
-            # Raise if errors
-            if errors:
-                raise AlgorithmCompatibilityError(
-                    diagnostics=diagnostics,
-                    algo_name=func.__name__,
-                )
-            
-            # Execute function
-            result = func(network, *args, **kwargs)
-            
-            # Attach warnings to result if it has metadata
-            if warnings and hasattr(result, 'meta'):
-                if 'diagnostics' not in result.meta:
-                    result.meta['diagnostics'] = []
-                result.meta['diagnostics'].extend([w.to_dict() for w in warnings])
-            
-            return result
+            pass
         
         return wrapper
     
@@ -743,42 +678,7 @@ def validate_module_algorithms(module, exempt_patterns: Optional[List[str]] = No
         >>> if not all_valid:
         ...     print(f"Missing requirements: {missing}")
     """
-    import inspect
-    
-    if exempt_patterns is None:
-        exempt_patterns = []
-    
-    missing_requirements = []
-    
-    # Get all public callable objects from module
-    for name, obj in inspect.getmembers(module):
-        # Skip private/protected members
-        if name.startswith('_'):
-            continue
-        
-        # Skip exempted patterns
-        if any(pattern in name for pattern in exempt_patterns):
-            continue
-        
-        # Check if it's a function (not a class)
-        if inspect.isfunction(obj) or inspect.ismethod(obj):
-            # Check if it has requirements attribute
-            if not hasattr(obj, 'requirements'):
-                missing_requirements.append(name)
-        elif inspect.isclass(obj):
-            # For classes, check their public methods
-            for method_name, method in inspect.getmembers(obj, predicate=inspect.isfunction):
-                if not method_name.startswith('_'):
-                    full_name = f"{name}.{method_name}"
-                    if not hasattr(method, 'requirements'):
-                        # Some methods might be utility methods, not algorithms
-                        # Only flag if they seem like algorithm entry points
-                        if any(keyword in method_name.lower() for keyword in 
-                               ['centrality', 'community', 'detect', 'compute', 'calculate', 'simulate', 'run']):
-                            missing_requirements.append(full_name)
-    
-    all_valid = len(missing_requirements) == 0
-    return all_valid, missing_requirements
+    pass
 
 
 def enforce_requirements(module, raise_on_missing: bool = True, exempt_patterns: Optional[List[str]] = None):
@@ -799,15 +699,7 @@ def enforce_requirements(module, raise_on_missing: bool = True, exempt_patterns:
         >>> import py3plex.algorithms.community_detection as cd
         >>> enforce_requirements(cd)  # Raises if any algorithms lack requirements
     """
-    all_valid, missing = validate_module_algorithms(module, exempt_patterns)
-    
-    if not all_valid and raise_on_missing:
-        raise ValueError(
-            f"Module '{module.__name__}' has algorithms without requirements: {missing}. "
-            f"All algorithms must use @requires decorator to declare their requirements."
-        )
-    
-    return all_valid, missing
+    pass
 
 
 def check_algorithm_has_requirements(func: Callable, warn: bool = True) -> bool:
@@ -827,16 +719,4 @@ def check_algorithm_has_requirements(func: Callable, warn: bool = True) -> bool:
         >>> if not check_algorithm_has_requirements(my_algorithm):
         ...     print("Warning: Algorithm missing requirements!")
     """
-    has_reqs = hasattr(func, 'requirements')
-    
-    if not has_reqs and warn:
-        import warnings
-        warnings.warn(
-            f"Algorithm '{func.__name__}' does not declare requirements. "
-            f"This is deprecated and will become an error in future versions. "
-            f"Please use @requires decorator to declare algorithm requirements.",
-            DeprecationWarning,
-            stacklevel=2
-        )
-    
-    return has_reqs
+    pass

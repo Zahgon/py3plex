@@ -75,20 +75,7 @@ class ComparisonResult:
         Returns:
             pandas.DataFrame with per-layer comparison results
         """
-        try:
-            import pandas as pd
-        except ImportError:
-            raise ImportError("pandas is required for to_pandas_layerwise(). Install with: pip install pandas")
-        
-        if not self.layerwise_distance:
-            return pd.DataFrame(columns=["layer", "distance"])
-        
-        data = {
-            "layer": list(self.layerwise_distance.keys()),
-            "distance": list(self.layerwise_distance.values()),
-        }
-        
-        return pd.DataFrame(data)
+        pass
     
     def to_pandas_nodes(self):
         """Export per-node differences to pandas DataFrame.
@@ -96,20 +83,7 @@ class ComparisonResult:
         Returns:
             pandas.DataFrame with per-node comparison results
         """
-        try:
-            import pandas as pd
-        except ImportError:
-            raise ImportError("pandas is required for to_pandas_nodes(). Install with: pip install pandas")
-        
-        if not self.per_node_difference:
-            return pd.DataFrame(columns=["node", "difference"])
-        
-        data = {
-            "node": list(self.per_node_difference.keys()),
-            "difference": list(self.per_node_difference.values()),
-        }
-        
-        return pd.DataFrame(data)
+        pass
     
     def to_dict(self) -> Dict[str, Any]:
         """Export results as a dictionary.

@@ -36,50 +36,23 @@ except NameError:
 
 
 def _swig_setattr_nondynamic(self, class_type, name, value, static=1):
-    if name == "thisown":
-        return self.this.own(value)
-    if name == "this":
-        if type(value).__name__ == "SwigPyObject":
-            self.__dict__[name] = value
-            return
-    method = class_type.__swig_setmethods__.get(name, None)
-    if method:
-        return method(self, value)
-    if not static:
-        if _newclass:
-            object.__setattr__(self, name, value)
-        else:
-            self.__dict__[name] = value
-    else:
-        raise AttributeError(f"You cannot add attributes to {self}")
+    pass
 
 
 def _swig_setattr(self, class_type, name, value):
-    return _swig_setattr_nondynamic(self, class_type, name, value, 0)
+    pass
 
 
 def _swig_getattr_nondynamic(self, class_type, name, static=1):
-    if name == "thisown":
-        return self.this.own()
-    method = class_type.__swig_getmethods__.get(name, None)
-    if method:
-        return method(self)
-    if not static:
-        return object.__getattr__(self, name)
-    else:
-        raise AttributeError(name)
+    pass
 
 
 def _swig_getattr(self, class_type, name):
-    return _swig_getattr_nondynamic(self, class_type, name, 0)
+    pass
 
 
 def _swig_repr(self):
-    try:
-        strthis = "proxy of " + self.this.__repr__()
-    except Exception:
-        strthis = ""
-    return f"<{self.__class__.__module__}.{self.__class__.__name__}; {strthis} >"
+    pass
 
 
 try:
@@ -117,16 +90,16 @@ class SwigPyIterator(_object):
         return _infomap.SwigPyIterator_value(self)
 
     def incr(self, n=1):
-        return _infomap.SwigPyIterator_incr(self, n)
+        pass
 
     def decr(self, n=1):
-        return _infomap.SwigPyIterator_decr(self, n)
+        pass
 
     def distance(self, x):
-        return _infomap.SwigPyIterator_distance(self, x)
+        pass
 
     def equal(self, x):
-        return _infomap.SwigPyIterator_equal(self, x)
+        pass
 
     def copy(self):
         return _infomap.SwigPyIterator_copy(self)
@@ -138,10 +111,10 @@ class SwigPyIterator(_object):
         return _infomap.SwigPyIterator___next__(self)
 
     def previous(self):
-        return _infomap.SwigPyIterator_previous(self)
+        pass
 
     def advance(self, n):
-        return _infomap.SwigPyIterator_advance(self, n)
+        pass
 
     def __eq__(self, x):
         return _infomap.SwigPyIterator___eq__(self, x)
@@ -228,31 +201,31 @@ class StringVector(_object):
         return _infomap.StringVector_size(self)
 
     def swap(self, v):
-        return _infomap.StringVector_swap(self, v)
+        pass
 
     def begin(self):
-        return _infomap.StringVector_begin(self)
+        pass
 
     def end(self):
-        return _infomap.StringVector_end(self)
+        pass
 
     def rbegin(self):
-        return _infomap.StringVector_rbegin(self)
+        pass
 
     def rend(self):
-        return _infomap.StringVector_rend(self)
+        pass
 
     def clear(self):
         return _infomap.StringVector_clear(self)
 
     def get_allocator(self):
-        return _infomap.StringVector_get_allocator(self)
+        pass
 
     def pop_back(self):
-        return _infomap.StringVector_pop_back(self)
+        pass
 
     def erase(self, *args):
-        return _infomap.StringVector_erase(self, *args)
+        pass
 
     def __init__(self, *args):
         this = _infomap.new_StringVector(*args)
@@ -262,16 +235,16 @@ class StringVector(_object):
             self.this = this
 
     def push_back(self, x):
-        return _infomap.StringVector_push_back(self, x)
+        pass
 
     def front(self):
-        return _infomap.StringVector_front(self)
+        pass
 
     def back(self):
-        return _infomap.StringVector_back(self)
+        pass
 
     def assign(self, n, x):
-        return _infomap.StringVector_assign(self, n, x)
+        pass
 
     def resize(self, *args):
         return _infomap.StringVector_resize(self, *args)
@@ -280,10 +253,10 @@ class StringVector(_object):
         return _infomap.StringVector_insert(self, *args)
 
     def reserve(self, n):
-        return _infomap.StringVector_reserve(self, n)
+        pass
 
     def capacity(self):
-        return _infomap.StringVector_capacity(self)
+        pass
 
     __swig_destroy__ = _infomap.delete_StringVector
 
@@ -327,10 +300,10 @@ class StateNodeMap(_object):
         return self.key_iterator()
 
     def iterkeys(self):
-        return self.key_iterator()
+        pass
 
     def itervalues(self):
-        return self.value_iterator()
+        pass
 
     def iteritems(self):
         return self.iterator()
@@ -357,10 +330,10 @@ class StateNodeMap(_object):
         return _infomap.StateNodeMap___contains__(self, key)
 
     def key_iterator(self):
-        return _infomap.StateNodeMap_key_iterator(self)
+        pass
 
     def value_iterator(self):
-        return _infomap.StateNodeMap_value_iterator(self)
+        pass
 
     def __setitem__(self, *args):
         return _infomap.StateNodeMap___setitem__(self, *args)
@@ -382,40 +355,40 @@ class StateNodeMap(_object):
         return _infomap.StateNodeMap_size(self)
 
     def swap(self, v):
-        return _infomap.StateNodeMap_swap(self, v)
+        pass
 
     def begin(self):
-        return _infomap.StateNodeMap_begin(self)
+        pass
 
     def end(self):
-        return _infomap.StateNodeMap_end(self)
+        pass
 
     def rbegin(self):
-        return _infomap.StateNodeMap_rbegin(self)
+        pass
 
     def rend(self):
-        return _infomap.StateNodeMap_rend(self)
+        pass
 
     def clear(self):
         return _infomap.StateNodeMap_clear(self)
 
     def get_allocator(self):
-        return _infomap.StateNodeMap_get_allocator(self)
+        pass
 
     def count(self, x):
         return _infomap.StateNodeMap_count(self, x)
 
     def erase(self, *args):
-        return _infomap.StateNodeMap_erase(self, *args)
+        pass
 
     def find(self, x):
         return _infomap.StateNodeMap_find(self, x)
 
     def lower_bound(self, x):
-        return _infomap.StateNodeMap_lower_bound(self, x)
+        pass
 
     def upper_bound(self, x):
-        return _infomap.StateNodeMap_upper_bound(self, x)
+        pass
 
     __swig_destroy__ = _infomap.delete_StateNodeMap
 
@@ -486,31 +459,31 @@ class UIntDeque(_object):
         return _infomap.UIntDeque_size(self)
 
     def swap(self, v):
-        return _infomap.UIntDeque_swap(self, v)
+        pass
 
     def begin(self):
-        return _infomap.UIntDeque_begin(self)
+        pass
 
     def end(self):
-        return _infomap.UIntDeque_end(self)
+        pass
 
     def rbegin(self):
-        return _infomap.UIntDeque_rbegin(self)
+        pass
 
     def rend(self):
-        return _infomap.UIntDeque_rend(self)
+        pass
 
     def clear(self):
         return _infomap.UIntDeque_clear(self)
 
     def get_allocator(self):
-        return _infomap.UIntDeque_get_allocator(self)
+        pass
 
     def pop_back(self):
-        return _infomap.UIntDeque_pop_back(self)
+        pass
 
     def erase(self, *args):
-        return _infomap.UIntDeque_erase(self, *args)
+        pass
 
     def __init__(self, *args):
         this = _infomap.new_UIntDeque(*args)
@@ -520,16 +493,16 @@ class UIntDeque(_object):
             self.this = this
 
     def push_back(self, x):
-        return _infomap.UIntDeque_push_back(self, x)
+        pass
 
     def front(self):
-        return _infomap.UIntDeque_front(self)
+        pass
 
     def back(self):
-        return _infomap.UIntDeque_back(self)
+        pass
 
     def assign(self, n, x):
-        return _infomap.UIntDeque_assign(self, n, x)
+        pass
 
     def resize(self, *args):
         return _infomap.UIntDeque_resize(self, *args)
@@ -538,10 +511,10 @@ class UIntDeque(_object):
         return _infomap.UIntDeque_insert(self, *args)
 
     def pop_front(self):
-        return _infomap.UIntDeque_pop_front(self)
+        pass
 
     def push_front(self, x):
-        return _infomap.UIntDeque_push_front(self, x)
+        pass
 
     __swig_destroy__ = _infomap.delete_UIntDeque
 
@@ -652,9 +625,7 @@ class MemInfomap(_object):
         return _infomap.MemInfomap_addTrigram(self, n1, n2, n3, weight)
 
     def addStateLink(self, n1PriorState, n1, n2PriorState, n2, weight=1.0):
-        return _infomap.MemInfomap_addStateLink(
-            self, n1PriorState, n1, n2PriorState, n2, weight
-        )
+        pass
 
     def addMultiplexLink(self, layer1, node1, layer2, node2, weight=1.0):
         return _infomap.MemInfomap_addMultiplexLink(
@@ -721,16 +692,16 @@ class ElapsedTime(_object):
         return None
 
     def getSeconds(self):
-        return _infomap.ElapsedTime_getSeconds(self)
+        pass
 
     def getMinutes(self):
-        return _infomap.ElapsedTime_getMinutes(self)
+        pass
 
     def getHours(self):
-        return _infomap.ElapsedTime_getHours(self)
+        pass
 
     def getDays(self):
-        return _infomap.ElapsedTime_getDays(self)
+        pass
 
 
 ElapsedTime_swigregister = _infomap.ElapsedTime_swigregister
@@ -791,61 +762,61 @@ class Config(_object):
             self.this = this
 
     def setOptimizationLevel(self, level):
-        return _infomap.Config_setOptimizationLevel(self, level)
+        pass
 
     def adaptDefaults(self):
-        return _infomap.Config_adaptDefaults(self)
+        pass
 
     def reset(self):
         return _infomap.Config_reset(self)
 
     def isUndirected(self):
-        return _infomap.Config_isUndirected(self)
+        pass
 
     def setUndirected(self):
-        return _infomap.Config_setUndirected(self)
+        pass
 
     def isUndirectedFlow(self):
-        return _infomap.Config_isUndirectedFlow(self)
+        pass
 
     def printAsUndirected(self):
-        return _infomap.Config_printAsUndirected(self)
+        pass
 
     def parseAsUndirected(self):
-        return _infomap.Config_parseAsUndirected(self)
+        pass
 
     def useTeleportation(self):
-        return _infomap.Config_useTeleportation(self)
+        pass
 
     def is3gram(self):
-        return _infomap.Config_is3gram(self)
+        pass
 
     def isMultiplexNetwork(self):
-        return _infomap.Config_isMultiplexNetwork(self)
+        pass
 
     def isStateNetwork(self):
-        return _infomap.Config_isStateNetwork(self)
+        pass
 
     def isBipartite(self):
-        return _infomap.Config_isBipartite(self)
+        pass
 
     def isMemoryInput(self):
-        return _infomap.Config_isMemoryInput(self)
+        pass
 
     def isMemoryNetwork(self):
-        return _infomap.Config_isMemoryNetwork(self)
+        pass
 
     def isSimulatedMemoryNetwork(self):
-        return _infomap.Config_isSimulatedMemoryNetwork(self)
+        pass
 
     def haveOutput(self):
-        return _infomap.Config_haveOutput(self)
+        pass
 
     def haveModularResultOutput(self):
-        return _infomap.Config_haveModularResultOutput(self)
+        pass
 
     def elapsedTime(self):
-        return _infomap.Config_elapsedTime(self)
+        pass
 
     __swig_setmethods__["parsedArgs"] = _infomap.Config_parsedArgs_set
     __swig_getmethods__["parsedArgs"] = _infomap.Config_parsedArgs_get
@@ -1487,99 +1458,97 @@ class Network(_object):
         return None
 
     def setConfig(self, config):
-        return _infomap.Network_setConfig(self, config)
+        pass
 
     def readInputData(self, *args):
         return _infomap.Network_readInputData(self, *args)
 
     def addNodes(self, names):
-        return _infomap.Network_addNodes(self, names)
+        pass
 
     def addNode(self, nodeIndex):
-        return _infomap.Network_addNode(self, nodeIndex)
+        pass
 
     def addLink(self, n1, n2, weight=1.0):
         return _infomap.Network_addLink(self, n1, n2, weight)
 
     def addBipartiteLink(self, *args):
-        return _infomap.Network_addBipartiteLink(self, *args)
+        pass
 
     def setBipartiteNodesFrom(self, bipartiteStartIndex):
         return _infomap.Network_setBipartiteNodesFrom(self, bipartiteStartIndex)
 
     def finalizeAndCheckNetwork(self, printSummary=True, desiredNumberOfNodes=0):
-        return _infomap.Network_finalizeAndCheckNetwork(
-            self, printSummary, desiredNumberOfNodes
-        )
+        pass
 
     def printParsingResult(self, onlySummary=False):
-        return _infomap.Network_printParsingResult(self, onlySummary)
+        pass
 
     def getParsingResultSummary(self):
-        return _infomap.Network_getParsingResultSummary(self)
+        pass
 
     def printNetworkAsPajek(self, filename):
-        return _infomap.Network_printNetworkAsPajek(self, filename)
+        pass
 
     def printStateNetwork(self, filename):
-        return _infomap.Network_printStateNetwork(self, filename)
+        pass
 
     def numNodes(self):
-        return _infomap.Network_numNodes(self)
+        pass
 
     def nodeNames(self):
-        return _infomap.Network_nodeNames(self)
+        pass
 
     def nodeWeights(self):
-        return _infomap.Network_nodeWeights(self)
+        pass
 
     def sumNodeWeights(self):
-        return _infomap.Network_sumNodeWeights(self)
+        pass
 
     def outDegree(self):
-        return _infomap.Network_outDegree(self)
+        pass
 
     def sumLinkOutWeight(self):
-        return _infomap.Network_sumLinkOutWeight(self)
+        pass
 
     def haveNode(self, nodeIndex):
-        return _infomap.Network_haveNode(self, nodeIndex)
+        pass
 
     def linkMap(self):
-        return _infomap.Network_linkMap(self)
+        pass
 
     def numLinks(self):
-        return _infomap.Network_numLinks(self)
+        pass
 
     def totalLinkWeight(self):
-        return _infomap.Network_totalLinkWeight(self)
+        pass
 
     def totalSelfLinkWeight(self):
-        return _infomap.Network_totalSelfLinkWeight(self)
+        pass
 
     def isBipartite(self):
-        return _infomap.Network_isBipartite(self)
+        pass
 
     def numBipartiteNodes(self):
-        return _infomap.Network_numBipartiteNodes(self)
+        pass
 
     def initNodeNames(self):
-        return _infomap.Network_initNodeNames(self)
+        pass
 
     def swapNodeNames(self, target):
-        return _infomap.Network_swapNodeNames(self, target)
+        pass
 
     def generateOppositeLinkMap(self, oppositeLinks):
-        return _infomap.Network_generateOppositeLinkMap(self, oppositeLinks)
+        pass
 
     def disposeLinks(self):
-        return _infomap.Network_disposeLinks(self)
+        pass
 
     def config(self):
         return _infomap.Network_config(self)
 
     def isFinalized(self):
-        return _infomap.Network_isFinalized(self)
+        pass
 
 
 Network_swigregister = _infomap.Network_swigregister
@@ -1828,13 +1797,13 @@ class ComplementaryData(_object):
             self.this = this
 
     def addExactMatch(self, missing, weight):
-        return _infomap.ComplementaryData_addExactMatch(self, missing, weight)
+        pass
 
     def addPartialMatch(self, missing, weight):
-        return _infomap.ComplementaryData_addPartialMatch(self, missing, weight)
+        pass
 
     def addShiftedMatch(self, missing, weight):
-        return _infomap.ComplementaryData_addShiftedMatch(self, missing, weight)
+        pass
 
     __swig_setmethods__["incompleteLink"] = (
         _infomap.ComplementaryData_incompleteLink_set
@@ -1944,55 +1913,55 @@ class MemNetwork(Network):
         return _infomap.MemNetwork_readInputData(self, *args)
 
     def addStateLink(self, *args):
-        return _infomap.MemNetwork_addStateLink(self, *args)
+        pass
 
     def addStateNode(self, *args):
-        return _infomap.MemNetwork_addStateNode(self, *args)
+        pass
 
     def finalizeAndCheckNetwork(self, printSummary=True):
-        return _infomap.MemNetwork_finalizeAndCheckNetwork(self, printSummary)
+        pass
 
     def printParsingResult(self, includeFirstOrderData=False):
-        return _infomap.MemNetwork_printParsingResult(self, includeFirstOrderData)
+        pass
 
     def numStateNodes(self):
-        return _infomap.MemNetwork_numStateNodes(self)
+        pass
 
     def numPhysicalNodes(self):
-        return _infomap.MemNetwork_numPhysicalNodes(self)
+        pass
 
     def stateNodeMap(self):
-        return _infomap.MemNetwork_stateNodeMap(self)
+        pass
 
     def stateNodeWeights(self):
-        return _infomap.MemNetwork_stateNodeWeights(self)
+        pass
 
     def totalStateNodeWeight(self):
-        return _infomap.MemNetwork_totalStateNodeWeight(self)
+        pass
 
     def stateLinkMap(self):
-        return _infomap.MemNetwork_stateLinkMap(self)
+        pass
 
     def numStateLinks(self):
-        return _infomap.MemNetwork_numStateLinks(self)
+        pass
 
     def totalStateLinkWeight(self):
-        return _infomap.MemNetwork_totalStateLinkWeight(self)
+        pass
 
     def totalMemorySelfLinkWeight(self):
-        return _infomap.MemNetwork_totalMemorySelfLinkWeight(self)
+        pass
 
     def stateNodes(self):
-        return _infomap.MemNetwork_stateNodes(self)
+        pass
 
     def printNetworkAsPajek(self, filename):
-        return _infomap.MemNetwork_printNetworkAsPajek(self, filename)
+        pass
 
     def printStateNetwork(self, filename):
-        return _infomap.MemNetwork_printStateNetwork(self, filename)
+        pass
 
     def disposeLinks(self):
-        return _infomap.MemNetwork_disposeLinks(self)
+        pass
 
 
 MemNetwork_swigregister = _infomap.MemNetwork_swigregister
@@ -2032,7 +2001,7 @@ class MultiplexNetwork(MemNetwork):
         return _infomap.MultiplexNetwork_readInputData(self, *args)
 
     def finalizeAndCheckNetwork(self, printSummary=True):
-        return _infomap.MultiplexNetwork_finalizeAndCheckNetwork(self, printSummary)
+        pass
 
     def addMultiplexLink(self, layer1, node1, layer2, node2, w):
         return _infomap.MultiplexNetwork_addMultiplexLink(
@@ -2040,7 +2009,7 @@ class MultiplexNetwork(MemNetwork):
         )
 
     def addMemoryNetworkFromMultiplexLinks(self):
-        return _infomap.MultiplexNetwork_addMemoryNetworkFromMultiplexLinks(self)
+        pass
 
 
 MultiplexNetwork_swigregister = _infomap.MultiplexNetwork_swigregister
@@ -2236,19 +2205,19 @@ class SNode(_object):
         return None
 
     def childDegree(self):
-        return _infomap.SNode_childDegree(self)
+        pass
 
     def clear(self):
         return _infomap.SNode_clear(self)
 
     def addChild(self, child):
-        return _infomap.SNode_addChild(self, child)
+        pass
 
     def numSerializableChildEdges(self):
-        return _infomap.SNode_numSerializableChildEdges(self)
+        pass
 
     def printState(self, indexOffset=0):
-        return _infomap.SNode_printState(self, indexOffset)
+        pass
 
     __swig_setmethods__["data"] = _infomap.SNode_data_set
     __swig_getmethods__["data"] = _infomap.SNode_data_get
@@ -2326,36 +2295,34 @@ class SNode(_object):
         )
 
     def serializationSize(self, writeEdges):
-        return _infomap.SNode_serializationSize(self, writeEdges)
+        pass
 
     def serialize(self, outFile, childPosition, writeEdges):
         return _infomap.SNode_serialize(self, outFile, childPosition, writeEdges)
 
     def deserialize(self, dataStream):
-        return _infomap.SNode_deserialize(self, dataStream)
+        pass
 
     def deserializeEdges(self, dataStream, directedEdges):
-        return _infomap.SNode_deserializeEdges(self, dataStream, directedEdges)
+        pass
 
     def lastChild(self):
-        return _infomap.SNode_lastChild(self)
+        pass
 
     def firstChild(self):
-        return _infomap.SNode_firstChild(self)
+        pass
 
     def nextSibling(self):
-        return _infomap.SNode_nextSibling(self)
+        pass
 
     def isLeafNode(self):
-        return _infomap.SNode_isLeafNode(self)
+        pass
 
     def isLeafModule(self):
-        return _infomap.SNode_isLeafModule(self)
+        pass
 
     def createChildEdge(self, sourceIndex, targetIndex, flow, directed):
-        return _infomap.SNode_createChildEdge(
-            self, sourceIndex, targetIndex, flow, directed
-        )
+        pass
 
 
 SNode_swigregister = _infomap.SNode_swigregister
@@ -2383,7 +2350,7 @@ class LeafIterator(_object):
             self.this = this
 
     def base(self):
-        return _infomap.LeafIterator_base(self)
+        pass
 
     def isEnd(self):
         return _infomap.LeafIterator_isEnd(self)
@@ -2398,7 +2365,7 @@ class LeafIterator(_object):
         return _infomap.LeafIterator_stepForward(self)
 
     def depth(self):
-        return _infomap.LeafIterator_depth(self)
+        pass
 
     def moduleIndex(self):
         return _infomap.LeafIterator_moduleIndex(self)
@@ -2433,19 +2400,19 @@ class LeafIterator(_object):
         return None
 
     def childDegree(self):
-        return _infomap.LeafIterator_childDegree(self)
+        pass
 
     def clear(self):
         return _infomap.LeafIterator_clear(self)
 
     def addChild(self, child):
-        return _infomap.LeafIterator_addChild(self, child)
+        pass
 
     def numSerializableChildEdges(self):
-        return _infomap.LeafIterator_numSerializableChildEdges(self)
+        pass
 
     def printState(self, indexOffset=0):
-        return _infomap.LeafIterator_printState(self, indexOffset)
+        pass
 
     __swig_setmethods__["data"] = _infomap.LeafIterator_data_set
     __swig_getmethods__["data"] = _infomap.LeafIterator_data_get
@@ -2531,36 +2498,34 @@ class LeafIterator(_object):
         )
 
     def serializationSize(self, writeEdges):
-        return _infomap.LeafIterator_serializationSize(self, writeEdges)
+        pass
 
     def serialize(self, outFile, childPosition, writeEdges):
         return _infomap.LeafIterator_serialize(self, outFile, childPosition, writeEdges)
 
     def deserialize(self, dataStream):
-        return _infomap.LeafIterator_deserialize(self, dataStream)
+        pass
 
     def deserializeEdges(self, dataStream, directedEdges):
-        return _infomap.LeafIterator_deserializeEdges(self, dataStream, directedEdges)
+        pass
 
     def lastChild(self):
-        return _infomap.LeafIterator_lastChild(self)
+        pass
 
     def firstChild(self):
-        return _infomap.LeafIterator_firstChild(self)
+        pass
 
     def nextSibling(self):
-        return _infomap.LeafIterator_nextSibling(self)
+        pass
 
     def isLeafNode(self):
-        return _infomap.LeafIterator_isLeafNode(self)
+        pass
 
     def isLeafModule(self):
-        return _infomap.LeafIterator_isLeafModule(self)
+        pass
 
     def createChildEdge(self, sourceIndex, targetIndex, flow, directed):
-        return _infomap.LeafIterator_createChildEdge(
-            self, sourceIndex, targetIndex, flow, directed
-        )
+        pass
 
 
 LeafIterator_swigregister = _infomap.LeafIterator_swigregister
@@ -2588,7 +2553,7 @@ class TreeIterator(_object):
             self.this = this
 
     def base(self):
-        return _infomap.TreeIterator_base(self)
+        pass
 
     def isEnd(self):
         return _infomap.TreeIterator_isEnd(self)
@@ -2603,13 +2568,13 @@ class TreeIterator(_object):
         return _infomap.TreeIterator_stepForward(self)
 
     def depth(self):
-        return _infomap.TreeIterator_depth(self)
+        pass
 
     def moduleIndex(self):
         return _infomap.TreeIterator_moduleIndex(self)
 
     def path(self):
-        return _infomap.TreeIterator_path(self)
+        pass
 
     def __eq__(self, rhs):
         return _infomap.TreeIterator___eq__(self, rhs)
@@ -2641,19 +2606,19 @@ class TreeIterator(_object):
         return None
 
     def childDegree(self):
-        return _infomap.TreeIterator_childDegree(self)
+        pass
 
     def clear(self):
         return _infomap.TreeIterator_clear(self)
 
     def addChild(self, child):
-        return _infomap.TreeIterator_addChild(self, child)
+        pass
 
     def numSerializableChildEdges(self):
-        return _infomap.TreeIterator_numSerializableChildEdges(self)
+        pass
 
     def printState(self, indexOffset=0):
-        return _infomap.TreeIterator_printState(self, indexOffset)
+        pass
 
     __swig_setmethods__["data"] = _infomap.TreeIterator_data_set
     __swig_getmethods__["data"] = _infomap.TreeIterator_data_get
@@ -2739,36 +2704,34 @@ class TreeIterator(_object):
         )
 
     def serializationSize(self, writeEdges):
-        return _infomap.TreeIterator_serializationSize(self, writeEdges)
+        pass
 
     def serialize(self, outFile, childPosition, writeEdges):
         return _infomap.TreeIterator_serialize(self, outFile, childPosition, writeEdges)
 
     def deserialize(self, dataStream):
-        return _infomap.TreeIterator_deserialize(self, dataStream)
+        pass
 
     def deserializeEdges(self, dataStream, directedEdges):
-        return _infomap.TreeIterator_deserializeEdges(self, dataStream, directedEdges)
+        pass
 
     def lastChild(self):
-        return _infomap.TreeIterator_lastChild(self)
+        pass
 
     def firstChild(self):
-        return _infomap.TreeIterator_firstChild(self)
+        pass
 
     def nextSibling(self):
-        return _infomap.TreeIterator_nextSibling(self)
+        pass
 
     def isLeafNode(self):
-        return _infomap.TreeIterator_isLeafNode(self)
+        pass
 
     def isLeafModule(self):
-        return _infomap.TreeIterator_isLeafModule(self)
+        pass
 
     def createChildEdge(self, sourceIndex, targetIndex, flow, directed):
-        return _infomap.TreeIterator_createChildEdge(
-            self, sourceIndex, targetIndex, flow, directed
-        )
+        pass
 
 
 TreeIterator_swigregister = _infomap.TreeIterator_swigregister
@@ -2796,7 +2759,7 @@ class ChildIterator(_object):
             self.this = this
 
     def base(self):
-        return _infomap.ChildIterator_base(self)
+        pass
 
     def isEnd(self):
         return _infomap.ChildIterator_isEnd(self)
@@ -2811,7 +2774,7 @@ class ChildIterator(_object):
         return _infomap.ChildIterator_stepForward(self)
 
     def childIndex(self):
-        return _infomap.ChildIterator_childIndex(self)
+        pass
 
     def __eq__(self, rhs):
         return _infomap.ChildIterator___eq__(self, rhs)
@@ -2825,19 +2788,19 @@ class ChildIterator(_object):
         return None
 
     def childDegree(self):
-        return _infomap.ChildIterator_childDegree(self)
+        pass
 
     def clear(self):
         return _infomap.ChildIterator_clear(self)
 
     def addChild(self, child):
-        return _infomap.ChildIterator_addChild(self, child)
+        pass
 
     def numSerializableChildEdges(self):
-        return _infomap.ChildIterator_numSerializableChildEdges(self)
+        pass
 
     def printState(self, indexOffset=0):
-        return _infomap.ChildIterator_printState(self, indexOffset)
+        pass
 
     __swig_setmethods__["data"] = _infomap.ChildIterator_data_set
     __swig_getmethods__["data"] = _infomap.ChildIterator_data_get
@@ -2932,7 +2895,7 @@ class ChildIterator(_object):
         )
 
     def serializationSize(self, writeEdges):
-        return _infomap.ChildIterator_serializationSize(self, writeEdges)
+        pass
 
     def serialize(self, outFile, childPosition, writeEdges):
         return _infomap.ChildIterator_serialize(
@@ -2940,30 +2903,28 @@ class ChildIterator(_object):
         )
 
     def deserialize(self, dataStream):
-        return _infomap.ChildIterator_deserialize(self, dataStream)
+        pass
 
     def deserializeEdges(self, dataStream, directedEdges):
-        return _infomap.ChildIterator_deserializeEdges(self, dataStream, directedEdges)
+        pass
 
     def lastChild(self):
-        return _infomap.ChildIterator_lastChild(self)
+        pass
 
     def firstChild(self):
-        return _infomap.ChildIterator_firstChild(self)
+        pass
 
     def nextSibling(self):
-        return _infomap.ChildIterator_nextSibling(self)
+        pass
 
     def isLeafNode(self):
-        return _infomap.ChildIterator_isLeafNode(self)
+        pass
 
     def isLeafModule(self):
-        return _infomap.ChildIterator_isLeafModule(self)
+        pass
 
     def createChildEdge(self, sourceIndex, targetIndex, flow, directed):
-        return _infomap.ChildIterator_createChildEdge(
-            self, sourceIndex, targetIndex, flow, directed
-        )
+        pass
 
 
 ChildIterator_swigregister = _infomap.ChildIterator_swigregister
@@ -3004,7 +2965,7 @@ class HierarchicalNetwork(_object):
         return _infomap.HierarchicalNetwork_clear(self, *args)
 
     def getRootNode(self):
-        return _infomap.HierarchicalNetwork_getRootNode(self)
+        pass
 
     def numTopModules(self):
         return _infomap.HierarchicalNetwork_numTopModules(self)
@@ -3013,32 +2974,28 @@ class HierarchicalNetwork(_object):
         return _infomap.HierarchicalNetwork_leafIter(self, moduleIndexDepth)
 
     def treeIter(self, moduleIndexDepth=-1):
-        return _infomap.HierarchicalNetwork_treeIter(self, moduleIndexDepth)
+        pass
 
     def addNode(self, parent, flow, exitFlow):
-        return _infomap.HierarchicalNetwork_addNode(self, parent, flow, exitFlow)
+        pass
 
     def addLeafNode(self, *args):
-        return _infomap.HierarchicalNetwork_addLeafNode(self, *args)
+        pass
 
     def prepareAddLeafNodes(self, numLeafNodes):
-        return _infomap.HierarchicalNetwork_prepareAddLeafNodes(self, numLeafNodes)
+        pass
 
     def addLeafEdge(self, sourceLeafNodeIndex, targetLeafNodeIndex, flow):
-        return _infomap.HierarchicalNetwork_addLeafEdge(
-            self, sourceLeafNodeIndex, targetLeafNodeIndex, flow
-        )
+        pass
 
     def propagateNodeNameUpInHierarchy(self, node):
-        return _infomap.HierarchicalNetwork_propagateNodeNameUpInHierarchy(self, node)
+        pass
 
     def writeStreamableTree(self, fileName, writeEdges):
-        return _infomap.HierarchicalNetwork_writeStreamableTree(
-            self, fileName, writeEdges
-        )
+        pass
 
     def readStreamableTree(self, fileName):
-        return _infomap.HierarchicalNetwork_readStreamableTree(self, fileName)
+        pass
 
     def writeHumanReadableTree(self, fileName, writeHierarchicalNetworkEdges=False):
         return _infomap.HierarchicalNetwork_writeHumanReadableTree(
@@ -3049,28 +3006,28 @@ class HierarchicalNetwork(_object):
         return _infomap.HierarchicalNetwork_writeClu(self, fileName, moduleIndexDepth)
 
     def readHumanReadableTree(self, fileName):
-        return _infomap.HierarchicalNetwork_readHumanReadableTree(self, fileName)
+        pass
 
     def writeMap(self, fileName):
-        return _infomap.HierarchicalNetwork_writeMap(self, fileName)
+        pass
 
     def numLeafNodes(self):
-        return _infomap.HierarchicalNetwork_numLeafNodes(self)
+        pass
 
     def numLeafEdges(self):
-        return _infomap.HierarchicalNetwork_numLeafEdges(self)
+        pass
 
     def numNodesInTree(self):
-        return _infomap.HierarchicalNetwork_numNodesInTree(self)
+        pass
 
     def maxDepth(self):
-        return _infomap.HierarchicalNetwork_maxDepth(self)
+        pass
 
     def codelength(self):
         return _infomap.HierarchicalNetwork_codelength(self)
 
     def onelevelCodelength(self):
-        return _infomap.HierarchicalNetwork_onelevelCodelength(self)
+        pass
 
 
 HierarchicalNetwork_swigregister = _infomap.HierarchicalNetwork_swigregister

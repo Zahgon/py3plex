@@ -184,34 +184,7 @@ def empty_result_warning(
     Returns:
         Diagnostic with RES_001 code
     """
-    fixes = []
-    
-    if filter_condition:
-        fixes.append(FixSuggestion(
-            description="Relax the filter condition",
-            example="Try using a less restrictive threshold"
-        ))
-    
-    fixes.append(FixSuggestion(
-        description="Check data distribution",
-        example="result.to_pandas().describe()"
-    ))
-    
-    context = DiagnosticContext(
-        query_fragment=filter_condition
-    )
-    
-    error_code = ERROR_CODES["RES_001"]
-    
-    return Diagnostic(
-        severity=DiagnosticSeverity.WARNING,
-        code=error_code.code,
-        message=f"Query produced no results (started with {num_nodes} nodes)",
-        context=context,
-        cause=error_code.typical_cause,
-        fixes=fixes,
-        related=[]
-    )
+    pass
 
 
 def high_variance_warning(
@@ -229,29 +202,7 @@ def high_variance_warning(
     Returns:
         Diagnostic with RES_002 code
     """
-    fixes = [
-        FixSuggestion(
-            description="Increase number of samples",
-            replacement=f"n_samples={n_samples * 2}",
-            example=f".uq(method='bootstrap', n_samples={n_samples * 2})"
-        ),
-        FixSuggestion(
-            description="Try different resampling strategy",
-            example=".uq(method='perturbation', n_samples=100)"
-        ),
-    ]
-    
-    error_code = ERROR_CODES["RES_002"]
-    
-    return Diagnostic(
-        severity=DiagnosticSeverity.WARNING,
-        code=error_code.code,
-        message=f"High variance detected for measure '{measure}' (variance={variance:.3f})",
-        context=None,
-        cause=error_code.typical_cause,
-        fixes=fixes,
-        related=["Q.nodes().uq()"]
-    )
+    pass
 
 
 def unknown_algorithm_error(
@@ -269,28 +220,7 @@ def unknown_algorithm_error(
     Returns:
         Diagnostic with ALG_001 code
     """
-    suggestion = did_you_mean(algorithm, known_algorithms)
-    
-    fixes = []
-    if suggestion:
-        fixes.append(FixSuggestion(
-            description=f"Did you mean '{suggestion}'?",
-            replacement=suggestion,
-        ))
-    
-    error_code = ERROR_CODES["ALG_001"]
-    
-    return Diagnostic(
-        severity=DiagnosticSeverity.ERROR,
-        code=error_code.code,
-        message=f"Unknown algorithm '{algorithm}' for {operation}",
-        context=None,
-        cause=error_code.typical_cause,
-        fixes=fixes,
-        related=[
-            "Available algorithms: " + ", ".join(sorted(known_algorithms)[:10]),
-        ]
-    )
+    pass
 
 
 def randomness_without_seed_warning(
@@ -304,22 +234,4 @@ def randomness_without_seed_warning(
     Returns:
         Diagnostic with EXEC_004 code
     """
-    fixes = [
-        FixSuggestion(
-            description="Add a seed for reproducibility",
-            replacement="seed=42",
-            example=f"{operation}(..., seed=42)"
-        ),
-    ]
-    
-    error_code = ERROR_CODES["EXEC_004"]
-    
-    return Diagnostic(
-        severity=DiagnosticSeverity.WARNING,
-        code=error_code.code,
-        message=f"Stochastic operation '{operation}' used without seed",
-        context=None,
-        cause=error_code.typical_cause,
-        fixes=fixes,
-        related=[]
-    )
+    pass

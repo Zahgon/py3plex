@@ -106,70 +106,15 @@ class LintIssue:
         Returns:
             Formatted error message string
         """
-        try:
-            from py3plex.errors import ErrorMessage, Severity, Suggestion
-
-            severity_map = {
-                self.SEVERITY_ERROR: Severity.ERROR,
-                self.SEVERITY_WARNING: Severity.WARNING,
-                self.SEVERITY_INFO: Severity.INFO,
-            }
-
-            # Create source context if we have line info
-            context = None
-            if self.file_path and self.line_number and self.line_content:
-                from py3plex.errors import SourceContext, Span
-
-                context = SourceContext(
-                    file_path=self.file_path,
-                    lines=[self.line_content],
-                    span=Span(
-                        line=self.line_number,
-                        column=self.column,
-                        length=len(self.line_content) if self.line_content else 1,
-                    ),
-                )
-
-            suggestions = []
-            if self.suggestion:
-                suggestions.append(Suggestion(message=self.suggestion))
-
-            error = ErrorMessage(
-                code=self.code,
-                severity=severity_map.get(self.severity, Severity.ERROR),
-                title=self._get_title(),
-                message=self.message,
-                context=context,
-                suggestions=suggestions,
-            )
-            return error.format(use_color=use_color)
-        except ImportError:
-            # Fallback to simple formatting
-            return self._simple_format()
+        pass
 
     def _get_title(self) -> str:
         """Get a short title based on the error code."""
-        titles = {
-            "PX101": "file not found",
-            "PX102": "permission denied",
-            "PX103": "invalid format",
-            "PX105": "parse error",
-            "PX106": "missing column",
-            "PX107": "invalid value",
-            "PX205": "duplicate edge",
-            "PX206": "self-loop",
-        }
-        return titles.get(self.code, "lint issue")
+        pass
 
     def _simple_format(self) -> str:
         """Simple fallback formatting."""
-        result = f"[{self.severity}]"
-        if self.line_number is not None:
-            result += f" Line {self.line_number}:"
-        result += f" {self.message}"
-        if self.suggestion:
-            result += f"\n  → Suggestion: {self.suggestion}"
-        return result
+        pass
 
     def __str__(self) -> str:
         """String representation of the lint issue."""
@@ -834,11 +779,11 @@ class GraphFileLinter:
 
     def has_errors(self) -> bool:
         """Check if any errors were found."""
-        return any(issue.severity == LintIssue.SEVERITY_ERROR for issue in self.issues)
+        pass
 
     def has_warnings(self) -> bool:
         """Check if any warnings were found."""
-        return any(issue.severity == LintIssue.SEVERITY_WARNING for issue in self.issues)
+        pass
 
     def print_summary(self) -> None:
         """Print a summary of linting results."""

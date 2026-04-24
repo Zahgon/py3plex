@@ -51,7 +51,7 @@ class PathResult:
     @property
     def num_paths(self) -> int:
         """Get number of paths found."""
-        return len(self.paths)
+        pass
     
     @property
     def shortest_path_length(self) -> Optional[int]:
@@ -100,20 +100,7 @@ class PathResult:
         Returns:
             pandas.DataFrame with node visit frequencies
         """
-        try:
-            import pandas as pd
-        except ImportError:
-            raise ImportError("pandas is required. Install with: pip install pandas")
-        
-        if not self.visit_frequency:
-            return pd.DataFrame(columns=["node", "frequency"])
-        
-        data = {
-            "node": list(self.visit_frequency.keys()),
-            "frequency": list(self.visit_frequency.values()),
-        }
-        
-        return pd.DataFrame(data)
+        pass
     
     def to_dict(self) -> Dict[str, Any]:
         """Export results as a dictionary.

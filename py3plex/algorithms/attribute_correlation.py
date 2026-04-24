@@ -168,48 +168,7 @@ def correlate_attributes_across_layers(
         >>> for (l1, l2), (corr, pval) in correlations.items():
         ...     print(f"{l1}-{l2}: r={corr:.3f}")
     """
-    if not SCIPY_AVAILABLE:
-        raise ImportError("scipy is required for correlation analysis")
-    
-    if not hasattr(network, 'core_network') or network.core_network is None:
-        raise NetworkConstructionError(
-            "Network object has no core_network attribute",
-            suggestions=[
-                "Ensure the network has been properly initialized",
-                "Add edges to the network before analysis"
-            ]
-        )
-    
-    import networkx as nx
-    
-    G = network.core_network
-    node_attrs = nx.get_node_attributes(G, attribute_name)
-    
-    # Group attributes by layer and node_id
-    layer_attrs = defaultdict(dict)
-    
-    for node, value in node_attrs.items():
-        if isinstance(node, tuple) and len(node) >= 2:
-            node_id, layer = node[0], node[1]
-            layer_attrs[layer][node_id] = value
-    
-    # Compute pairwise correlations between layers
-    results = {}
-    layers = list(layer_attrs.keys())
-    
-    for i, l1 in enumerate(layers):
-        for l2 in layers[i+1:]:
-            # Find common nodes
-            common_nodes = set(layer_attrs[l1].keys()) & set(layer_attrs[l2].keys())
-            
-            if len(common_nodes) > 1:
-                vals1 = np.array([layer_attrs[l1][node] for node in sorted(common_nodes)])
-                vals2 = np.array([layer_attrs[l2][node] for node in sorted(common_nodes)])
-                
-                corr, pval = _compute_correlation(vals1, vals2, correlation_method)
-                results[(l1, l2)] = (corr, pval)
-    
-    return results
+    pass
 
 
 def attribute_structural_contingency(
@@ -238,82 +197,7 @@ def attribute_structural_contingency(
         >>> print(result['contingency_table'])
         >>> print(f"Chi-square: {result['chi2']}, p-value: {result['p_value']}")
     """
-    if not hasattr(network, 'core_network') or network.core_network is None:
-        raise NetworkConstructionError(
-            "Network object has no core_network attribute",
-            suggestions=[
-                "Ensure the network has been properly initialized",
-                "Add edges to the network before analysis"
-            ]
-        )
-    
-    import networkx as nx
-    
-    G = network.core_network
-    
-    # Get structural property
-    valid_properties = ["degree", "betweenness", "closeness"]
-    if structural_property == "degree":
-        struct_values = dict(G.degree())
-    elif structural_property == "betweenness":
-        struct_values = nx.betweenness_centrality(G)
-    elif structural_property == "closeness":
-        struct_values = nx.closeness_centrality(G)
-    else:
-        from py3plex.errors import find_similar
-        did_you_mean = find_similar(structural_property, valid_properties)
-        raise AlgorithmError(
-            f"Structural property '{structural_property}' is not recognized",
-            algorithm_name=structural_property,
-            valid_algorithms=valid_properties,
-            did_you_mean=did_you_mean
-        )
-    
-    # Get node attributes
-    node_attrs = nx.get_node_attributes(G, attribute_name)
-    
-    # Collect paired values
-    attr_vals = []
-    struct_vals = []
-    
-    for node in G.nodes():
-        if node in node_attrs and node in struct_values:
-            attr_vals.append(node_attrs[node])
-            struct_vals.append(struct_values[node])
-    
-    if len(attr_vals) < 2:
-        return {'contingency_table': np.array([[0]]), 'chi2': 0, 'p_value': 1}
-    
-    # Discretize into bins
-    attr_bins = np.linspace(min(attr_vals), max(attr_vals), bins + 1)
-    struct_bins = np.linspace(min(struct_vals), max(struct_vals), bins + 1)
-    
-    attr_binned = np.digitize(attr_vals, attr_bins[:-1]) - 1
-    struct_binned = np.digitize(struct_vals, struct_bins[:-1]) - 1
-    
-    # Clamp to valid range
-    attr_binned = np.clip(attr_binned, 0, bins - 1)
-    struct_binned = np.clip(struct_binned, 0, bins - 1)
-    
-    # Create contingency table
-    contingency = np.zeros((bins, bins))
-    for a, s in zip(attr_binned, struct_binned):
-        contingency[a, s] += 1
-    
-    # Compute chi-square test
-    try:
-        from scipy.stats import chi2_contingency
-        chi2, p_value, _, _ = chi2_contingency(contingency)
-    except Exception:
-        chi2, p_value = 0, 1
-    
-    return {
-        'contingency_table': contingency,
-        'chi2': chi2,
-        'p_value': p_value,
-        'attribute_bins': attr_bins,
-        'structural_bins': struct_bins
-    }
+    pass
 
 
 def _compute_correlation(x: np.ndarray, y: np.ndarray, method: str) -> Tuple[float, float]:

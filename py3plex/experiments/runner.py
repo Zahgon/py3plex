@@ -38,7 +38,7 @@ class ExperimentRunner:
     @property
     def store(self) -> ExperimentStore:
         """The underlying :class:`~py3plex.experiments.store.ExperimentStore`."""
-        return self._store
+        pass
 
     # ------------------------------------------------------------------
     # Recording
@@ -69,27 +69,7 @@ class ExperimentRunner:
         Returns:
             The persisted :class:`~py3plex.experiments.model.Experiment`.
         """
-        provenance = {}
-        if hasattr(result, "meta") and isinstance(result.meta, dict):
-            provenance = result.meta.get("provenance", {})
-
-        artifacts: Dict[str, Any] = {}
-
-        # Attempt to save the result table
-        if save_table:
-            try:
-                df = result.to_pandas()
-                exp_tmp_id = Experiment.from_provenance(provenance, notes=notes, tags=tags)
-                art_dir = self._store.root / path_safe_id(exp_tmp_id.id)
-                art_dir.mkdir(parents=True, exist_ok=True)
-                table_meta = save_result_table(df, art_dir)
-                artifacts["result_table"] = table_meta
-            except Exception as exc:  # noqa: BLE001 – best-effort
-                artifacts["result_table"] = {"error": str(exc)}
-
-        exp = Experiment.from_provenance(provenance, artifacts=artifacts, notes=notes, tags=tags)
-        self._store.save(exp)
-        return exp
+        pass
 
     # ------------------------------------------------------------------
     # Reproduction

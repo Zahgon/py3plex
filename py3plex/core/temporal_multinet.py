@@ -344,7 +344,7 @@ class TemporalMultiLayerNetwork:
         Returns:
             The base multi_layer_network instance
         """
-        return self.base_network
+        pass
     
     def number_of_edges(self) -> int:
         """Return the total number of temporal edges."""
@@ -362,9 +362,7 @@ class TemporalMultiLayerNetwork:
         Returns:
             Tuple of (min_time, max_time), or (None, None) if no edges
         """
-        if not self.time_index:
-            return (None, None)
-        return (self.time_index[0], self.time_index[-1])
+        pass
     
     @staticmethod
     def from_multilayer_network(
@@ -382,28 +380,7 @@ class TemporalMultiLayerNetwork:
         Returns:
             New TemporalMultiLayerNetwork instance
         """
-        tnet = TemporalMultiLayerNetwork(
-            base_network=None,  # Will rebuild
-            time_attribute=time_attribute,
-            directed=base_network.directed,
-        )
-        
-        # Extract edges from base network with temporal info
-        for layer in base_network.get_layers()[0]:
-            layer_graph = base_network.get_layers()[1][base_network.get_layers()[0].index(layer)]
-            
-            for u, v, data in layer_graph.edges(data=True):
-                if time_attribute in data or 't' in data:
-                    t = data.get(time_attribute, data.get('t'))
-                    weight = data.get('weight', 1.0)
-                    
-                    # Get additional attributes
-                    extra = {k: v for k, v in data.items() 
-                            if k not in [time_attribute, 't', 'weight']}
-                    
-                    tnet.add_edge(u, layer, v, layer, t, weight, **extra)
-        
-        return tnet
+        pass
     
     @staticmethod
     def from_pandas(

@@ -32,31 +32,7 @@ def _bootstrap_single_replicate(args):
     np.ndarray
         Metric values for this replicate, indexed by the index list
     """
-    graph, metric_fn, unit, mode, seed, index = args
-    
-    # Create RNG for this replicate
-    rng = np.random.default_rng(seed)
-    
-    # Create bootstrap sample
-    if unit == "edges":
-        boot_graph = _resample_edges(graph, mode, rng)
-    elif unit == "nodes":
-        boot_graph = _resample_nodes(graph, mode, rng)
-    elif unit == "layers":
-        boot_graph = _resample_layers(graph, mode, rng)
-    else:
-        raise ValueError(f"Unknown unit: {unit}")
-    
-    # Compute metric on bootstrap sample
-    try:
-        boot_result = metric_fn(boot_graph)
-    except Exception:
-        # If metric fails on this bootstrap sample, use zeros
-        boot_result = {item: 0.0 for item in index}
-    
-    # Convert to array (use 0 for missing items)
-    result_array = np.array([boot_result.get(item, 0.0) for item in index])
-    return result_array
+    pass
 
 
 def bootstrap_metric(
@@ -236,50 +212,7 @@ def _resample_edges(
     multi_layer_network
         New network with resampled edges.
     """
-    # Get all edges
-    edges = list(graph.get_edges(data=True))
-    n_edges = len(edges)
-    
-    if n_edges == 0:
-        # Return empty network
-        return multinet.multi_layer_network(
-            directed=graph.directed,
-            verbose=False
-        )
-    
-    # Resample or permute
-    if mode == "resample":
-        # Sample with replacement
-        indices = rng.choice(n_edges, size=n_edges, replace=True)
-        resampled_edges = [edges[i] for i in indices]
-    elif mode == "permute":
-        # Shuffle edges
-        indices = np.arange(n_edges)
-        rng.shuffle(indices)
-        resampled_edges = [edges[i] for i in indices]
-    else:
-        raise ValueError(f"Unknown mode: {mode}")
-    
-    # Create new network
-    new_graph = multinet.multi_layer_network(
-        directed=graph.directed,
-        verbose=False
-    )
-    
-    # Add resampled edges
-    for edge_data in resampled_edges:
-        if len(edge_data) == 3:
-            u, v, data = edge_data
-            # Extract layer information from node tuples
-            if isinstance(u, tuple) and isinstance(v, tuple):
-                source, source_layer = u
-                target, target_layer = v
-                weight = data.get('weight', 1.0)
-                new_graph.add_edges([
-                    [source, source_layer, target, target_layer, weight]
-                ], input_type="list")
-    
-    return new_graph
+    pass
 
 
 def _resample_nodes(
@@ -303,55 +236,7 @@ def _resample_nodes(
     multi_layer_network
         New network with subgraph induced by resampled nodes.
     """
-    # Get all nodes
-    nodes = list(graph.get_nodes())
-    n_nodes = len(nodes)
-    
-    if n_nodes == 0:
-        return multinet.multi_layer_network(
-            directed=graph.directed,
-            verbose=False
-        )
-    
-    # Resample or permute
-    if mode == "resample":
-        # Sample with replacement
-        indices = rng.choice(n_nodes, size=n_nodes, replace=True)
-        resampled_nodes = [nodes[i] for i in indices]
-    elif mode == "permute":
-        # Shuffle nodes
-        indices = np.arange(n_nodes)
-        rng.shuffle(indices)
-        resampled_nodes = [nodes[i] for i in indices]
-    else:
-        raise ValueError(f"Unknown mode: {mode}")
-    
-    # Get unique nodes (in case of duplicates from resampling)
-    unique_nodes = list(set(resampled_nodes))
-    
-    # Create subgraph with these nodes
-    # Get edges that connect the resampled nodes
-    new_graph = multinet.multi_layer_network(
-        directed=graph.directed,
-        verbose=False
-    )
-    
-    edges = []
-    for edge_data in graph.get_edges(data=True):
-        if len(edge_data) == 3:
-            u, v, data = edge_data
-            # Check if both nodes are in resampled set
-            if isinstance(u, tuple) and isinstance(v, tuple):
-                source, source_layer = u
-                target, target_layer = v
-                if u in unique_nodes and v in unique_nodes:
-                    weight = data.get('weight', 1.0)
-                    edges.append([source, source_layer, target, target_layer, weight])
-    
-    if edges:
-        new_graph.add_edges(edges, input_type="list")
-    
-    return new_graph
+    pass
 
 
 def _resample_layers(
@@ -375,59 +260,4 @@ def _resample_layers(
     multi_layer_network
         New network with resampled layers.
     """
-    # Get all layer names
-    try:
-        layers_info = graph.get_layers()
-        if isinstance(layers_info, tuple) and len(layers_info) >= 1:
-            layer_names = layers_info[0]
-        else:
-            layer_names = []
-    except Exception:
-        layer_names = []
-    
-    n_layers = len(layer_names)
-    
-    if n_layers == 0:
-        return multinet.multi_layer_network(
-            directed=graph.directed,
-            verbose=False
-        )
-    
-    # Resample or permute
-    if mode == "resample":
-        # Sample with replacement
-        indices = rng.choice(n_layers, size=n_layers, replace=True)
-        resampled_layers = [layer_names[i] for i in indices]
-    elif mode == "permute":
-        # Shuffle layers
-        indices = np.arange(n_layers)
-        rng.shuffle(indices)
-        resampled_layers = [layer_names[i] for i in indices]
-    else:
-        raise ValueError(f"Unknown mode: {mode}")
-    
-    # Get unique layers
-    unique_layers = list(set(resampled_layers))
-    
-    # Create new network with edges from selected layers only
-    new_graph = multinet.multi_layer_network(
-        directed=graph.directed,
-        verbose=False
-    )
-    
-    edges = []
-    for edge_data in graph.get_edges(data=True):
-        if len(edge_data) == 3:
-            u, v, data = edge_data
-            if isinstance(u, tuple) and isinstance(v, tuple):
-                source, source_layer = u
-                target, target_layer = v
-                # Keep edge if both layers are in resampled set
-                if source_layer in unique_layers and target_layer in unique_layers:
-                    weight = data.get('weight', 1.0)
-                    edges.append([source, source_layer, target, target_layer, weight])
-    
-    if edges:
-        new_graph.add_edges(edges, input_type="list")
-    
-    return new_graph
+    pass

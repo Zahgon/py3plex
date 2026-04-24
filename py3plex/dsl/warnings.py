@@ -189,7 +189,7 @@ def is_suppressed(warning_type: str) -> bool:
     Returns:
         True if warning is suppressed
     """
-    return warning_type in _SUPPRESSED_WARNINGS
+    pass
 
 
 def warn_expensive_centrality(
@@ -208,37 +208,7 @@ def warn_expensive_centrality(
         has_layer_filter: Whether layers are filtered
         suggest_per_layer: Whether to suggest per-layer computation
     """
-    if is_suppressed("expensive_centrality"):
-        return
-    
-    # Estimate cost qualitatively
-    if n_nodes * n_layers > 10000:  # Threshold for "large"
-        cost_estimate = "VERY EXPENSIVE"
-        time_estimate = "minutes to hours"
-    elif n_nodes * n_layers > 1000:
-        cost_estimate = "EXPENSIVE"
-        time_estimate = "seconds to minutes"
-    else:
-        return  # Not worth warning about
-    
-    message = (
-        f"\n[WARNING]  Performance Warning: {cost_estimate} operation\n"
-        f"   Computing '{measure}' on multilayer graph with ~{n_nodes * n_layers} node replicas\n"
-        f"   (≈{n_nodes} nodes × {n_layers} layers)\n"
-        f"   Estimated time: {time_estimate}\n"
-    )
-    
-    if not has_layer_filter and suggest_per_layer:
-        message += (
-            f"\n[TIP] Faster alternatives:\n"
-            f"   1. Compute per-layer: .per_layer().compute('{measure}').end_grouping()\n"
-            f"   2. Filter to specific layers: .from_layers(L['social']).compute('{measure}')\n"
-            f"   3. Sample nodes: .where(...filter...).compute('{measure}')\n"
-        )
-    
-    message += "\n[SUPPRESS] To suppress: from py3plex.dsl.warnings import suppress_warnings; with suppress_warnings('expensive_centrality'): ..."
-    
-    warnings.warn(message, PerformanceWarning, stacklevel=3)
+    pass
 
 
 def warn_high_uq_samples(
@@ -255,39 +225,7 @@ def warn_high_uq_samples(
         n_nodes: Number of nodes
         suggest_fast_path: Whether to suggest reducing samples
     """
-    if is_suppressed("high_uq_samples"):
-        return
-    
-    # Heuristic: warn if n_samples * n_nodes > threshold
-    computational_cost = n_samples * n_nodes
-    
-    if computational_cost > 100000:  # High cost
-        cost_estimate = "VERY HIGH"
-        time_estimate = "many minutes"
-    elif computational_cost > 10000:
-        cost_estimate = "HIGH"
-        time_estimate = "several minutes"
-    else:
-        return  # Acceptable
-    
-    message = (
-        f"\n[WARNING]  Performance Warning: {cost_estimate} UQ cost\n"
-        f"   Computing '{measure}' with n_samples={n_samples} on {n_nodes} nodes\n"
-        f"   Computational cost: ~{computational_cost} measure evaluations\n"
-        f"   Estimated time: {time_estimate}\n"
-    )
-    
-    if suggest_fast_path:
-        message += (
-            f"\n[TIP] Faster alternatives:\n"
-            f"   1. Reduce samples: .uq(method='bootstrap', n_samples=30)\n"
-            f"   2. Use faster method: .uq(method='seed', n_samples=10)\n"
-            f"   3. Sample nodes first: .where(...).compute('{measure}').uq(...)\n"
-        )
-    
-    message += "\n[SUPPRESS] To suppress: with suppress_warnings('high_uq_samples'): ..."
-    
-    warnings.warn(message, PerformanceWarning, stacklevel=3)
+    pass
 
 
 def warn_global_multilayer_stats(
@@ -302,29 +240,7 @@ def warn_global_multilayer_stats(
         n_layers: Number of layers in the network
         suggest_per_layer: Whether to suggest per-layer analysis
     """
-    if is_suppressed("global_multilayer_stats"):
-        return
-    
-    if n_layers < 2:
-        return  # Not a multilayer network
-    
-    message = (
-        f"\n[WARNING]  Multilayer Semantic Warning: Global {operation} on multilayer network\n"
-        f"   Operating on {n_layers} layers simultaneously without layer filtering\n"
-        f"   This may not be what you want - results mix all layers\n"
-    )
-    
-    if suggest_per_layer:
-        message += (
-            f"\n[TIP] Consider layer-aware analysis:\n"
-            f"   1. Per-layer: .per_layer().{operation}().end_grouping()\n"
-            f"   2. Specific layers: .from_layers(L['social'] + L['work']).{operation}()\n"
-            f"   3. Aggregate first: use aggregation utilities to merge layers\n"
-        )
-    
-    message += "\n[SUPPRESS] To suppress: with suppress_warnings('global_multilayer_stats'): ..."
-    
-    warnings.warn(message, MultilayerSemanticWarning, stacklevel=3)
+    pass
 
 
 def warn_node_replica_confusion(
@@ -337,32 +253,7 @@ def warn_node_replica_confusion(
         operation: The operation that may be affected
         context: Additional context about the confusion
     """
-    if is_suppressed("node_replica_confusion"):
-        return
-    
-    message = (
-        f"\n[WARNING]  Multilayer Semantic Warning: Node replica vs physical node\n"
-        f"   Operation '{operation}' works on node REPLICAS (node + layer pairs)\n"
-        f"   In multilayer networks, the same physical node appears in multiple layers\n"
-    )
-    
-    if context:
-        message += f"\n   Context: {context}\n"
-    
-    message += (
-        f"\n[CONCEPT] Multilayer concept:\n"
-        f"   - Physical node: A unique entity (e.g., 'Alice')\n"
-        f"   - Node replica: (physical_node, layer) pair (e.g., ('Alice', 'social'))\n"
-        f"   - Most operations work on replicas, not physical nodes\n"
-        f"\n[TIP] To work with physical nodes:\n"
-        f"   1. Aggregate across layers: result.to_pandas().groupby('id').mean()\n"
-        f"   2. Use supra-graph view: aggregation utilities\n"
-        f"   3. Filter to single layer: .from_layers(L['social'])\n"
-    )
-    
-    message += "\n[SUPPRESS] To suppress: with suppress_warnings('node_replica_confusion'): ..."
-    
-    warnings.warn(message, MultilayerSemanticWarning, stacklevel=3)
+    pass
 
 
 def warn_degree_ambiguity(
@@ -375,34 +266,7 @@ def warn_degree_ambiguity(
         degree_type: The specific degree type if known
         has_layer_filter: Whether layers are filtered
     """
-    if is_suppressed("degree_ambiguity"):
-        return
-    
-    if has_layer_filter:
-        return  # Less ambiguous with layer filtering
-    
-    message = (
-        f"\n[WARNING]  Multilayer Semantic Warning: Degree ambiguity\n"
-        f"   'degree' in multilayer networks can mean:\n"
-        f"   - Intra-layer degree: edges within the same layer\n"
-        f"   - Inter-layer degree: edges to other layers\n"
-        f"   - Aggregate degree: total degree across all layer connections\n"
-        f"\n   By default, py3plex computes AGGREGATE degree (most common)\n"
-    )
-    
-    if degree_type:
-        message += f"\n   Current computation: {degree_type} degree\n"
-    
-    message += (
-        f"\n[TIP] To be explicit:\n"
-        f"   1. Intra-layer only: .per_layer().compute('degree')\n"
-        f"   2. Specific layer: .from_layers(L['social']).compute('degree')\n"
-        f"   3. Check documentation: help(Q.nodes().compute)\n"
-    )
-    
-    message += "\n[SUPPRESS] To suppress: with suppress_warnings('degree_ambiguity'): ..."
-    
-    warnings.warn(message, MultilayerSemanticWarning, stacklevel=3)
+    pass
 
 
 def warn_coverage_side_effects(
@@ -419,35 +283,7 @@ def warn_coverage_side_effects(
         n_initial_items: Number of items before coverage filter
         n_filtered_items: Number of items after coverage filter
     """
-    if is_suppressed("coverage_side_effects"):
-        return
-    
-    # Only warn if significant filtering occurred
-    if n_initial_items == 0:
-        return
-    
-    pct_removed = (n_initial_items - n_filtered_items) / n_initial_items
-    
-    if pct_removed > 0.5:  # More than 50% removed
-        message = (
-            f"\n[WARNING]  Coverage Filter Warning: Significant filtering\n"
-            f"   coverage(mode='{mode}') removed {n_initial_items - n_filtered_items} "
-            f"of {n_initial_items} items ({pct_removed:.1%})\n"
-            f"   across {n_groups} groups\n"
-        )
-        
-        if mode == "all":
-            message += (
-                f"\n[TIP] mode='all' is STRICT - only keeps items present in ALL {n_groups} groups\n"
-                f"   Consider:\n"
-                f"   - mode='any': items in at least 1 group\n"
-                f"   - mode='at_least', k=2: items in at least 2 groups\n"
-                f"   - mode='fraction', p=0.5: items in at least 50% of groups\n"
-            )
-        
-        message += "\n[SUPPRESS] To suppress: with suppress_warnings('coverage_side_effects'): ..."
-        
-        warnings.warn(message, MultilayerSemanticWarning, stacklevel=3)
+    pass
 
 
 def warn_global_community_detection(
@@ -460,30 +296,4 @@ def warn_global_community_detection(
         n_layers: Number of layers
         method: Community detection method
     """
-    if is_suppressed("global_community_detection"):
-        return
-    
-    if n_layers < 2:
-        return
-    
-    message = (
-        f"\n[WARNING]  Multilayer Semantic Warning: Global community detection\n"
-        f"   Running '{method}' on {n_layers}-layer network globally\n"
-        f"   This finds communities spanning multiple layers simultaneously\n"
-        f"   Communities will NOT respect layer boundaries\n"
-    )
-    
-    message += (
-        f"\n[CONCEPT] Multilayer community detection:\n"
-        f"   - Global: Communities span layers (current behavior)\n"
-        f"   - Per-layer: Independent communities per layer\n"
-        f"   - Consensus: Combine per-layer results\n"
-        f"\n[TIP] Alternatives:\n"
-        f"   1. Per-layer: .per_layer().community(method='{method}').end_grouping()\n"
-        f"   2. Specific layer: .from_layers(L['social']).community(method='{method}')\n"
-        f"   3. If global is intended: explicitly set omega parameter for coupling strength\n"
-    )
-    
-    message += "\n[SUPPRESS] To suppress: with suppress_warnings('global_community_detection'): ..."
-    
-    warnings.warn(message, MultilayerSemanticWarning, stacklevel=3)
+    pass

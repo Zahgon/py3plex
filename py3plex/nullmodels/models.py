@@ -61,7 +61,7 @@ class ModelRegistry:
     
     def list_models(self) -> List[str]:
         """List all registered model names."""
-        return list(self._models.keys())
+        pass
 
 
 # Global model registry

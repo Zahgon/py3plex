@@ -155,31 +155,7 @@ class NodeSchema:
         Raises:
             ValidationError: If validation fails
         """
-        validated = {}
-        
-        # Validate defined fields
-        for field_name, validator in self.fields.items():
-            value = attributes.get(field_name)
-            validated[field_name] = validator.validate(value, field_name)
-        
-        # Handle unknown fields
-        unknown_fields = set(attributes.keys()) - set(self.fields.keys())
-        if unknown_fields:
-            if self.strict:
-                raise ValidationError(
-                    f"Node {node_id} has unknown fields: {unknown_fields}"
-                )
-            else:
-                warnings.warn(
-                    f"Node {node_id} has unknown fields: {unknown_fields}. "
-                    "These will be ignored.",
-                    UserWarning
-                )
-                # Include unknown fields in validated dict if not strict
-                for field in unknown_fields:
-                    validated[field] = attributes[field]
-        
-        return validated
+        pass
 
 
 class EdgeSchema:
@@ -222,31 +198,7 @@ class EdgeSchema:
         Raises:
             ValidationError: If validation fails
         """
-        validated = {}
-        
-        # Validate defined fields
-        for field_name, validator in self.fields.items():
-            value = attributes.get(field_name)
-            validated[field_name] = validator.validate(value, field_name)
-        
-        # Handle unknown fields
-        unknown_fields = set(attributes.keys()) - set(self.fields.keys())
-        if unknown_fields:
-            if self.strict:
-                raise ValidationError(
-                    f"Edge {edge} has unknown fields: {unknown_fields}"
-                )
-            else:
-                warnings.warn(
-                    f"Edge {edge} has unknown fields: {unknown_fields}. "
-                    "These will be ignored.",
-                    UserWarning
-                )
-                # Include unknown fields if not strict
-                for field in unknown_fields:
-                    validated[field] = attributes[field]
-        
-        return validated
+        pass
 
 
 class LayerSchema:
@@ -275,7 +227,7 @@ class LayerSchema:
         Args:
             layers: List of valid layer names
         """
-        self.allowed_layers = set(layers)
+        pass
     
     def set_custom_validator(self, validator: Callable[[str], bool]) -> None:
         """Set a custom validation function for layer names.
@@ -283,7 +235,7 @@ class LayerSchema:
         Args:
             validator: Function that takes a layer name and returns True if valid
         """
-        self.layer_validator = validator
+        pass
     
     def validate_layer(self, layer: str) -> bool:
         """Validate a layer name.
@@ -297,27 +249,7 @@ class LayerSchema:
         Raises:
             ValidationError: If validation fails and strict mode is enabled
         """
-        # Check against allowed layers
-        if self.allowed_layers is not None:
-            if layer not in self.allowed_layers:
-                msg = f"Layer '{layer}' not in allowed layers: {self.allowed_layers}"
-                if self.strict:
-                    raise ValidationError(msg)
-                else:
-                    warnings.warn(msg, UserWarning)
-                    return False
-        
-        # Custom validation
-        if self.layer_validator is not None:
-            if not self.layer_validator(layer):
-                msg = f"Layer '{layer}' failed custom validation"
-                if self.strict:
-                    raise ValidationError(msg)
-                else:
-                    warnings.warn(msg, UserWarning)
-                    return False
-        
-        return True
+        pass
 
 
 class NetworkSchema:
@@ -356,49 +288,4 @@ class NetworkSchema:
         Raises:
             ValidationError: If validation fails and strict mode is enabled
         """
-        if network.core_network is None:
-            raise ValidationError("Network has no core_network to validate")
-        
-        errors = []
-        
-        # Validate nodes
-        for node in network.core_network.nodes(data=True):
-            node_id = node[0]
-            attrs = node[1] if len(node) > 1 else {}
-            
-            # Validate layer if node is a tuple (node_id, layer)
-            if isinstance(node_id, tuple) and len(node_id) >= 2:
-                try:
-                    self.layer_schema.validate_layer(node_id[1])
-                except ValidationError as e:
-                    errors.append(str(e))
-            
-            # Validate node attributes
-            try:
-                self.node_schema.validate_node(node_id, attrs)
-            except ValidationError as e:
-                errors.append(str(e))
-        
-        # Validate edges
-        for edge in network.core_network.edges(data=True):
-            edge_tuple = (edge[0], edge[1])
-            attrs = edge[2] if len(edge) > 2 else {}
-            
-            try:
-                self.edge_schema.validate_edge(edge_tuple, attrs)
-            except ValidationError as e:
-                errors.append(str(e))
-        
-        # Report errors
-        if errors:
-            error_msg = "\n".join(errors)
-            if self.strict:
-                raise ValidationError(f"Network validation failed:\n{error_msg}")
-            else:
-                warnings.warn(
-                    f"Network validation warnings:\n{error_msg}",
-                    UserWarning
-                )
-                return False
-        
-        return True
+        pass

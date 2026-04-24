@@ -82,7 +82,7 @@ def normalize_none(mat: np.ndarray) -> np.ndarray:
     Returns:
         Original matrix
     """
-    return mat
+    pass
 
 
 def label_propagation(

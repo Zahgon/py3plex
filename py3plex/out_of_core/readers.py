@@ -146,8 +146,7 @@ class CsvEdgeReader:
         columns: Optional[List[str]] = None,
     ) -> Iterator[List[dict]]:
         """Yield lists of up to *chunk_size* filtered rows."""
-        from .utils import chunk_iter
-        yield from chunk_iter(self.scan(predicates=predicates, columns=columns), size=self.chunk_size)
+        pass
 
 
 # ---------------------------------------------------------------------------
@@ -228,8 +227,7 @@ class ArrowEdgeReader:
         columns: Optional[List[str]] = None,
     ) -> Iterator[List[dict]]:
         """Yield lists of up to *chunk_size* rows."""
-        from .utils import chunk_iter
-        yield from chunk_iter(self.scan(predicates=predicates, columns=columns), self.chunk_size)
+        pass
 
 
 # ---------------------------------------------------------------------------
@@ -304,5 +302,4 @@ class JsonlEdgeReader:
         columns: Optional[List[str]] = None,
     ) -> Iterator[List[dict]]:
         """Yield lists of up to *chunk_size* rows."""
-        from .utils import chunk_iter
-        yield from chunk_iter(self.scan(predicates=predicates, columns=columns), self.chunk_size)
+        pass

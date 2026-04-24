@@ -476,29 +476,7 @@ def __renumber(dictionary):
 
 def load_binary(data):
     """Load binary graph as used by the cpp implementation of this algorithm"""
-    with open(data, "rb") as f:
-        reader = array.array("I")
-        reader.fromfile(f, 1)
-        num_nodes = reader.pop()
-        reader = array.array("I")
-        reader.fromfile(f, num_nodes)
-        cum_deg = reader.tolist()
-        num_links = reader.pop()
-        reader = array.array("I")
-        reader.fromfile(f, num_links)
-        links = reader.tolist()
-
-    graph = nx.Graph()
-    graph.add_nodes_from(range(num_nodes))
-    prec_deg = 0
-
-    for index in range(num_nodes):
-        last_deg = cum_deg[index]
-        neighbors = links[prec_deg:last_deg]
-        graph.add_edges_from([(index, int(neigh)) for neigh in neighbors])
-        prec_deg = last_deg
-
-    return graph
+    pass
 
 
 def __randomly(seq, randomize):

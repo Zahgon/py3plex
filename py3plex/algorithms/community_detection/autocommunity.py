@@ -336,12 +336,7 @@ class AutoCommunity:
         Returns:
             Self for chaining
         """
-        self._null_config = {
-            'type': type,
-            'samples': samples,
-            **kwargs
-        }
-        return self
+        pass
     
     def pareto(self, enabled: bool = True) -> AutoCommunity:
         """Enable/disable Pareto selection.
@@ -403,15 +398,7 @@ class AutoCommunity:
             ...     utility_method="mean_minus_std",
             ... )
         """
-        if strategy not in ("default", "successive_halving"):
-            raise ValueError(
-                f"Invalid strategy '{strategy}'. "
-                f"Supported: 'default', 'successive_halving'"
-            )
-        
-        self._strategy = strategy
-        self._racer_config = racer_config if racer_config else None
-        return self
+        pass
     
     def execute(self, network: Any) -> AutoCommunityResult:
         """Execute AutoCommunity meta-algorithm.

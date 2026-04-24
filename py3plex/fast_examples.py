@@ -67,26 +67,7 @@ def with_timeout(seconds=30):
         ...     # Example code here
         ...     pass
     """
-    def decorator(func):
-        @wraps(func)
-        def wrapper(*args, **kwargs):
-            # Set up signal handler (Unix only)
-            if hasattr(signal, 'SIGALRM'):
-                signal.signal(signal.SIGALRM, timeout_handler)
-                signal.alarm(seconds)
-                try:
-                    result = func(*args, **kwargs)
-                    signal.alarm(0)  # Cancel alarm
-                    return result
-                except TimeoutError:
-                    print(f"ERROR: Example timed out after {seconds}s", file=sys.stderr)
-                    print("Consider adding FAST_EXAMPLES=1 support", file=sys.stderr)
-                    sys.exit(1)
-            else:
-                # Windows or other platforms - just run without timeout
-                return func(*args, **kwargs)
-        return wrapper
-    return decorator
+    pass
 
 
 def print_fast_mode_info():

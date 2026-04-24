@@ -158,12 +158,12 @@ class PartitionUQ:
     @property
     def n_nodes(self) -> int:
         """Number of nodes."""
-        return len(self.node_ids)
+        pass
     
     @property
     def n_communities(self) -> int:
         """Number of communities in consensus partition."""
-        return len(np.unique(self.consensus_partition))
+        pass
     
     def boundary_nodes(
         self,
@@ -540,32 +540,4 @@ class PartitionUQ:
             - confidence: Maximum membership probability
             - coassoc_neighbors: Top co-associated nodes (if available)
         """
-        if node_id not in self.node_ids:
-            raise ValueError(f"Node {node_id} not found")
-        
-        idx = self.node_ids.index(node_id)
-        
-        summary = {
-            "consensus": int(self.consensus_partition[idx]),
-            "entropy": float(self.membership_entropy[idx]),
-            "confidence": float(self.p_max_membership[idx]),
-        }
-        
-        if self.coassoc_matrix is not None:
-            # Get top co-associated neighbors
-            coassoc = self.coassoc_matrix[idx]
-            # Exclude self
-            coassoc_copy = coassoc.copy()
-            coassoc_copy[idx] = 0.0
-            
-            # Get top-10
-            top_indices = np.argsort(coassoc_copy)[::-1][:10]
-            top_neighbors = [
-                (self.node_ids[i], float(coassoc[i]))
-                for i in top_indices
-                if coassoc[i] > 0
-            ]
-            
-            summary["coassoc_neighbors"] = top_neighbors
-        
-        return summary
+        pass

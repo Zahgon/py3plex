@@ -228,7 +228,7 @@ class GraphProgram:
             >>> program.hash()
             'a3b5c7d9...'
         """
-        return self.program_hash
+        pass
     
     def execute(
         self,
@@ -486,33 +486,7 @@ class GraphProgram:
             >>> if diff['identical']:
             ...     print("Programs are identical")
         """
-        # Basic structural diff - can be enhanced later
-        diff_result = {
-            "identical": self.program_hash == other.program_hash,
-            "hash_self": self.program_hash,
-            "hash_other": other.program_hash,
-            "type_self": str(self.type_signature),
-            "type_other": str(other.type_signature),
-        }
-        
-        # Compare AST targets
-        if self.canonical_ast.select.target != other.canonical_ast.select.target:
-            diff_result["target_differs"] = {
-                "self": self.canonical_ast.select.target.value,
-                "other": other.canonical_ast.select.target.value,
-            }
-        
-        # Compare compute items
-        self_metrics = {c.result_name for c in self.canonical_ast.select.compute}
-        other_metrics = {c.result_name for c in other.canonical_ast.select.compute}
-        
-        if self_metrics != other_metrics:
-            diff_result["metrics_differ"] = {
-                "only_in_self": list(self_metrics - other_metrics),
-                "only_in_other": list(other_metrics - self_metrics),
-            }
-        
-        return diff_result
+        pass
     
     def to_dict(self) -> Dict[str, Any]:
         """Serialize program to dictionary.

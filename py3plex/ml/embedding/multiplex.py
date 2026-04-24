@@ -22,7 +22,7 @@ StateNode = Tuple[Hashable, Hashable]
 
 
 def _state_node_sort_key(node: StateNode) -> Tuple[str, str]:
-    return (str(node[1]), str(node[0]))
+    pass
 
 
 @dataclass(frozen=True)
@@ -46,10 +46,10 @@ class NodeLayerIndexer:
         return cls(state_nodes=ordered, to_index=to_index, to_state=list(ordered))
 
     def index_of(self, state_node: StateNode) -> int:
-        return self.to_index[state_node]
+        pass
 
     def state_of(self, index: int) -> StateNode:
-        return self.to_state[index]
+        pass
 
 
 @dataclass
@@ -210,7 +210,7 @@ class BaseMultiLayerEmbedding(BaseEmbedding):
         return self.transform().to_numpy()
 
     def node_embeddings(self) -> Optional[EmbeddingResult]:
-        return self._node_result
+        pass
 
     def _set_results(self, state_result: EmbeddingResult) -> None:
         self._state_result = state_result

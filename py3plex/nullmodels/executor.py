@@ -26,8 +26,7 @@ def _generate_single_sample(args):
     Any
         Generated null model sample
     """
-    network, model_fn, sample_seed, params = args
-    return model_fn(network, seed=sample_seed, **params)
+    pass
 
 
 def generate_null_model(

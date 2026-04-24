@@ -175,23 +175,7 @@ class NodeEntropyReducer(PartitionReducer):
             Probability matrix, shape (n_nodes, n_communities)
             where entry [i, k] is P(node i in community k)
         """
-        if self.total_weight == 0:
-            raise ValueError("No samples accumulated")
-        
-        # Find maximum label across all nodes
-        max_label = max(
-            max(counts.keys()) if counts else 0
-            for counts in self.counts
-        )
-        n_communities = max_label + 1
-        
-        probs = np.zeros((self.n_nodes, n_communities))
-        
-        for i in range(self.n_nodes):
-            for label, count in self.counts[i].items():
-                probs[i, label] = count / self.total_weight
-        
-        return probs
+        pass
     
     def get_max_membership(self) -> Tuple[np.ndarray, np.ndarray]:
         """Get maximum membership probability per node.
@@ -778,7 +762,7 @@ class StabilityReducer(PartitionReducer):
         
         This allows constructing the reducer before consensus is computed.
         """
-        self.consensus_partition = np.asarray(consensus_partition, dtype=int)
+        pass
     
     def update(self, sample_output: Any, weight: float = 1.0):
         """Update with partition sample.

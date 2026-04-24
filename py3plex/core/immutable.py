@@ -105,8 +105,7 @@ class ImmutableNetworkView:
     @property
     def core_network(self):
         """Access to underlying core network (read-only view)."""
-        # Return a frozen copy to prevent modifications
-        return self._network.core_network
+        pass
     
     # =========================================================================
     # Modification methods - either raise error or return modified copy
@@ -181,22 +180,14 @@ class ImmutableNetworkView:
         Returns:
             Mutable multilayer network
         """
-        if deep_copy:
-            return copy.deepcopy(self._network)
-        else:
-            warnings.warn(
-                "Returning reference to internal network. "
-                "Modifications will affect the immutable view.",
-                UserWarning
-            )
-            return self._network
+        pass
     
     def freeze(self):
         """Mark this view as frozen (already frozen by default).
         
         This is a no-op for compatibility.
         """
-        self._is_frozen = True
+        pass
     
     def is_frozen(self) -> bool:
         """Check if the network is frozen.
@@ -204,7 +195,7 @@ class ImmutableNetworkView:
         Returns:
             True (always frozen)
         """
-        return self._is_frozen
+        pass
 
 
 def make_immutable(

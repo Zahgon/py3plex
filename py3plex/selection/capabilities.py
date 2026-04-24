@@ -281,31 +281,4 @@ def print_report(report: Optional[CapabilitiesReport] = None):
     Args:
         report: Optional pre-computed report. If None, scans now.
     """
-    if report is None:
-        report = scan_capabilities()
-    
-    print("=" * 60)
-    print("AutoCommunity Capabilities Report")
-    print("=" * 60)
-    
-    print(f"\nAlgorithms Found: {len(report.algorithms_found)}")
-    for name, info in sorted(report.algorithms_found.items()):
-        seed_info = f"seed={info.seed_param_name}" if info.accepts_seed else "no-seed"
-        ml_info = "multilayer" if info.supports_multilayer else "single-layer"
-        print(f"  - {name:30s} [{ml_info:12s}] [{seed_info}]")
-    
-    print(f"\nMetrics Found: {len(report.metrics_found)}")
-    for bucket in ["objective", "structure", "sanity", "stability", "runtime", "predictive"]:
-        bucket_metrics = [m for m in report.metrics_found.values() if m.bucket == bucket]
-        if bucket_metrics:
-            print(f"  [{bucket}]")
-            for m in bucket_metrics:
-                uq_info = " (requires UQ)" if m.requires_uq else ""
-                print(f"    - {m.name} ({m.direction}){uq_info}")
-    
-    print(f"\nUQ Available: {report.uq_available}")
-    if report.uq_available and report.uq_invocation_info:
-        print(f"  Module: {report.uq_invocation_info.get('module_path', 'N/A')}")
-    
-    print(f"\nDSL Operator Available: {report.dsl_operator_available}")
-    print("=" * 60)
+    pass

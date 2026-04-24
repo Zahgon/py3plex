@@ -46,7 +46,7 @@ class SemiringRegistry:
         return self._semirings[name]
 
     def list(self) -> List[str]:
-        return sorted(self._semirings.keys())
+        pass
 
     def __contains__(self, name: str) -> bool:
         return name in self._semirings

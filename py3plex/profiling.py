@@ -81,29 +81,7 @@ class PerformanceMonitor:
         Returns:
             String containing formatted performance statistics
         """
-        if not self.stats:
-            return "No performance data collected."
-
-        lines = ["Performance Report", "=" * 80]
-        lines.append(
-            f"{'Function':<40} {'Calls':>8} {'Total(s)':>10} {'Avg(ms)':>10} {'Min(ms)':>10} {'Max(ms)':>10}"
-        )
-        lines.append("-" * 80)
-
-        for func_name, stats in sorted(self.stats.items()):
-            avg_time = (
-                stats["total_time"] / stats["call_count"]
-            ) * 1000  # Convert to ms
-            min_time = stats["min_time"] * 1000
-            max_time = stats["max_time"] * 1000
-
-            lines.append(
-                f"{func_name:<40} {stats['call_count']:>8} "
-                f"{stats['total_time']:>10.3f} {avg_time:>10.3f} "
-                f"{min_time:>10.3f} {max_time:>10.3f}"
-            )
-
-        return "\n".join(lines)
+        pass
 
     def clear(self):
         """Clear all collected statistics."""
@@ -175,64 +153,7 @@ def profile_performance(
     def decorator(fn: Callable) -> Callable:
         @functools.wraps(fn)
         def wrapper(*args: Any, **kwargs: Any) -> Any:
-            func_name = f"{fn.__module__}.{fn.__qualname__}"
-
-            # Start memory tracking if requested
-            memory_before = None
-            if track_memory:
-                if not tracemalloc.is_tracing():
-                    tracemalloc.start()
-                memory_before = tracemalloc.get_traced_memory()[0]
-
-            # Log function call with arguments if requested
-            if log_args:
-                args_str = ", ".join(
-                    [repr(a) for a in args[:3]]
-                )  # Limit to first 3 args
-                if len(args) > 3:
-                    args_str += ", ..."
-                logger.debug(f"Calling {func_name}({args_str})")
-
-            # Execute function and measure time
-            start = time.perf_counter()
-            try:
-                result = fn(*args, **kwargs)
-                elapsed = time.perf_counter() - start
-
-                # Calculate memory delta if tracking
-                memory_delta = None
-                if track_memory and memory_before is not None:
-                    memory_after = tracemalloc.get_traced_memory()[0]
-                    memory_delta = (memory_after - memory_before) / (
-                        1024 * 1024
-                    )  # Convert to MB
-
-                # Record metrics
-                _monitor.record(func_name, elapsed, memory_delta)
-
-                # Log execution time
-                if elapsed < 0.001:
-                    logger.debug(f"{func_name} took {elapsed*1000:.3f}ms")
-                elif elapsed < 1.0:
-                    logger.debug(f"{func_name} took {elapsed*1000:.1f}ms")
-                else:
-                    logger.info(f"{func_name} took {elapsed:.2f}s")
-
-                # Log memory usage if tracked
-                if memory_delta is not None:
-                    if abs(memory_delta) > 1.0:
-                        logger.info(f"{func_name} memory delta: {memory_delta:+.2f}MB")
-                    else:
-                        logger.debug(
-                            f"{func_name} memory delta: {memory_delta*1024:+.2f}KB"
-                        )
-
-                return result
-
-            except Exception as e:
-                elapsed = time.perf_counter() - start
-                logger.error(f"{func_name} failed after {elapsed:.2f}s: {e}")
-                raise
+            pass
 
         return wrapper
 

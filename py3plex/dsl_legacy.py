@@ -1079,8 +1079,7 @@ def _compute_measure(network: Any, measure: str, nodes: Optional[List] = None, a
     # Helper function for clustering that handles MultiGraphs
     def _clustering_with_multigraph_support(g):
         """Compute clustering, converting MultiGraph to Graph if needed."""
-        g = _convert_multigraph_to_simple(g)
-        return nx.clustering(g)
+        pass
     
     # Map measure names to NetworkX functions
     measure_map = {

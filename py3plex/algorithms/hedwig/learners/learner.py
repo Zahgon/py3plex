@@ -55,7 +55,7 @@ class Learner:
 
     def _pruned_subclasses(self):
         def min_sup(pred):
-            return self.kb.n_members(pred) >= self.min_sup
+            pass
 
         pruned_subclasses = {}
         for pred in self.kb.predicates:
@@ -66,7 +66,7 @@ class Learner:
 
     def _pruned_superclasses(self):
         def min_sup(pred):
-            return self.kb.n_members(pred) >= self.min_sup
+            pass
 
         pruned_superclasses = {}
         for pred in self.kb.predicates:
@@ -189,7 +189,7 @@ class Learner:
         """
 
         def is_unary(p):
-            return isinstance(p, UnaryPredicate)
+            pass
 
         def specialize_optimal_subclass(rule):
             rules = []
